@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12131a">
+  <meta name="description" content="游匣是你的原创游戏库。收录、收藏和启动你的游戏。">
+  <title>游匣 · 游戏库</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root {
+  color-scheme: dark;
+  --canvas: #12131a;
+  --rail: #181a23;
+  --surface: #1c1f2b;
+  --pick: #272b39;
+  --stroke: #363b4a;
+  --bright: #f5f5fa;
+  --muted: #b3b7c8;
+  --lime: #dafa85;
+  --lime-ink: #1d280d;
+  --mono: "SF Mono", "Menlo", Consolas, monospace;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--bright); background: var(--canvas); min-width: 300px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shelf { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100dvh; }
+.rail {
+  min-width: 0; padding: 31px 18px 23px; background: var(--rail); border-right: 1px solid #282c38;
+  display: flex; flex-direction: column; gap: 33px; position: sticky; top: 0; height: 100dvh;
+}
+.identity { display: flex; align-items: center; gap: 13px; padding-left: 11px; }
+.identity strong, .identity small { display: block; }
+.identity strong { font-size: 23px; font-weight: 850; line-height: 1.15; letter-spacing: .08em; }
+.identity small { color: #a2a8b9; font: 700 9px / 1.2 var(--mono); letter-spacing: .17em; margin-top: 6px; }
+.shelf-mark { width: 40px; height: 40px; display: grid; place-content: center; gap: 3px; color: #161b0a; background: var(--lime); border-radius: 11px; }
+.shelf-mark i { width: 18px; height: 3px; display: block; background: currentColor; transform: skew(-22deg); }
+.shelf-mark i:nth-child(2) { width: 14px; margin-left: 2px; }
+.nav { display: grid; gap: 5px; }
+.nav button, #catalog-help {
+  min-height: 46px; border: 1px solid transparent; border-radius: 8px; background: transparent;
+  display: grid; grid-template-columns: 21px minmax(0, 1fr) auto; align-items: center; gap: 9px;
+  padding: 0 12px; text-align: left; color: #d1d3df; font-size: 14px; font-weight: 650;
+}
+.nav button:hover, #catalog-help:hover { background: var(--surface); border-color: #343849; }
+.nav button[aria-pressed="true"] { color: var(--bright); background: #292e36; border-color: #434d47; }
+.nav button[aria-pressed="true"] .nav-icon { color: var(--lime); }
+.nav button small { font: 700 12px/1 var(--mono); color: var(--muted); }
+.nav-icon { text-align: center; font: 700 18px/1 var(--mono); color: #a7adbf; }
+#catalog-help { margin-top: auto; border: 1px solid var(--stroke); grid-template-columns: 20px 1fr; font-size: 13px; }
+#catalog-help span { color: var(--lime); text-align: center; font-size: 17px; }
+.main { width: min(100%, 1400px); min-width: 0; padding: 30px clamp(26px, 3vw, 52px) 50px; margin: 0 auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0 0 23px; min-height: 45px; }
+.topbar h1 { font-size: clamp(26px, 3vw, 33px); letter-spacing: -.028em; margin: 0; }
+.search {
+  display: flex; align-items: center; gap: 10px; min-height: 41px; padding: 0 12px;
+  width: min(280px, 45%); background: var(--surface); border: 1px solid var(--stroke); border-radius: 8px;
+}
+.search:focus-within { border-color: var(--lime); }
+.search input { width: 100%; min-width: 0; padding: 9px 0; border: 0; background: none; font-size: 14px; outline: none; }
+.search input:focus-visible { outline: none; }
+.search input::placeholder { color: #adb2c2; }
+.search-icon { flex: 0 0 13px; height: 13px; border: 1.5px solid #c0c4d1; border-radius: 50%; position: relative; margin-right: 4px; }
+.search-icon::after { content: ""; position: absolute; width: 6px; height: 1.5px; background: #c0c4d1; right: -5px; bottom: -2px; transform: rotate(48deg); }
+.feature {
+  min-height: clamp(390px, 31vw, 500px); border-radius: 13px; position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid #43475a; background: #24243b; display: flex; align-items: center; padding: 35px 42px 54px;
+}
+.cover, .cover-shade { position: absolute; inset: 0; z-index: -1; }
+.cover { background-image: var(--cover); background-size: cover; background-position: center 53%; }
+.cover-shade {
+  background: linear-gradient(90deg,#161626f5 0%,#151626e3 24%,#17172b92 48%,#17172816 71%),
+              linear-gradient(0deg,#100e23dd 0%,transparent 28%);
+}
+.feature-copy { width: min(500px, 57%); }
+.feature-meta { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+.feature-meta span {
+  font-size: 12px; font-weight: 700; color: #f2efff; letter-spacing: .04em;
+  background: #211d38c2; border: 1px solid #6e6883; border-radius: 4px; padding: 4px 8px;
+}
+.feature-subtitle { color: #ddd7ee; letter-spacing: .16em; font: 700 12px/1.3 var(--mono); margin: 0 0 8px; }
+#featured-title {
+  font-size: clamp(35px, 4.4vw, 68px); letter-spacing: .015em; line-height: 1.12; margin: 0; font-weight: 900;
+  text-wrap: balance; text-shadow: 0 3px 22px #08071e7d;
+}
+.feature-description { color: #e0ddef; font-size: 15px; line-height: 1.65; margin: 16px 0 23px; max-width: 358px; }
+.feature-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.play, .favorite {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 45px; padding: 0 15px;
+  border-radius: 7px; font-size: 14px; font-weight: 800;
+}
+.play { background: var(--lime); color: var(--lime-ink); border: 1px solid #e6ffac; min-width: 126px; }
+.play:not([href]) { opacity: .65; }
+.play[href]:hover { background: #eaffb7; }
+.play-icon { width: 0; height: 0; border-block: 6px solid transparent; border-left: 8px solid currentColor; }
+.favorite { border: 1px solid #8b829e; color: #f9f4ff; background: #26223adb; }
+.favorite::before { content: "♡"; font-size: 16px; }
+.favorite[aria-pressed="true"] { border-color: var(--lime); color: var(--lime); }
+.favorite[aria-pressed="true"]::before { content: "♥"; }
+.favorite:hover { background: #3a334d; }
+.feature-caption { position: absolute; bottom: 16px; left: 42px; display: flex; align-items: center; gap: 8px; color: #d5cfe7; font-size: 12px; }
+.feature-caption i { width: 3px; height: 3px; border-radius: 50%; background: #bbb4d7; }
+.library { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 30%); gap: 27px; margin-top: 29px; }
+.entries-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; margin-bottom: 12px; }
+.entries-heading { display: flex; align-items: center; gap: 9px; }
+.entries h2, .game-info h2 { margin: 0; font-size: 19px; letter-spacing: -.012em; }
+#list-count { color: var(--muted); font: 700 12px / 1 var(--mono); }
+.filter { display: flex; align-items: center; gap: 4px; }
+.filter button, #empty-reset {
+  border: 1px solid transparent; background: transparent; color: #cdd0de; padding: 5px 11px; border-radius: 6px;
+  font-size: 13px; font-weight: 650; white-space: nowrap;
+}
+.filter button:hover, #empty-reset:hover { border-color: var(--stroke); background: var(--surface); }
+.filter button[aria-pressed="true"] { color: #f0f7df; background: #2e352b; border-color: #53634a; }
+.game-list { display: grid; gap: 7px; }
+.game-tile {
+  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; text-align: left;
+  gap: 14px; width: 100%; min-height: 74px; padding: 7px; padding-right: 13px;
+  border-radius: 9px; border: 1px solid #363b4b; background: var(--surface); color: var(--bright);
+}
+.game-tile:hover { background: var(--pick); border-color: #6b7087; }
+.game-tile[aria-current="true"] { border-color: #77846a; }
+.tile-cover { display: block; width: 104px; height: 58px; object-fit: cover; object-position: right center; border-radius: 5px; background: #29273d; }
+.tile-copy { min-width: 0; display: grid; gap: 4px; }
+.tile-copy strong { font-size: 15px; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tile-copy span { font: 700 10px/1.4 var(--mono); letter-spacing: .05em; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tile-recent { color: var(--muted); font-size: 11px; }
+.tile-genre { color: #d5d6df; font-size: 12px; white-space: nowrap; }
+.empty { min-height: 74px; border: 1px dashed var(--stroke); border-radius: 8px; padding: 13px; color: var(--muted); }
+.empty p { margin: 0 0 5px; font-size: 14px; }
+#empty-reset { padding-left: 0; color: var(--lime); }
+.game-info { padding: 7px 0 0 22px; border-left: 1px solid #333543; }
+.game-info h2 { font-size: 16px; margin: 0 0 10px; }
+#featured-controls { display: grid; gap: 5px; color: #c8cad5; font-size: 12px; line-height: 1.5; }
+dialog { max-width: min(460px, calc(100% - 32px)); color: var(--bright); background: var(--surface); border: 1px solid #686d82; border-radius: 12px; padding: 20px; }
+dialog::backdrop { background: #05040ac4; }
+dialog header { display: flex; justify-content: space-between; align-items: center; }
+dialog h2 { margin: 0; font-size: 20px; }
+dialog p { color: #d2d6e5; line-height: 1.6; }
+dialog code { color: var(--lime); overflow-wrap: anywhere; }
+dialog button { border: 1px solid #5e647a; border-radius: 6px; padding: 5px 10px; background: #2b2e3b; }
+dialog .dialog-done { color: var(--lime-ink); background: var(--lime); font-weight: 700; }
+@media (max-width: 1050px) {
+  .shelf { grid-template-columns: 188px minmax(0, 1fr); }
+  .rail { padding-inline: 12px; }
+  .feature { padding-inline: 30px; }
+  .feature-caption { left: 30px; }
+  .library { gap: 17px; }
+  .game-info { padding-left: 16px; }
+}
+@media (max-width: 810px) {
+  .shelf { display: block; }
+  .rail { position: static; height: auto; display: grid; gap: 10px; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 11px 15px; border-right: 0; border-bottom: 1px solid var(--stroke); }
+  .identity { padding: 0; gap: 7px; }
+  .identity strong { font-size: 17px; white-space: nowrap; }
+  .identity small { display: none; }
+  .shelf-mark { width: 30px; height: 30px; border-radius: 8px; gap: 2px; }
+  .shelf-mark i { width: 14px; }
+  .shelf-mark i:nth-child(2) { width: 10px; }
+  .nav { display: flex; justify-content: center; }
+  .nav button { display: flex; gap: 4px; min-height: 39px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+  .nav-icon { display: none; }
+  .nav button small { font-size: 10px; }
+  #catalog-help { margin-top: 0; min-height: 35px; display: flex; gap: 2px; font-size: 11px; padding: 0 8px; white-space: nowrap; }
+  .main { padding: 20px 18px 40px; }
+  .topbar { margin-bottom: 14px; }
+  .feature { min-height: 373px; }
+}
+@media (max-width: 580px) {
+  .rail { grid-template-columns: 1fr auto; }
+  .nav { grid-row: 2; grid-column: 1/-1; justify-content: start; }
+  .nav button { min-height: 36px; }
+  #catalog-help { grid-row: 1; grid-column: 2; }
+  .main { padding: 15px 12px 30px; }
+  .topbar { gap: 6px; }
+  .feature { align-items: end; min-height: 442px; padding: 126px 17px 38px; }
+  .feature-caption { bottom: 10px; left: 17px; }
+  .cover { background-position: right top; background-repeat: no-repeat; background-size: auto 72%; }
+  .cover-shade {
+    background: linear-gradient(0deg,#151423 0%,#151423f1 29%,#1514269c 62%,#15142500 100%),
+                linear-gradient(90deg,#1514235b 0%,transparent 55%);
+  }
+  .feature-copy { width: 100%; }
+  .feature-meta { margin-bottom: 11px; }
+  .feature-description { margin-top: 10px; margin-bottom: 15px; max-width: 310px; }
+  .library { display: block; margin-top: 20px; }
+  .game-info { border: 0; border-top: 1px solid var(--stroke); margin-top: 18px; padding: 13px 0 0; }
+}
+</style>
+</head>
+<body>
+  <div class="shelf">
+    <aside class="rail">
+      <div class="identity">
+        <span class="shelf-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>游匣</strong><small>GAME SHELF</small></span>
+      </div>
+      <nav class="nav" aria-label="游戏库">
+        <button type="button" data-view="all" aria-pressed="true"><span aria-hidden="true" class="nav-icon">▦</span><span>全部游戏</span><small id="game-total"></small></button>
+        <button type="button" data-view="favorites" aria-pressed="false"><span aria-hidden="true" class="nav-icon">♡</span><span>我的收藏</span><small id="favorite-count"></small></button>
+        <button type="button" data-view="recent" aria-pressed="false"><span aria-hidden="true" class="nav-icon">◷</span><span>最近玩过</span><small id="recent-count"></small></button>
+      </nav>
+      <button id="catalog-help" type="button"><span aria-hidden="true">＋</span> 接入新游戏</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1>游戏库</h1>
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="sr-only">搜索游戏</span>
+          <input id="library-search" type="search" placeholder="搜索游戏" autocomplete="off" spellcheck="false">
+        </label>
+      </header>
+
+      <section class="feature" aria-labelledby="featured-title">
+        <div class="cover" id="cover" aria-hidden="true"></div>
+        <div class="cover-shade" aria-hidden="true"></div>
+        <div class="feature-copy">
+          <div class="feature-meta" id="featured-tags"></div>
+          <p id="featured-subtitle" class="feature-subtitle"></p>
+          <h2 id="featured-title"></h2>
+          <p id="featured-description" class="feature-description"></p>
+          <div class="feature-actions">
+            <a id="play-game" class="play" target="_blank" rel="noopener"><span aria-hidden="true" class="play-icon"></span>开始游戏</a>
+            <button id="favorite-game" class="favorite" type="button" aria-pressed="false">收藏游戏</button>
+          </div>
+        </div>
+        <div class="feature-caption">
+          <span id="selected-genre"></span><i aria-hidden="true"></i><span id="selected-players"></span>
+        </div>
+      </section>
+
+      <div class="library">
+        <section class="entries" aria-labelledby="list-title">
+          <header class="entries-header">
+            <div class="entries-heading"><h2 id="list-title">全部游戏</h2><span id="list-count" aria-live="polite"></span></div>
+            <div class="filter" role="group" aria-label="筛选游戏">
+              <button type="button" data-filter="all" aria-pressed="true">全部</button>
+              <button type="button" data-filter="arcade" aria-pressed="false">街机</button>
+              <button type="button" data-filter="multiplayer" aria-pressed="false">多人</button>
+            </div>
+          </header>
+          <div id="game-list" class="game-list"></div>
+          <div id="empty-games" class="empty" hidden>
+            <p data-empty-message></p>
+            <button id="empty-reset" type="button">查看全部游戏</button>
+          </div>
+        </section>
+        <aside class="game-info" aria-labelledby="controls-title">
+          <h2 id="controls-title">操作说明</h2>
+          <div id="featured-controls"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="catalog-guide" aria-labelledby="catalog-guide-title">
+    <form method="dialog">
+      <header><h2 id="catalog-guide-title">接入新游戏</h2><button value="close" aria-label="关闭">×</button></header>
+      <p>把游戏文件放进游戏平台目录，在 <code>catalog</code> 中新增一份 JSON 清单，再运行 <code>npm run build</code> 更新游戏库。</p>
+      <p>可以参考 <code>catalog/frostberry-duo.json</code>，把启动页面、封面和键位改成新游戏的内容。</p>
+      <button class="dialog-done" value="done">知道了</button>
+    </form>
+  </dialog>
+  <script id="catalog-data" type="application/json">[{"id":"frostberry-duo","title":"霜果特攻队","subtitle":"FROSTBERRY DUO","description":"踩雪球登高，借反弹打出连击。单人或带上搭档，闯过五章五十关，挑战五位原创首领。","genre":"arcade","tags":["本地双人","雪球连击","像素风"],"players":"单人 / 双人同屏","cover":"assets/frostberry-cover.webp","launch":"play.html","controls":["1P · A / D 移动，W 跳跃，S 下落，F 攻击","2P · ← / → 移动，↑ 跳跃，↓ 下落，/ 攻击","Esc 暂停，M 切换声音"]},{"id":"lantern-loop","title":"灯塔回路","subtitle":"LANTERN LOOP","description":"转动导线，把光送过雾中岬角和暗礁。六个手工关卡，从栈桥支路一路接到群岛主灯。","genre":"puzzle","tags":["接线解谜","六个手工关卡","触屏支持"],"players":"单人","cover":"games/lantern-loop/cover.webp","launch":"games/lantern-loop/index.html","controls":["点击或轻触格子旋转导线","方向键选格，空格或回车旋转","Z 撤销，也可随时重开本关"]},{"id":"refraction-archive","title":"折光档案馆","subtitle":"REFRACTION ARCHIVE","description":"把光接成桥，翻折回廊，用齿轮升降栈道。与纸鸟白栖接力，重新接通八间原创档案室。","genre":"puzzle","tags":["空间解谜","八间谜题室","双角色协作"],"players":"单人","cover":"games/refraction-archive/cover.webp","launch":"games/refraction-archive/index.html","controls":["点格子移动，拖动地面或空白处自由旋转","R 转镜，E 调影栅，V 对位，H 翻折，L 升降，T 回转，G 转齿轮","[ / ] 旋转视角，0 复位，方向键行走，C 切换角色，Z 撤销"]}]</script>
+  <script>
+(() => {
+  // library-history.mjs
+  var libraryProgressKey = "arcade-catalog-v1";
+  var launchPrefix = libraryProgressKey + ":recent:";
+  function isGameLaunchStorageKey(key) {
+    return Boolean(key?.startsWith(launchPrefix));
+  }
+  function readGameLaunch(id) {
+    try {
+      const saved = localStorage.getItem(launchPrefix + id);
+      if (!saved?.trim()) return void 0;
+      const at = Number(saved);
+      if (Number.isFinite(new Date(at).getTime())) return at;
+    } catch {
+    }
+    return void 0;
+  }
+  function recordGameLaunch(id) {
+    const at = Math.max(Date.now(), readGameLaunch(id) ?? -Infinity);
+    try {
+      localStorage.setItem(launchPrefix + id, String(at));
+    } catch {
+    }
+    return at;
+  }
+  function isGameLaunchClick(event) {
+    const link = event.currentTarget;
+    return !event.defaultPrevented && !event.altKey && link.hasAttribute("href") && !link.hasAttribute("download") && (event.type === "auxclick" ? event.button === 1 : event.button === 0);
+  }
+
+  // platform.mjs
+  var get = (id) => document.getElementById(id);
+  var search = get("library-search");
+  var list = get("game-list");
+  var empty = get("empty-games");
+  var reset = get("empty-reset");
+  var favorite = get("favorite-game");
+  var play = get("play-game");
+  var launchLinks = [play, ...document.querySelectorAll('a[data-launch="same"]')];
+  var tabs = [...document.querySelectorAll("[data-view]")];
+  var filters = [...document.querySelectorAll("[data-filter]")];
+  var viewTitles = { all: "全部游戏", favorites: "我的收藏", recent: "最近游玩" };
+  var genres = { arcade: "街机", puzzle: "益智", strategy: "策略", action: "动作", multiplayer: "多人" };
+  var recentTimes = new Intl.DateTimeFormat("zh-CN", {
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  var normalized = (value) => value.normalize("NFKC").toLowerCase();
+  var stringList = (value) => Array.isArray(value) ? value.filter((item) => typeof item === "string" && item.trim()) : [];
+  function catalogUrl(value, image = false) {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value, document.baseURI);
+      if (["http:", "https:", "file:"].includes(url.protocol)) return url.href;
+      if (image && /^data:image\//i.test(value)) return url.href;
+    } catch {
+    }
+    return "";
+  }
+  function readCatalog() {
+    try {
+      const source = JSON.parse(get("catalog-data").textContent);
+      if (!Array.isArray(source)) return [];
+      return source.filter((row) => typeof row?.id === "string" && row.id && typeof row.title === "string" && row.title).map(({ id, title, subtitle, description, genre, tags, players, cover, launch, controls }) => ({
+        id,
+        title,
+        subtitle: typeof subtitle === "string" ? subtitle : "",
+        description: typeof description === "string" ? description : "",
+        genre: typeof genre === "string" ? genre : "",
+        players: typeof players === "string" ? players : "",
+        tags: stringList(tags),
+        controls: stringList(controls),
+        cover: catalogUrl(cover, true),
+        launch: catalogUrl(launch)
+      }));
+    } catch {
+      return [];
+    }
+  }
+  var catalog = new Map(readCatalog().map((entry) => [entry.id, entry]));
+  function readStoredProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(libraryProgressKey));
+    } catch {
+      return null;
+    }
+  }
+  function loadProgress() {
+    const saved = readStoredProgress();
+    const favorites2 = new Set(stringList(saved?.favorites).filter((id) => catalog.has(id)));
+    const recent2 = /* @__PURE__ */ new Map();
+    if (Array.isArray(saved?.recent)) {
+      for (const item of saved.recent) {
+        if (!catalog.has(item?.id) || !Number.isFinite(item.at) || !Number.isFinite(new Date(item.at).getTime())) continue;
+        if (item.at > (recent2.get(item.id) ?? -Infinity)) recent2.set(item.id, item.at);
+      }
+    }
+    for (const id of catalog.keys()) {
+      const at = readGameLaunch(id);
+      if (at !== void 0 && at > (recent2.get(id) ?? -Infinity)) recent2.set(id, at);
+    }
+    return { selected: catalog.get(saved?.selected), favorites: favorites2, recent: recent2 };
+  }
+  var { selected, favorites, recent } = loadProgress();
+  selected ??= catalog.values().next().value;
+  var view = "all";
+  var filter = "all";
+  function saveProgress(changes) {
+    try {
+      localStorage.setItem(libraryProgressKey, JSON.stringify({ ...readStoredProgress(), ...changes }));
+    } catch {
+    }
+  }
+  var emptyMessage = empty.querySelector("[data-empty-message], p");
+  if (!emptyMessage) {
+    for (const child of [...empty.childNodes]) {
+      if (child.nodeType === Node.TEXT_NODE) child.remove();
+    }
+    emptyMessage = document.createElement("p");
+    empty.prepend(emptyMessage);
+  }
+  function genreName(genre) {
+    const key = normalized(genre);
+    return Object.hasOwn(genres, key) ? genres[key] : genre;
+  }
+  function spanList(values) {
+    return values.map((value) => {
+      const span = document.createElement("span");
+      span.textContent = value;
+      return span;
+    });
+  }
+  function renderFeatured() {
+    get("featured-title").textContent = selected?.title || "游戏库";
+    get("featured-subtitle").textContent = selected?.subtitle || "";
+    get("featured-description").textContent = selected?.description || "";
+    get("featured-tags").replaceChildren(...spanList(selected?.tags || []));
+    get("featured-controls").replaceChildren(...spanList(selected?.controls || []));
+    get("selected-genre").textContent = selected ? genreName(selected.genre) : "";
+    get("selected-players").textContent = selected?.players || "";
+    const cover = get("cover");
+    if (selected?.cover) cover.style.setProperty("--cover", "url(" + JSON.stringify(selected.cover) + ")");
+    else cover.style.removeProperty("--cover");
+    for (const link of launchLinks) {
+      if (selected?.launch) {
+        link.href = selected.launch;
+        link.removeAttribute("aria-disabled");
+      } else {
+        link.removeAttribute("href");
+        link.setAttribute("aria-disabled", "true");
+      }
+    }
+    const saved = favorites.has(selected?.id);
+    favorite.disabled = !selected;
+    favorite.setAttribute("aria-pressed", String(saved));
+    favorite.textContent = saved ? "取消收藏" : "收藏游戏";
+  }
+  function matchesFilter(entry) {
+    if (filter === "all") return true;
+    const terms = [entry.genre, ...entry.tags].map(normalized);
+    if (terms.includes(filter)) return true;
+    if (filter === "arcade") return terms.includes("街机");
+    if (filter === "multiplayer") {
+      return /multiplayer|co[-‑ ]?op|联机|双人|双打|多人|[2-9]\s*(?:位\s*)?(?:人|人玩家|玩家|players?)/iu.test([...terms, normalized(entry.players)].join(" "));
+    }
+    return false;
+  }
+  function createTile(entry) {
+    const tile = document.createElement("button");
+    tile.className = "game-tile";
+    tile.type = "button";
+    tile.dataset.game = entry.id;
+    if (entry === selected) tile.setAttribute("aria-current", "true");
+    const image = document.createElement("img");
+    image.className = "tile-cover";
+    image.alt = "";
+    if (entry.cover) image.src = entry.cover;
+    const copy = document.createElement("span");
+    copy.className = "tile-copy";
+    const title = document.createElement("strong");
+    title.textContent = entry.title;
+    const subtitle = document.createElement("span");
+    subtitle.textContent = entry.subtitle;
+    copy.append(title, subtitle);
+    if (view === "recent") {
+      const at = new Date(recent.get(entry.id));
+      const time = document.createElement("time");
+      time.className = "tile-recent";
+      time.dateTime = at.toISOString();
+      time.textContent = recentTimes.format(at);
+      copy.append(time);
+    }
+    const genre = document.createElement("span");
+    genre.className = "tile-genre";
+    genre.textContent = genreName(entry.genre);
+    tile.append(image, copy, genre);
+    return tile;
+  }
+  function renderLibrary() {
+    const terms = normalized(search.value).trim().split(/\s+/u).filter(Boolean);
+    let entries = [...catalog.values()];
+    if (view === "favorites") entries = entries.filter((entry) => favorites.has(entry.id));
+    if (view === "recent") {
+      entries = [...recent].sort((a, b) => b[1] - a[1]).map(([id]) => catalog.get(id));
+    }
+    entries = entries.filter((entry) => {
+      const haystack = normalized([entry.title, entry.subtitle, entry.description, ...entry.tags].join(" "));
+      return matchesFilter(entry) && terms.every((term) => haystack.includes(term));
+    });
+    if (entries.length && !entries.includes(selected)) selected = entries[0];
+    for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
+    for (const button of filters) button.setAttribute("aria-pressed", String(normalized(button.dataset.filter) === filter));
+    get("list-title").textContent = viewTitles[view];
+    get("list-count").textContent = String(entries.length);
+    get("game-total").textContent = String(catalog.size);
+    get("favorite-count").textContent = String(favorites.size);
+    get("recent-count").textContent = String(recent.size);
+    list.replaceChildren(...entries.map(createTile));
+    list.hidden = !entries.length;
+    empty.hidden = Boolean(entries.length);
+    if (!entries.length) {
+      if (!catalog.size) emptyMessage.textContent = "游戏库暂时为空。";
+      else if (view === "favorites" && !favorites.size) emptyMessage.textContent = "还没有收藏游戏。";
+      else if (view === "recent" && !recent.size) emptyMessage.textContent = "还没有游玩记录。";
+      else if (terms.length) emptyMessage.textContent = "没有搜到匹配的游戏。";
+      else emptyMessage.textContent = "这个分类暂时没有游戏。";
+    }
+    renderFeatured();
+  }
+  search.addEventListener("input", renderLibrary);
+  for (const tab of tabs) {
+    tab.addEventListener("click", (event) => {
+      if (!Object.hasOwn(viewTitles, tab.dataset.view)) return;
+      event.preventDefault();
+      view = tab.dataset.view;
+      renderLibrary();
+    });
+  }
+  for (const button of filters) {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      filter = normalized(button.dataset.filter);
+      renderLibrary();
+    });
+  }
+  list.addEventListener("click", (event) => {
+    const card = event.target.closest("button.game-tile");
+    const entry = catalog.get(card?.dataset.game);
+    if (!entry || entry === selected) return;
+    list.querySelector('[aria-current="true"]')?.removeAttribute("aria-current");
+    card.setAttribute("aria-current", "true");
+    selected = entry;
+    saveProgress({ selected: selected.id });
+    renderFeatured();
+  });
+  favorite.addEventListener("click", () => {
+    if (!selected) return;
+    if (!favorites.delete(selected.id)) favorites.add(selected.id);
+    renderLibrary();
+    saveProgress({ selected: selected.id, favorites: [...favorites] });
+  });
+  reset?.addEventListener("click", () => {
+    view = "all";
+    filter = "all";
+    search.value = "";
+    renderLibrary();
+    search.focus();
+  });
+  function recordLaunch(event) {
+    if (!selected?.launch || !isGameLaunchClick(event)) return;
+    const at = recordGameLaunch(selected.id);
+    recent.set(selected.id, Math.max(at, recent.get(selected.id) ?? -Infinity));
+    saveProgress({ selected: selected.id });
+    renderLibrary();
+  }
+  for (const link of launchLinks) {
+    link.target = link.dataset.launch === "same" ? "_self" : "_blank";
+    if (link.target === "_blank") link.relList.add("noopener");
+    link.addEventListener("click", recordLaunch);
+    link.addEventListener("auxclick", recordLaunch);
+  }
+  var guide = get("catalog-guide");
+  get("catalog-help")?.addEventListener("click", () => {
+    if (guide && !guide.open) guide.showModal();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key !== libraryProgressKey && event.key !== null && !isGameLaunchStorageKey(event.key)) return;
+    ({ favorites, recent } = loadProgress());
+    renderLibrary();
+  });
+  renderLibrary();
+})();
+</script>
+</body>
+</html>

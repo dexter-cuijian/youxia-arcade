@@ -1,0 +1,3983 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <meta name="description" content="拖镜接光，翻折回廊，转动齿轮升降整段廊道。和抄录员砚青、纸鸟白栖一起解开八间档案室。">
+  <title>折光档案馆 · Refraction Archive</title>
+  <style>
+#page-chrome, #page-details {
+  --arcade-ink: var(--page-ink, var(--ink, #f2e8d5));
+  --arcade-muted: var(--page-muted, var(--muted, #bcb1a1));
+  --arcade-line: var(--page-line, var(--line, #504437));
+  --arcade-amber: var(--page-accent, var(--gold, var(--amber, #e6bc79)));
+  --arcade-panel: var(--page-panel, var(--panel, #211d21));
+  --arcade-ground: var(--page-bg, var(--ground, #151419));
+  color: var(--arcade-ink);
+}
+
+#page-chrome {
+  position: relative;
+  border-bottom: 1px solid var(--arcade-line);
+}
+
+.arcade-topline, .arcade-brand, .arcade-toolbar, .arcade-related-head, .arcade-achievements-head {
+  display: flex;
+  align-items: center;
+}
+
+.arcade-topline {
+  min-height: 69px;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.arcade-brand {
+  flex: none;
+  gap: 12px;
+}
+
+.arcade-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 37px;
+  block-size: 37px;
+  border: 1px solid var(--arcade-line);
+  color: var(--arcade-amber);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.arcade-name, .arcade-subtitle { display: block; }
+.arcade-name { font-size: clamp(16px, 2.5vw, 21px); line-height: 1.25; }
+.arcade-subtitle {
+  margin-block-start: 3px;
+  color: var(--arcade-muted);
+  font: 630 10px/1.3 var(--mono, ui-monospace, monospace);
+  letter-spacing: .09em;
+}
+
+.arcade-toolbar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.arcade-toolbar button, .arcade-back, .arcade-achievements button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 37px;
+  padding: 4px 9px;
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-ground);
+  color: var(--arcade-ink);
+  font-family: inherit;
+  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.arcade-toolbar button:enabled:hover, .arcade-back:hover, .arcade-achievements button:hover {
+  border-color: var(--arcade-amber);
+  color: var(--arcade-amber);
+}
+
+.arcade-toolbar button:disabled { opacity: .5; cursor: default; }
+.arcade-toolbar [hidden] { display: none; }
+.arcade-back { color: var(--arcade-muted); }
+#page-chrome :is(button, a):focus-visible, #page-details a:focus-visible {
+  outline: 2px solid var(--arcade-amber);
+  outline-offset: 3px;
+}
+
+.arcade-achievements {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  inline-size: min(610px, calc(100% - 28px));
+  max-block-size: calc(100dvh - 28px);
+  margin: auto;
+  padding: clamp(16px, 3vw, 25px);
+  overflow: auto;
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-panel);
+  color: var(--arcade-ink);
+}
+
+.arcade-achievements::backdrop { background: #080b12c4; }
+.arcade-achievements-head { justify-content: space-between; gap: 12px; }
+.arcade-achievements-head form { margin: 0; }
+.arcade-achievements h2, #page-details h2 { margin: 0; font-size: clamp(19px, 2.8vw, 25px); }
+.arcade-achievements [data-page-status] { margin: 4px 0 0; color: var(--arcade-amber); font-size: 13px; }
+
+.arcade-unlocks {
+  display: grid;
+  gap: 8px;
+  margin: 17px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arcade-unlock {
+  padding: 10px 12px;
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-ground);
+}
+.arcade-unlock h3, .arcade-unlock p { margin: 0; }
+.arcade-unlock h3 { font-size: 15px; }
+.arcade-unlock p { margin-block: 3px; color: var(--arcade-muted); font-size: 13px; }
+.arcade-unlock small { color: var(--arcade-muted); }
+.arcade-unlock[data-unlocked="true"] { border-inline-start-color: var(--arcade-amber); }
+.arcade-unlock[data-unlocked="true"] small { color: var(--arcade-amber); }
+
+.arcade-toast {
+  position: absolute;
+  inset: auto 0 0 auto;
+  z-index: 5;
+  transform: translateY(calc(100% + 9px));
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--arcade-amber);
+  background: var(--arcade-ground);
+  color: var(--arcade-amber);
+  font-size: 13px;
+  pointer-events: none;
+}
+.arcade-toast:empty { opacity: 0; }
+
+.arcade-fullscreen-target:fullscreen {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding: 0 clamp(14px, 3vw, 42px);
+  overflow: auto;
+  background: var(--page-bg, var(--ground, #151419));
+}
+.arcade-fullscreen-target:fullscreen #page-details { display: none; }
+
+#page-details { display: grid; gap: 25px; margin-block: 5px 36px; }
+.arcade-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: clamp(15px, 3.5vw, 27px);
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-panel);
+}
+
+.arcade-story p { max-width: 49ch; margin: 8px 0 0; font-size: 14px; line-height: 1.8; }
+.arcade-facts {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 17px;
+  border-inline-start: 1px solid var(--arcade-line);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.arcade-facts > div { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px; }
+.arcade-facts dt { color: var(--arcade-muted); }
+.arcade-facts dd { margin: 0; }
+
+.arcade-related-head { justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-block-end: 11px; }
+.arcade-library { color: var(--arcade-amber); font-size: 13px; text-underline-offset: .23em; }
+.arcade-library:hover { text-decoration: underline; }
+.arcade-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arcade-card {
+  display: grid;
+  min-block-size: 100%;
+  align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-panel);
+  color: var(--arcade-ink);
+  text-decoration: none;
+}
+.arcade-card:hover { border-color: var(--arcade-amber); color: var(--arcade-amber); }
+.arcade-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.arcade-card-copy { display: grid; gap: 3px; padding: 9px 11px; }
+.arcade-card-copy strong { font-size: 15px; overflow-wrap: anywhere; }
+.arcade-card-copy small, .arcade-empty { color: var(--arcade-muted); font-size: 13px; }
+.arcade-empty { margin: 0; padding: 12px; border: 1px solid var(--arcade-line); }
+
+@media (max-width: 660px) {
+  .arcade-topline { flex-wrap: wrap; padding-block: 10px; }
+  .arcade-toolbar { justify-content: flex-start; }
+  .arcade-story { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .arcade-facts { padding: 10px 0 0; border: 0; border-block-start: 1px solid var(--arcade-line); }
+  .arcade-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .arcade-toolbar { gap: 5px; }
+  .arcade-toolbar button, .arcade-back { padding-inline: 7px; }
+}
+</style>
+  <style>
+:root {
+  color-scheme: dark;
+  --page-bg: #101a20;
+  --page-panel: #18272c;
+  --page-ink: #f0eee5;
+  --page-muted: #adbfbd;
+  --page-line: #31434a;
+  --page-accent: #f0cb8e;
+  --archive-jade: #a3d8c7;
+  --archive-heading: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  font-family: "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--page-ink); background: var(--page-bg); }
+button { font: inherit; }
+button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visible {
+  outline: 2px solid var(--archive-jade);
+  outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+.archive-shell { max-width: 1280px; margin: auto; padding: 0 clamp(14px, 3.4vw, 45px) 42px; }
+.archive-shell:fullscreen { max-width: none; width: 100%; height: 100%; overflow: auto; background: var(--page-bg); }
+.archive-shell:fullscreen #page-details { display: none; }
+.archive-shell:fullscreen .archive-main { max-width: 1440px; margin-inline: auto; }
+.room-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 25px 0 15px;
+}
+.room-heading h1 { font: 750 clamp(29px, 4vw, 48px)/1.06 var(--archive-heading); margin: 0; letter-spacing: .07em; }
+#room-step { color: var(--page-accent); font: 650 13px/1 ui-monospace, Menlo, monospace; white-space: nowrap; }
+.workbench { display: grid; grid-template-columns: minmax(0, 3.05fr) minmax(235px, 1fr); gap: clamp(14px, 2.5vw, 30px); }
+.scene-column, .room-dossier { min-width: 0; }
+.scene-frame { position: relative; border: 1px solid #385255; background: #10242a; }
+#scene { width: 100%; height: auto; aspect-ratio: 1152 / 680; display: block; cursor: grab; touch-action: pan-y; }
+.scene-frame.gesture-scene #scene { touch-action: none; }
+#scene[data-pointing=true] { cursor: pointer; }
+#scene[data-can-drag=true] { cursor: grab; }
+#scene[data-dragging=true], #scene[data-orbiting=true] { cursor: grabbing; }
+.viewpoints {
+  position: absolute; inset: 10px auto auto 10px; display: flex; gap: 3px;
+  padding: 3px; border: 1px solid #66807e; background: #101d23ed;
+}
+.viewpoints button {
+  min-height: 34px; padding: 3px 10px; border: 1px solid transparent;
+  color: #c5d5cf; background: transparent; font-size: 13px; cursor: pointer;
+}
+.viewpoints button[aria-pressed=true] { border-color: #b79b72; color: var(--page-accent); background: #33312a; }
+.viewpoints button:disabled { cursor: default; }
+.orbit-tools {
+  position: absolute; inset: 10px 10px auto auto; display: flex; align-items: center; gap: 2px;
+  padding: 3px; border: 1px solid #66807e; background: #101d23ed;
+}
+.orbit-tools button {
+  min-width: 33px; min-height: 34px; padding: 3px 6px; border: 0;
+  color: #d8e7df; background: transparent; font-size: 12px; cursor: pointer;
+}
+.orbit-tools button:hover { color: var(--page-accent); background: #243837; }
+.orbit-tools button:disabled { opacity: .48; cursor: default; }
+.orbit-tools output { text-align: center; min-width: 36px; color: var(--archive-jade); font: 650 11px/1 ui-monospace, monospace; }
+#orbit-left, #orbit-right { font-size: 17px; }
+.floor-reading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; }
+.floor-reading span { padding: 2px 7px; border: 1px solid #456266; color: #bccfc5; font-size: 11px; }
+.floor-reading .occupied { color: #e7fce4; border-color: #83ae9e; background: #243e3f; }
+.scene-overlay {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: #0a151ce0; text-align: center; color: var(--page-ink);
+}
+.scene-overlay.complete { background: #0a151cc4; }
+.scene-overlay h2 { font: 750 clamp(23px, 4vw, 38px)/1.2 var(--archive-heading); margin: 0 0 16px; }
+.status { color: var(--archive-jade); min-height: 1.55em; margin: 10px 0 7px; font-size: 13px; line-height: 1.55; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.actions p { flex: 1 1 240px; margin: 0 0 0 6px; color: var(--page-muted); font-size: 12px; line-height: 1.55; }
+.action {
+  min-height: 36px; border: 1px solid #496168; background: #18292f; color: var(--page-ink);
+  padding: 6px 11px; font-size: 13px; cursor: pointer;
+}
+.action:hover:not(:disabled) { border-color: var(--page-accent); }
+.action.primary { background: var(--page-accent); color: #22291e; border-color: var(--page-accent); font-weight: 730; }
+.action:disabled { opacity: .42; cursor: default; }
+.room-dossier { border-top: 2px solid #b69a69; }
+.dossier-block { padding: 13px 0; border-bottom: 1px solid var(--page-line); }
+.dossier-block h2 { margin: 0 0 7px; color: var(--page-ink); font-size: 14px; }
+.dossier-block p { margin: 0; font-size: 13px; color: var(--page-muted); line-height: 1.65; }
+.actors, .fixture-list, #rooms { display: grid; gap: 5px; }
+.actors { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 10px; }
+.actors button { padding-inline: 5px; }
+.actors button[aria-pressed=true] { border-color: var(--archive-jade); color: var(--archive-jade); }
+.hint { margin-top: 9px; }
+.hint summary { color: var(--page-accent); font-size: 13px; cursor: pointer; width: fit-content; }
+.hint p { margin-top: 4px; }
+.fixture-list { grid-template-columns: repeat(2,minmax(0, 1fr)); }
+.fixture-list button { text-align: left; }
+#rooms button {
+  display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 5px;
+  min-height: 35px; border: 1px solid transparent; background: transparent; color: var(--page-muted);
+  padding: 4px 7px; text-align: left; cursor: pointer;
+}
+#rooms button:hover, #rooms button[aria-current=step] { background: #192d32; color: var(--page-ink); }
+#rooms button[aria-current=step] { border-color: #738074; }
+#rooms small, #rooms .room-done { color: var(--page-accent); }
+.scene-legend { display: flex; flex-wrap: wrap; gap: 5px 13px; padding-top: 12px; color: var(--page-muted); font-size: 12px; }
+.scene-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.scene-legend i { width: 10px; height: 7px; border: 1px solid currentColor; }
+.scene-legend .gold { color: var(--page-accent); background: #d9ac63; }
+.scene-legend .jade { color: var(--archive-jade); background: #477e82; }
+.scene-legend .door { color: #f4e9d5; background: #30494a; }
+#page-details { margin-top: clamp(22px, 4vw, 42px); }
+@media(max-width: 740px) {
+  .workbench { grid-template-columns: 1fr; }
+  .room-heading { margin-top: 19px; }
+  .room-dossier { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px; }
+  .scene-legend { align-self: start; }
+}
+@media(max-width: 430px) {
+  .room-dossier { grid-template-columns: 1fr; }
+  .room-heading h1 { letter-spacing: .03em; }
+  .actions p { margin-left: 0; }
+  .viewpoints { inset: 6px auto auto 6px; }
+  .orbit-tools { inset: 6px 6px auto auto; }
+  .viewpoints button, .orbit-tools button { min-height: 31px; padding-inline: 5px; }
+  .orbit-tools button { min-width: 28px; }
+}
+</style>
+</head>
+<body>
+  <div class="archive-shell" id="cabinet">
+    <header id="page-chrome"></header>
+    <main class="archive-main" aria-label="折光档案馆">
+      <div class="room-heading">
+        <h1 id="room-title">校准室</h1>
+        <span id="room-step"></span>
+      </div>
+      <div class="workbench">
+        <section class="scene-column" aria-labelledby="room-title">
+          <div class="scene-frame">
+            <canvas id="scene" width="1152" height="680" tabindex="0" aria-label="空间谜题棋盘" aria-describedby="controls status"></canvas>
+            <div id="viewpoints" class="viewpoints" role="group" aria-label="观察角度" hidden>
+              <button type="button" data-angle="0" aria-pressed="true">侧视</button>
+              <button type="button" data-angle="1" aria-pressed="false">正视</button>
+            </div>
+            <div class="orbit-tools" role="group" aria-label="旋转视角">
+              <button type="button" id="orbit-left" aria-label="向左转四十五度" title="向左转（[）">↶</button>
+              <output id="orbit-angle" aria-label="当前角度" aria-live="off">45°</output>
+              <button type="button" id="orbit-right" aria-label="向右转四十五度" title="向右转（]）">↷</button>
+              <button type="button" id="orbit-reset" title="复位视角（0）">复位</button>
+            </div>
+            <div id="pause-layer" class="scene-overlay" hidden>
+              <div><h2>游戏暂停</h2><button class="action primary" id="resume" type="button">继续解谜</button></div>
+            </div>
+            <div id="complete-layer" class="scene-overlay complete" hidden>
+              <div><h2 id="complete-title">本关已归档</h2><button class="action primary" id="advance" type="button">下一关</button></div>
+            </div>
+          </div>
+          <p class="status" id="status" role="status"></p>
+          <div class="floor-reading" id="floor-reading" role="group" aria-label="角色当前楼层" hidden></div>
+          <div class="actions">
+            <button class="action" id="undo" type="button">撤销</button>
+            <button class="action" id="reset" type="button">重开本关</button>
+            <p id="controls">点格子移动，点带标记的机关操作。也可用方向键行走，R 转镜，E 移影栅，C 切换角色，Z 撤销。</p>
+          </div>
+        </section>
+        <aside class="room-dossier" aria-label="关卡信息">
+          <section class="dossier-block">
+            <h2>归档目标</h2>
+            <p id="goal"></p>
+            <div class="actors" id="actors" role="group" aria-label="选择角色"></div>
+            <details class="hint" id="hint">
+              <summary>查看提示</summary>
+              <p id="hint-text"></p>
+            </details>
+          </section>
+          <section class="dossier-block" id="fixtures-block">
+            <h2>机关</h2>
+            <div id="fixtures" class="fixture-list"></div>
+          </section>
+          <section class="dossier-block">
+            <h2>关卡</h2>
+            <nav id="rooms" aria-label="选择关卡"></nav>
+          </section>
+          <div class="scene-legend" aria-label="棋盘图例"><span><i class="gold"></i>光桥</span><span><i class="jade"></i>影桥</span><span><i class="door"></i>出口</span></div>
+        </aside>
+      </div>
+    </main>
+    <section id="page-details" aria-label="游戏介绍与推荐"></section>
+  </div>
+  <script id="catalog-data" type="application/json">[{"id":"frostberry-duo","title":"霜果特攻队","subtitle":"FROSTBERRY DUO","description":"踩雪球登高，借反弹打出连击。单人或带上搭档，闯过五章五十关，挑战五位原创首领。","genre":"arcade","tags":["本地双人","雪球连击","像素风"],"players":"单人 / 双人同屏","cover":"assets/frostberry-cover.webp","launch":"play.html","controls":["1P · A / D 移动，W 跳跃，S 下落，F 攻击","2P · ← / → 移动，↑ 跳跃，↓ 下落，/ 攻击","Esc 暂停，M 切换声音"]},{"id":"lantern-loop","title":"灯塔回路","subtitle":"LANTERN LOOP","description":"转动导线，把光送过雾中岬角和暗礁。六个手工关卡，从栈桥支路一路接到群岛主灯。","genre":"puzzle","tags":["接线解谜","六个手工关卡","触屏支持"],"players":"单人","cover":"games/lantern-loop/cover.webp","launch":"games/lantern-loop/index.html","controls":["点击或轻触格子旋转导线","方向键选格，空格或回车旋转","Z 撤销，也可随时重开本关"]},{"id":"refraction-archive","title":"折光档案馆","subtitle":"REFRACTION ARCHIVE","description":"把光接成桥，翻折回廊，用齿轮升降栈道。与纸鸟白栖接力，重新接通八间原创档案室。","genre":"puzzle","tags":["空间解谜","八间谜题室","双角色协作"],"players":"单人","cover":"games/refraction-archive/cover.webp","launch":"games/refraction-archive/index.html","controls":["点格子移动，拖动地面或空白处自由旋转","R 转镜，E 调影栅，V 对位，H 翻折，L 升降，T 回转，G 转齿轮","[ / ] 旋转视角，0 复位，方向键行走，C 切换角色，Z 撤销"]}]</script>
+  <script>
+(() => {
+  // library-history.mjs
+  var libraryProgressKey = "arcade-catalog-v1";
+  var launchPrefix = libraryProgressKey + ":recent:";
+  function readGameLaunch(id) {
+    try {
+      const saved = localStorage.getItem(launchPrefix + id);
+      if (!saved?.trim()) return void 0;
+      const at = Number(saved);
+      if (Number.isFinite(new Date(at).getTime())) return at;
+    } catch {
+    }
+    return void 0;
+  }
+  function recordGameLaunch(id) {
+    const at = Math.max(Date.now(), readGameLaunch(id) ?? -Infinity);
+    try {
+      localStorage.setItem(launchPrefix + id, String(at));
+    } catch {
+    }
+    return at;
+  }
+  function isGameLaunchClick(event) {
+    const link = event.currentTarget;
+    return !event.defaultPrevented && !event.altKey && link.hasAttribute("href") && !link.hasAttribute("download") && (event.type === "auxclick" ? event.button === 1 : event.button === 0);
+  }
+
+  // arcade-page.mjs
+  var genreNames = /* @__PURE__ */ new Map([
+    ["arcade", "街机"],
+    ["puzzle", "益智"],
+    ["strategy", "策略"],
+    ["action", "动作"],
+    ["multiplayer", "多人"]
+  ]);
+  var notes = {
+    move: [[0, 415, 0.13, 0.075]],
+    shift: [[0, 349, 0.15, 0.07], [0.035, 523, 0.17, 0.045]],
+    blocked: [[0, 196, 0.13, 0.06]],
+    solved: [[0, 392, 0.28, 0.065], [0.095, 523, 0.29, 0.07], [0.18, 659, 0.31, 0.062], [0.26, 784, 0.4, 0.052]]
+  };
+  function defaultStorage() {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+  function element(tag, className, label) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (label !== void 0) node.textContent = label;
+    return node;
+  }
+  function catalogUrl(value, base, image = false) {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value.trim(), base);
+      if (url.username || url.password) return "";
+      if (base.protocol === "file:" && url.protocol === "file:" && url.host === base.host) return url.href;
+      if (url.protocol === "https:" || url.protocol === "http:" && url.origin === base.origin) return url.href;
+      if (image && /^data:image\/(?:avif|gif|jpeg|png|webp);base64,/i.test(value.trim())) return url.href;
+    } catch {
+    }
+    return "";
+  }
+  function relatedGames(game, base, catalog) {
+    const seen = /* @__PURE__ */ new Set([game.id]);
+    const related = [];
+    for (const entry of catalog) {
+      if (typeof entry?.id !== "string" || !entry.id || seen.has(entry.id)) continue;
+      const title = typeof entry.title === "string" ? entry.title.trim() : "";
+      const launch = catalogUrl(entry.launch, base);
+      if (!title || !launch || launch.split("#", 1)[0] === document.baseURI.split("#", 1)[0]) continue;
+      seen.add(entry.id);
+      related.push({ ...entry, title, launch, cover: catalogUrl(entry.cover, base, true) });
+    }
+    return related.sort((a, b) => Number(b.genre === game.genre) - Number(a.genre === game.genre)).slice(0, 3);
+  }
+  function readCatalog() {
+    try {
+      const value = JSON.parse(document.getElementById("catalog-data")?.textContent ?? "[]");
+      if (Array.isArray(value)) return value;
+    } catch {
+    }
+    return [];
+  }
+  function recommendation(game) {
+    const item = element("li");
+    const link = element("a", "arcade-card");
+    link.href = game.launch;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const record = (event) => {
+      if (isGameLaunchClick(event)) recordGameLaunch(game.id);
+    };
+    link.addEventListener("click", record);
+    link.addEventListener("auxclick", record);
+    if (game.cover) {
+      const cover = element("img", "arcade-cover");
+      cover.alt = "";
+      cover.loading = "lazy";
+      cover.decoding = "async";
+      cover.src = game.cover;
+      link.append(cover);
+    }
+    const caption = element("div", "arcade-card-copy");
+    caption.append(element("strong", "", game.title));
+    const meta = [genreNames.get(game.genre) ?? game.genre, game.players].filter((value) => typeof value === "string" && value).join(" · ");
+    if (meta) caption.append(element("small", "", meta));
+    link.append(caption);
+    item.append(link);
+    return item;
+  }
+  function mountDetails(section, game, homeHref, catalogBase) {
+    if (!section) return;
+    const story = element("section", "arcade-story");
+    story.setAttribute("aria-labelledby", "arcade-story-title");
+    const copy = element("div");
+    const title = element("h2", "", "故事背景");
+    title.id = "arcade-story-title";
+    copy.append(title, element("p", "", game.story));
+    const facts = element("dl", "arcade-facts");
+    for (const [label, value] of game.facts ?? []) {
+      const row = element("div");
+      row.append(element("dt", "", label), element("dd", "", value));
+      facts.append(row);
+    }
+    story.append(copy, facts);
+    const related = element("section", "arcade-related");
+    related.setAttribute("aria-labelledby", "arcade-related-title");
+    const top = element("div", "arcade-related-head");
+    const heading = element("h2", "", "推荐游戏");
+    heading.id = "arcade-related-title";
+    top.append(heading);
+    if (homeHref) {
+      const library = element("a", "arcade-library", "打开游戏库");
+      library.href = homeHref;
+      top.append(library);
+    }
+    related.append(top);
+    const base = catalogBase ? new URL(catalogBase, document.baseURI) : new URL(".", new URL(homeHref ?? ".", document.baseURI));
+    const entries = relatedGames(game, base, readCatalog());
+    if (entries.length) {
+      const grid = element("ul", "arcade-card-grid");
+      grid.setAttribute("role", "list");
+      grid.append(...entries.map(recommendation));
+      related.append(grid);
+    } else {
+      related.append(element("p", "arcade-empty", "游戏库暂时没有其他游戏。"));
+    }
+    section.replaceChildren(story, related);
+  }
+  function createCues(initiallyMuted) {
+    let context;
+    let output;
+    let muted = initiallyMuted;
+    function play(cue) {
+      const Audio = window.AudioContext ?? window.webkitAudioContext;
+      if (muted || !Object.hasOwn(notes, cue) || !Audio) return;
+      try {
+        if (!context) {
+          context = new Audio();
+          output = context.createGain();
+          output.connect(context.destination);
+        }
+        if (context.state === "suspended") context.resume().catch(() => {
+        });
+        const now = context.currentTime;
+        for (const [delay, frequency, duration, volume] of notes[cue]) {
+          const time = now + delay;
+          const voice = context.createOscillator();
+          const envelope = context.createGain();
+          voice.type = cue === "blocked" ? "triangle" : "sine";
+          voice.frequency.value = frequency;
+          envelope.gain.setValueAtTime(1e-4, time);
+          envelope.gain.exponentialRampToValueAtTime(volume, time + 0.012);
+          envelope.gain.exponentialRampToValueAtTime(1e-4, time + duration);
+          voice.connect(envelope);
+          envelope.connect(output);
+          voice.start(time);
+          voice.stop(time + duration);
+        }
+      } catch {
+      }
+    }
+    function setMuted(value) {
+      muted = value;
+      if (output) output.gain.value = muted ? 0 : 1;
+    }
+    return { play, setMuted };
+  }
+  function mountPageChrome({
+    game,
+    onPause,
+    achievements: achievements2 = [],
+    fullscreenTarget,
+    storage: storage2 = defaultStorage(),
+    homeHref,
+    catalogBase
+  }) {
+    const header = document.getElementById("page-chrome");
+    if (!header) throw new Error("Missing #page-chrome");
+    header.innerHTML = `
+    <div class="arcade-topline">
+      <div class="arcade-brand">
+        <span class="arcade-mark" aria-hidden="true"></span>
+        <div><strong class="arcade-name"></strong><span class="arcade-subtitle"></span></div>
+      </div>
+      <div class="arcade-toolbar" role="group" aria-label="游戏工具">
+        <button type="button" data-page-action="sound" aria-label="声音" aria-keyshortcuts="M"></button>
+        <button type="button" data-page-action="pause" aria-keyshortcuts="Escape">暂停</button>
+        <button type="button" data-page-action="achievements" aria-haspopup="dialog" aria-controls="arcade-achievements">成就</button>
+        <button type="button" data-page-action="fullscreen">全屏</button>
+      </div>
+    </div>
+    <dialog id="arcade-achievements" class="arcade-achievements" aria-labelledby="arcade-achievements-title">
+      <div class="arcade-achievements-head">
+        <div><h2 id="arcade-achievements-title">成就</h2><p data-page-status="achievements"></p></div>
+        <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+      </div>
+      <ul class="arcade-unlocks" role="list"></ul>
+    </dialog>
+    <p class="arcade-toast" role="status"></p>`;
+    header.querySelector(".arcade-mark").textContent = game.icon ?? "◇";
+    header.querySelector(".arcade-name").textContent = game.title;
+    header.querySelector(".arcade-subtitle").textContent = game.subtitle;
+    if (homeHref) {
+      const home = element("a", "arcade-back", "← 游匣");
+      home.href = homeHref;
+      home.setAttribute("aria-label", "返回游匣游戏库");
+      header.querySelector(".arcade-toolbar").append(home);
+    }
+    mountDetails(document.getElementById("page-details"), game, homeHref, catalogBase);
+    const button2 = (name) => header.querySelector('[data-page-action="' + name + '"]');
+    const sound = button2("sound");
+    const pause = button2("pause");
+    const full = button2("fullscreen");
+    const dialog = header.querySelector("dialog");
+    const progress2 = header.querySelector('[data-page-status="achievements"]');
+    const list = header.querySelector(".arcade-unlocks");
+    const toast = header.querySelector(".arcade-toast");
+    const prefix = game.id + ":arcade:v1:";
+    const muteKey = prefix + "muted";
+    const achievementKey = (id) => prefix + "achievement:" + id;
+    const read = (key2) => {
+      try {
+        return storage2?.getItem(key2);
+      } catch {
+        return null;
+      }
+    };
+    const save2 = (key2, value) => {
+      try {
+        storage2?.setItem(key2, value);
+      } catch {
+      }
+    };
+    const achievementById = new Map(achievements2.map((item) => [item.id, item]));
+    const unlocked = new Set(achievements2.filter((item) => read(achievementKey(item.id)) === "1").map((item) => item.id));
+    let muted = read(muteKey) === "1";
+    let paused2 = false;
+    let solved2 = false;
+    let toastTimer;
+    const audio = createCues(muted);
+    function renderSound() {
+      sound.textContent = muted ? "声音关" : "声音开";
+      sound.title = (muted ? "打开声音" : "关闭声音") + "（M）";
+      sound.setAttribute("aria-pressed", String(!muted));
+    }
+    function toggleSound() {
+      muted = !muted;
+      save2(muteKey, muted ? "1" : "0");
+      audio.setMuted(muted);
+      renderSound();
+      if (!muted) audio.play("move");
+    }
+    function renderAchievements() {
+      progress2.textContent = "已解锁 " + unlocked.size + " / " + achievements2.length;
+      list.replaceChildren(...achievements2.map((item) => {
+        const card = element("li", "arcade-unlock");
+        const earned = unlocked.has(item.id);
+        card.dataset.unlocked = String(earned);
+        card.append(
+          element("h3", "", item.title ?? item.name),
+          element("p", "", item.description ?? item.condition),
+          element("small", "", earned ? "已解锁" : "未解锁")
+        );
+        return card;
+      }));
+    }
+    function trackUnlocks(ids, announce = false) {
+      let newest;
+      for (const id of ids) {
+        const item = achievementById.get(id);
+        if (!item || unlocked.has(id)) continue;
+        unlocked.add(id);
+        save2(achievementKey(id), "1");
+        newest = item;
+      }
+      if (!newest) return;
+      renderAchievements();
+      if (announce) {
+        toast.textContent = "成就解锁 · " + (newest.title ?? newest.name);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.textContent = "";
+        }, 3200);
+      }
+    }
+    function update(state2 = {}) {
+      if (typeof state2.paused === "boolean") paused2 = state2.paused;
+      if (typeof state2.solved === "boolean") solved2 = state2.solved;
+      pause.textContent = paused2 ? "继续" : "暂停";
+      pause.title = paused2 ? "继续游戏（Esc）" : "暂停游戏（Esc）";
+      pause.disabled = !onPause || solved2 && !paused2;
+      if (state2.unlocked) trackUnlocks(state2.unlocked);
+    }
+    function requestPause() {
+      if (!pause.disabled) onPause();
+    }
+    const syncFullscreen = () => {
+      const active = document.fullscreenElement === fullscreenTarget;
+      full.textContent = active ? "退出全屏" : "全屏";
+      full.setAttribute("aria-pressed", String(active));
+    };
+    full.hidden = !document.fullscreenEnabled || !fullscreenTarget?.requestFullscreen;
+    fullscreenTarget?.classList.add("arcade-fullscreen-target");
+    full.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement === fullscreenTarget) await document.exitFullscreen();
+        else await fullscreenTarget.requestFullscreen();
+      } catch {
+      }
+    });
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    sound.addEventListener("click", toggleSound);
+    pause.addEventListener("click", requestPause);
+    button2("achievements").addEventListener("click", () => {
+      if (!dialog.open) dialog.showModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (dialog.open || target.closest?.("dialog,input,select,textarea") || target.isContentEditable) return;
+      if (event.code === "KeyM" || event.key?.toLowerCase() === "m") {
+        event.preventDefault();
+        toggleSound();
+      }
+      if (event.key === "Escape" && !document.fullscreenElement && !pause.disabled) {
+        event.preventDefault();
+        requestPause();
+      }
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.storageArea !== storage2 || event.newValue !== "1" || !event.key?.startsWith(prefix + "achievement:")) return;
+      const id = event.key.slice((prefix + "achievement:").length);
+      if (achievementById.has(id) && !unlocked.has(id)) {
+        unlocked.add(id);
+        renderAchievements();
+      }
+    });
+    renderSound();
+    renderAchievements();
+    syncFullscreen();
+    update();
+    recordGameLaunch(game.id);
+    return { play: audio.play, update, unlockAchievement: (id) => trackUnlocks([id], true) };
+  }
+
+  // games/refraction-archive/extra-rooms.mjs
+  function extraRooms(room2, point2) {
+    const liftPad = point2(9, 4, 2);
+    const lowerIndex = point2(3, 1);
+    const middleEntry = point2(6, 3, 2);
+    const upperIndex = point2(8, 4, 2);
+    const highEntry = point2(9, 5, 4);
+    const towerPad = point2(9, 6, 2);
+    const loftHandle = point2(7, 3, 2);
+    return [
+      room2([
+        "...........",
+        "...........",
+        "...........",
+        "..##.......",
+        ".####......",
+        ".######....",
+        "..###......"
+      ], { a: "upper-span" }, {
+        id: "suspended-shaft",
+        title: "悬册井",
+        subtitle: "两人共乘升降台，在中层交接灯光",
+        hint: "让砚青和白栖各踩一格升降台。一起升到中层后，让白栖踩住羽纹盘，再由砚青登顶。",
+        layers: [
+          { y: 2, rows: [
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            ".......####",
+            ".......###."
+          ] },
+          { y: 4, rows: [
+            ".#.......#.",
+            "...........",
+            "..........#",
+            "......#aa##"
+          ] }
+        ],
+        actors: [{ id: "yan", name: "砚青", ...point2(2, 4) }, { id: "bai", name: "白栖", ...point2(2, 5) }],
+        lifts: [{
+          id: "folio-lift",
+          name: "升降台",
+          start: 0,
+          footprint: [point2(0, 0), point2(1, 0)],
+          positions: [point2(5, 4), point2(5, 4, 2), point2(5, 4, 4)]
+        }],
+        sources: [{ id: "crown-lamp", kind: "beam", direction: "east", pad: "station-pad", ...point2(1, 0, 4) }],
+        receivers: [{ id: "upper-span", ...point2(9, 0, 4) }],
+        pads: [{ id: "station-pad", actor: "bai", ...liftPad }],
+        exits: [{ actor: "yan", ...point2(10, 3, 4) }, { actor: "bai", ...liftPad }]
+      }),
+      room2([
+        ".#..........",
+        ".###........",
+        ".##.........",
+        "............",
+        "............",
+        "............",
+        "............",
+        "............"
+      ], { a: "index-span" }, {
+        id: "parallax-index",
+        title: "双角索引",
+        subtitle: "换两个视角，拼接三座错层书台",
+        hint: "用「平望」接上下层的石板。到了中层，转镜点亮光桥，再换回「长斜」接上通往顶层的第二道缝。",
+        layers: [
+          { y: 2, rows: [
+            "............",
+            "..#....#....",
+            "............",
+            "......##....",
+            "......#a#...",
+            "......#....."
+          ] },
+          { y: 4, rows: [
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            ".........##.",
+            ".........###",
+            "..........#."
+          ] }
+        ],
+        views: [
+          { id: "long-oblique", label: "长斜", xX: 1.1, xZ: -0.55, yX: 0.34, yZ: 0.55, height: 0.72 },
+          { id: "level-oblique", label: "平望", xX: 1, xZ: -1, yX: 0.42, yZ: 0.42, height: 0.84 }
+        ],
+        perspectiveLinks: [
+          { id: "lower-index", from: lowerIndex, to: middleEntry, direction: "east", detents: [1] },
+          { id: "upper-index", from: upperIndex, to: highEntry, direction: "north", detents: [0] }
+        ],
+        actors: [{ id: "yan", name: "砚青", ...point2(1, 2) }],
+        sources: [{ id: "index-lamp", kind: "beam", direction: "east", ...point2(2, 1, 2) }],
+        mirrors: [{ id: "index-mirror", start: 0, control: point2(6, 4, 2), ...point2(7, 1, 2) }],
+        receivers: [{ id: "index-span", ...point2(7, 3, 2) }],
+        exits: [{ actor: "yan", ...point2(10, 6, 4) }]
+      }),
+      room2([
+        "..............",
+        "..............",
+        "..............",
+        "..............",
+        "..#...........",
+        ".##...........",
+        ".##...........",
+        ".#............"
+      ], { a: "intake", b: "catalog" }, {
+        id: "archive-of-return",
+        title: "回光总档",
+        subtitle: "让两面镜轮流点亮交接桥和归档桥",
+        hint: "转镜甲，让光经过镜乙照亮中层。砚青过桥站上石台后，转镜乙把光送回西侧，两位就能在顶层会合。",
+        layers: [
+          { y: 2, rows: [
+            "..............",
+            "..............",
+            "#.....#...#...",
+            "......####....",
+            ".......###....",
+            "#..####.##....",
+            "..####aa##....",
+            "...##........."
+          ] },
+          { y: 4, rows: [
+            "..............",
+            "..............",
+            "............##",
+            ".........#bb##",
+            ".........#..##",
+            "........##...."
+          ] }
+        ],
+        actors: [{ id: "yan", name: "砚青", ...point2(1, 6) }, { id: "bai", name: "白栖", ...point2(9, 5, 4) }],
+        stairs: [
+          { id: "intake-rise", from: point2(2, 5), to: point2(3, 5, 2), direction: "east" },
+          { id: "catalog-rise", from: point2(8, 3, 2), to: point2(9, 3, 4), direction: "east" }
+        ],
+        sources: [{ id: "archive-lamp", kind: "beam", direction: "east", ...point2(0, 5, 2) }],
+        mirrors: [
+          { id: "arrival-mirror", name: "镜甲", start: 1, control: point2(5, 5, 2), ...point2(6, 5, 2) },
+          { id: "dispatch-mirror", name: "镜乙", start: 0, control: point2(6, 3, 2), ...point2(6, 2, 2) }
+        ],
+        receivers: [{ id: "intake", ...point2(10, 2, 2) }, { id: "catalog", ...point2(0, 2, 2) }],
+        exits: [{ actor: "yan", ...point2(13, 3, 4) }, { actor: "bai", ...point2(13, 4, 4) }]
+      }),
+      room2([
+        "................",
+        "................",
+        "#..#............",
+        ".##.............",
+        ".###............",
+        ".###............",
+        ".###aa..........",
+        ".###............",
+        "................"
+      ], { a: "lower-passage", b: "vault-passage" }, {
+        id: "rotating-vault",
+        title: "回转藏塔",
+        subtitle: "升上四层书库，让藏塔带人转到下一座平台",
+        hint: "先转底层镜，砚青走到升降台内侧，再让白栖上来。白栖留在羽纹盘供光，砚青乘回转塔去中间的镜台接通顶层。",
+        layers: [
+          { y: 2, rows: [
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "........##......",
+            "........###.....",
+            "........##......"
+          ] },
+          { y: 4, rows: [
+            "................",
+            "........##......",
+            "........###.#...",
+            "................",
+            "................",
+            "..........#....."
+          ] },
+          { y: 6, rows: [
+            "................",
+            "................",
+            "................",
+            "................",
+            "...............#",
+            "............#bb#",
+            "............#..."
+          ] }
+        ],
+        actors: [{ id: "yan", name: "砚青", ...point2(1, 6) }, { id: "bai", name: "白栖", ...point2(1, 7) }],
+        lifts: [
+          {
+            id: "tower-lift",
+            name: "藏塔升降台",
+            start: 0,
+            footprint: [point2(0, 0), point2(1, 0)],
+            positions: [point2(6, 6), point2(6, 6, 2)]
+          },
+          {
+            id: "tower-rotor",
+            name: "回转藏塔",
+            label: "旋转藏塔",
+            motion: "orbit",
+            start: 0,
+            pivot: point2(9, 5, 2),
+            positions: [point2(7, 5, 2), point2(9, 3, 4), point2(11, 5, 6)]
+          }
+        ],
+        sources: [
+          { id: "foyer-lamp", kind: "beam", direction: "east", ...point2(0, 2) },
+          { id: "vault-lamp", kind: "beam", direction: "west", pad: "tower-pad", ...point2(12, 2, 4) }
+        ],
+        mirrors: [
+          { id: "bridge-mirror", name: "入口镜", start: 0, control: point2(2, 4), ...point2(3, 2) },
+          { id: "vault-mirror", name: "藏塔镜", start: 1, control: point2(8, 1, 4), ...point2(10, 2, 4) }
+        ],
+        receivers: [{ id: "lower-passage", ...point2(3, 4) }, { id: "vault-passage", ...point2(10, 5, 4) }],
+        pads: [{ id: "tower-pad", actor: "bai", ...towerPad }],
+        exits: [{ actor: "yan", ...point2(15, 5, 6) }, { actor: "bai", ...towerPad }]
+      }),
+      room2([
+        "..............",
+        "..............",
+        "..##..........",
+        ".###..........",
+        ".###..........",
+        ".###..........",
+        ".###..........",
+        "..##.........."
+      ], {}, {
+        id: "geared-lofts",
+        title: "齿轮升阁",
+        subtitle: "转动石台旁的齿轮，让两座书阁轮流升降",
+        hint: "先升起引册阁，再放下它接同伴。归架阁一开始在顶层，先转齿轮放下来，才能让同伴搭上去。",
+        layers: [
+          { y: 2, rows: [
+            "..............",
+            "..............",
+            "......##......",
+            "......##......",
+            "......##......",
+            "......##......",
+            "......##......"
+          ] },
+          { y: 4, rows: [
+            "..............",
+            "..............",
+            "..........##..",
+            "..........###.",
+            "..........####",
+            "..........###.",
+            "...........#.."
+          ] }
+        ],
+        actors: [{ id: "yan", name: "砚青", ...point2(1, 4) }, { id: "bai", name: "白栖", ...point2(1, 6) }],
+        lifts: [
+          {
+            id: "intake-gear",
+            name: "引册阁",
+            label: "转动引册齿轮",
+            motion: "gear",
+            start: 0,
+            controls: [point2(3, 5), point2(6, 4, 2)],
+            footprint: [point2(0, 0), point2(1, 0)],
+            positions: [point2(4, 4), point2(4, 4, 2)]
+          },
+          {
+            id: "loft-gear",
+            name: "归架阁",
+            label: "转动归架齿轮",
+            motion: "gear",
+            start: 0,
+            controls: [loftHandle, point2(10, 4, 4)],
+            footprint: [point2(0, 0), point2(1, 0), point2(1, 1)],
+            positions: [point2(8, 4, 4), point2(8, 4, 2)]
+          }
+        ],
+        exits: [{ actor: "yan", ...point2(12, 4, 4) }, { actor: "bai", ...loftHandle }]
+      })
+    ];
+  }
+
+  // games/refraction-archive/puzzle.mjs
+  var point = (x, z, y = 0) => Object.freeze({ x, z, y });
+  var key = ({ x, z, y = 0 }) => x + "," + z + "," + y;
+  var distance = (left, right) => Math.abs(left.x - right.x) + Math.abs(left.z - right.z);
+  var offsets = {
+    north: [0, -1],
+    east: [1, 0],
+    south: [0, 1],
+    west: [-1, 0]
+  };
+  var reflections = [
+    { north: "east", east: "north", south: "west", west: "south" },
+    { north: "west", east: "south", south: "east", west: "north" }
+  ];
+  var opposite = { north: "south", east: "west", south: "north", west: "east" };
+  function room(rows, bindings, { layers = [], ...config }) {
+    const tiles = [];
+    for (const layer of [{ rows, y: 0 }, ...layers]) {
+      layer.rows.forEach((row, z) => {
+        for (let x = 0; x < row.length; x++) {
+          const symbol = row[x];
+          if (symbol === ".") continue;
+          const location = point(x, z, layer.y);
+          if (symbol === "#") tiles.push({ ...location, kind: "stone" });
+          else if (symbol === "~") tiles.push({ ...location, kind: "shadow" });
+          else tiles.push({ ...location, kind: "light", receiver: bindings[symbol] });
+        }
+      });
+    }
+    return {
+      width: rows[0].length,
+      depth: rows.length,
+      tiles,
+      sources: [],
+      receivers: [],
+      mirrors: [],
+      occluders: [],
+      pads: [],
+      ...config
+    };
+  }
+  var refuge = point(3, 4, 1);
+  var highLanding = point(6, 6, 3);
+  var galleryPivot = point(5, 7);
+  var galleryPositions = [
+    Array.from({ length: 5 }, (_, index) => point(5 + index, 7)),
+    Array.from({ length: 5 }, (_, index) => point(5 + index / 2, 7, 3 * index / 4))
+  ];
+  var levels = [
+    room([
+      "........",
+      "........",
+      "#..#....",
+      ".##.....",
+      "####.##.",
+      "###aa###",
+      "###..###",
+      "..#....."
+    ], { a: "entry" }, {
+      id: "calibration",
+      title: "校准室",
+      subtitle: "借一束光接上断开的回廊",
+      hint: "走到镜台旁的刻痕，再点镜面。接收器亮起后，沿光桥前往出口。",
+      actors: [{ id: "yan", name: "砚青", ...point(1, 5) }],
+      sources: [{ id: "lamp", kind: "beam", direction: "east", ...point(0, 2) }],
+      mirrors: [{ id: "mirror", start: 0, control: point(2, 3), ...point(3, 2) }],
+      receivers: [{ id: "entry", ...point(3, 4) }],
+      occluders: [],
+      pads: [],
+      exits: [{ actor: "yan", ...point(6, 5) }]
+    }),
+    room([
+      ".###......",
+      "####......",
+      "##........",
+      ".#~.......",
+      "..~.......",
+      "..........",
+      "..........",
+      "..........",
+      ".........."
+    ], { a: "aisle" }, {
+      id: "shadow-stacks",
+      title: "影栅库",
+      subtitle: "穿过影桥，在高低错层间接上光路",
+      hint: "从低处拖动遮光板，试试它的三个卡位。走上石阶后，可在中层继续操纵遮光板，并切换观察角度寻找接缝。",
+      layers: [
+        { y: 1, rows: ["..........", "..........", "..........", "...#......", "...#......"] },
+        { y: 3, rows: [
+          "..........",
+          "..........",
+          "#..#......",
+          "..........",
+          "...#......",
+          "......#...",
+          "......#aa#",
+          "......#..#",
+          ".........#"
+        ] }
+      ],
+      views: [
+        { id: "oblique", label: "斜望", xX: 1.24, xZ: -0.55, yX: 0.28, yZ: 0.64, height: 0.7 },
+        { id: "aligned", label: "对望", xX: 1, xZ: -1, yX: 0.49, yZ: 0.49, height: 0.98 }
+      ],
+      stairs: [{ id: "refuge-rise", from: point(2, 4), to: refuge, direction: "east" }],
+      perspectiveLinks: [{ id: "archive-seam", from: refuge, to: highLanding, direction: "east" }],
+      actors: [{ id: "yan", name: "砚青", ...point(0, 2) }],
+      sources: [
+        { id: "wash", kind: "wash", direction: "south", ...point(2, 0) },
+        { id: "lamp", kind: "beam", direction: "east", ...point(0, 2, 3) }
+      ],
+      mirrors: [{ id: "mirror", start: 0, control: point(6, 5, 3), ...point(3, 2, 3) }],
+      receivers: [{ id: "aisle", ...point(3, 4, 3) }],
+      occluders: [{
+        id: "shutter",
+        start: 0,
+        control: point(1, 1),
+        controls: [point(1, 1), refuge],
+        ...point(1, 2),
+        positions: [point(1, 2), point(2, 2), point(4, 2)],
+        heights: [0, 3]
+      }],
+      pads: [],
+      exits: [{ actor: "yan", ...point(9, 6, 3) }]
+    }),
+    room([
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "#.#.........",
+      "###..#......",
+      "###aa#......",
+      ".##..#......",
+      ".....#......"
+    ], { a: "main", b: "relay", c: "return" }, {
+      id: "folded-dome",
+      title: "对折穹顶",
+      subtitle: "折起回廊，登上高台，把光路交给彼此",
+      hint: "砚青能操作回廊铰链，白栖能压住羽纹盘。每次交接前，先让同伴走到稳固的石台。",
+      layers: [
+        { y: 1, rows: [".....#..#...", "###....###..", "###bbbb###..", ".##....###.."] },
+        { y: 3, rows: [
+          "............",
+          "............",
+          "............",
+          "............",
+          "........#.#.",
+          "............",
+          ".......##...",
+          ".......##cc#",
+          ".......##..#"
+        ] }
+      ],
+      actors: [
+        { id: "yan", name: "砚青", ...point(0, 7) },
+        { id: "bai", name: "白栖", ...point(0, 2, 1) }
+      ],
+      sources: [
+        { id: "lamp", kind: "beam", direction: "east", ...point(0, 5) },
+        { id: "relay-lamp", kind: "beam", direction: "east", pad: "relay-pad", ...point(5, 0, 1) },
+        { id: "return-lamp", kind: "beam", direction: "west", pad: "return-pad", ...point(10, 4, 3) }
+      ],
+      mirrors: [{ id: "mirror", start: 0, control: point(1, 6), ...point(2, 5) }],
+      receivers: [
+        { id: "main", pad: "bird-pad", ...point(2, 8) },
+        { id: "relay", ...point(8, 0, 1) },
+        { id: "return", ...point(8, 4, 3) }
+      ],
+      occluders: [],
+      hinges: [{
+        id: "gallery",
+        start: 0,
+        actor: "yan",
+        control: galleryPivot,
+        pivot: galleryPivot,
+        ...point(5, 8),
+        positions: galleryPositions,
+        axis: "z",
+        angles: [0, 60],
+        riseScale: 2 / Math.sqrt(3)
+      }],
+      pads: [
+        { id: "bird-pad", actor: "bai", ...point(1, 2, 1) },
+        { id: "relay-pad", actor: "yan", ...point(8, 7, 3) },
+        { id: "return-pad", actor: "bai", ...point(7, 2, 1) }
+      ],
+      exits: [{ actor: "yan", ...point(11, 7, 3) }, { actor: "bai", ...point(9, 2, 1) }]
+    }),
+    ...extraRooms(room, point)
+  ];
+  function immutable(state2) {
+    Object.freeze(state2.actors);
+    Object.freeze(state2.mirrors);
+    Object.freeze(state2.occluders);
+    if (state2.hinges) Object.freeze(state2.hinges);
+    if (state2.lifts) Object.freeze(state2.lifts);
+    Object.freeze(state2.path);
+    return Object.freeze(state2);
+  }
+  function createPuzzle(levelIndex = 0) {
+    const level = levels[levelIndex];
+    if (!Number.isInteger(levelIndex) || !level) throw new RangeError("Unknown puzzle room");
+    return immutable({
+      levelIndex,
+      actors: Object.fromEntries(level.actors.map((actor) => [actor.id, point(actor.x, actor.z, actor.y)])),
+      selected: level.actors[0].id,
+      mirrors: Object.fromEntries(level.mirrors.map((mirror) => [mirror.id, mirror.start])),
+      occluders: Object.fromEntries(level.occluders.map((screen) => [screen.id, screen.start])),
+      ...level.hinges ? { hinges: Object.fromEntries(level.hinges.map((hinge) => [hinge.id, hinge.start])) } : {},
+      ...level.lifts ? { lifts: Object.fromEntries(level.lifts.map((lift) => [lift.id, lift.start ?? 0])) } : {},
+      ...level.views ? { viewpoint: 0 } : {},
+      path: []
+    });
+  }
+  function isComplete(state2) {
+    return levels[state2.levelIndex].exits.every((exit) => key(exit) === key(state2.actors[exit.actor]));
+  }
+  function pressedBy(pad, actors) {
+    return Object.entries(actors).some(([actor, location]) => (!pad.actor || actor === pad.actor) && key(pad) === key(location));
+  }
+  function covers(screen, location) {
+    const [bottom, top] = screen.heights ?? [screen.y, screen.y];
+    return screen.x === location.x && screen.z === location.z && location.y >= bottom && location.y <= top;
+  }
+  function projectDetent({ x, z, y }, view2) {
+    return [x * view2.xX + z * view2.xZ, x * view2.yX + z * view2.yZ - y * view2.height];
+  }
+  function edgesMeet({ from, to, direction: direction2 }, view2) {
+    const [dx, dz] = offsets[direction2];
+    const leftEdge = point(from.x + dx / 2, from.z + dz / 2, from.y);
+    const rightEdge = point(to.x - dx / 2, to.z - dz / 2, to.y);
+    const [ax, ay] = projectDetent(leftEdge, view2);
+    const [bx, by] = projectDetent(rightEdge, view2);
+    return Math.abs(ax - bx) < 1e-8 && Math.abs(ay - by) < 1e-8;
+  }
+  function trace(level, sources, mirrors, screens) {
+    const rays = [];
+    const shadows = /* @__PURE__ */ new Map();
+    const lit = /* @__PURE__ */ new Set();
+    const mirrorAt = new Map(mirrors.map((mirror) => [key(mirror), mirror.snap]));
+    const receiversAt = new Map(level.receivers.map((receiver2) => [key(receiver2), receiver2.id]));
+    const inside2 = ({ x, z }) => x >= 0 && x < level.width && z >= 0 && z < level.depth;
+    for (const source2 of sources) {
+      if (!source2.active) continue;
+      const visited = /* @__PURE__ */ new Set();
+      let from = point(source2.x, source2.z, source2.y);
+      let direction2 = source2.direction;
+      while (!visited.has(key(from) + direction2)) {
+        visited.add(key(from) + direction2);
+        const [dx, dz] = offsets[direction2];
+        const to = point(from.x + dx, from.z + dz, from.y);
+        if (!inside2(to)) break;
+        const cell = key(to);
+        rays.push({ kind: source2.kind, source: source2.id, from, to });
+        if (screens.some((screen) => covers(screen, to))) {
+          if (source2.kind === "wash") {
+            for (let shade = point(to.x + dx, to.z + dz, to.y); inside2(shade); shade = point(shade.x + dx, shade.z + dz, shade.y)) {
+              shadows.set(key(shade), shade);
+            }
+          }
+          break;
+        }
+        if (source2.kind === "beam") {
+          if (receiversAt.has(cell)) {
+            lit.add(receiversAt.get(cell));
+            break;
+          }
+          const snap = mirrorAt.get(cell);
+          if (snap !== void 0) direction2 = reflections[snap][direction2];
+        }
+        from = to;
+      }
+    }
+    return { rays, shadows, lit };
+  }
+  var singleLiftTile = [point(0, 0)];
+  function liftAt(lift, snap) {
+    const anchor = lift.positions[snap];
+    const footprint = lift.footprint ?? singleLiftTile;
+    const tiles = footprint.map((offset) => point(anchor.x + offset.x, anchor.z + offset.z, anchor.y + (offset.y ?? 0)));
+    return { ...lift, ...anchor, snap, tiles, footprint, control: lift.controls?.[0] ?? anchor };
+  }
+  function geometry(level, state2, pressed) {
+    const padOpen = (id) => !id || pressed.has(id);
+    const mirrors = level.mirrors.map((mirror) => {
+      const snap = state2.mirrors[mirror.id];
+      return { ...mirror, snap, orientation: snap ? "\\" : "/" };
+    });
+    const occluders = level.occluders.map((screen) => {
+      const snap = state2.occluders[screen.id];
+      return { ...screen, ...screen.positions[snap], snap };
+    });
+    const hinges = (level.hinges ?? []).map((hinge) => ({ ...hinge, snap: state2.hinges[hinge.id] }));
+    const folds = hinges.map((hinge) => ({ ...hinge, panels: hinge.positions[hinge.snap], angle: hinge.angles[hinge.snap] }));
+    const lifts = (level.lifts ?? []).map((lift) => liftAt(lift, state2.lifts[lift.id]));
+    const sources = level.sources.map((source2) => ({ ...source2, active: padOpen(source2.pad) }));
+    const { rays, shadows, lit } = trace(level, sources, mirrors, occluders);
+    const receivers = level.receivers.map((receiver2) => ({
+      ...receiver2,
+      lit: lit.has(receiver2.id),
+      active: lit.has(receiver2.id) && padOpen(receiver2.pad)
+    }));
+    const activeReceivers = receivers.filter((receiver2) => receiver2.active).map((receiver2) => receiver2.id);
+    const terrainByPoint = new Map(level.tiles.map((tile) => [key(tile), {
+      ...tile,
+      active: tile.kind === "stone" || tile.kind === "light" && activeReceivers.includes(tile.receiver) || tile.kind === "shadow" && shadows.has(key(tile))
+    }]));
+    for (const fold of folds) for (const panel of fold.panels) {
+      if (!terrainByPoint.has(key(panel))) terrainByPoint.set(key(panel), { ...panel, kind: "gallery", active: true });
+    }
+    for (const lift of lifts) for (const tile of lift.tiles) {
+      if (!terrainByPoint.has(key(tile))) terrainByPoint.set(key(tile), { ...tile, kind: "lift", active: true });
+    }
+    const terrain = [...terrainByPoint.values()];
+    const blocked = new Set([...mirrors, ...sources, ...receivers, ...hinges].map(key));
+    const walkable = new Set(terrain.filter((tile) => tile.active && !blocked.has(key(tile)) && !occluders.some((screen) => covers(screen, tile))).map(key));
+    const hasSupport = (link) => walkable.has(key(link.from)) && walkable.has(key(link.to));
+    const stairs = (level.stairs ?? []).map((link) => ({ ...link, active: hasSupport(link) }));
+    const foldLinks = folds.flatMap((fold) => fold.panels.slice(1).map((to, index) => {
+      const link = { from: fold.panels[index], to, direction: fold.direction ?? "east" };
+      return { ...link, active: hasSupport(link) };
+    }));
+    const view2 = level.views?.[state2.viewpoint];
+    const perspectiveLinks = (level.perspectiveLinks ?? []).map((link) => ({
+      ...link,
+      active: hasSupport(link) && Boolean(view2) && (!link.detents || link.detents.includes(state2.viewpoint)) && edgesMeet(link, view2)
+    }));
+    return {
+      terrain,
+      rays,
+      shadows: [...shadows.values()],
+      fixtures: { mirrors, occluders, sources, receivers, hinges, lifts },
+      activeReceivers,
+      walkable,
+      stairs,
+      perspectiveLinks,
+      folds,
+      foldLinks,
+      lifts
+    };
+  }
+  function snapshotFor(level, state2) {
+    const layouts = /* @__PURE__ */ new Map();
+    return (actors) => {
+      const pressed = level.pads.filter((pad) => pressedBy(pad, actors)).map((pad) => pad.id);
+      const signature = pressed.join(",");
+      if (!layouts.has(signature)) layouts.set(signature, geometry(level, state2, new Set(pressed)));
+      return layouts.get(signature);
+    };
+  }
+  function supported(actors, layout) {
+    const occupied = Object.values(actors).map(key);
+    return new Set(occupied).size === occupied.length && occupied.every((location) => layout.walkable.has(location));
+  }
+  function neighbors(from, layout) {
+    const options = Object.entries(offsets).map(([direction2, [dx, dz]]) => ({
+      direction: direction2,
+      next: point(from.x + dx, from.z + dz, from.y)
+    }));
+    const origin = key(from);
+    for (const link of [...layout.stairs, ...layout.perspectiveLinks, ...layout.foldLinks]) {
+      if (!link.active) continue;
+      if (origin === key(link.from)) options.push({ direction: link.direction, next: link.to });
+      if (origin === key(link.to)) options.push({ direction: opposite[link.direction], next: link.from });
+    }
+    return options;
+  }
+  function findRoutes(state2, snapshot) {
+    const start = state2.actors[state2.selected];
+    const otherPositions = Object.entries(state2.actors).filter(([actor]) => actor !== state2.selected).map(([, location]) => key(location));
+    const routes = /* @__PURE__ */ new Map([[key(start), { location: start, previous: null }]]);
+    const queue = [start];
+    for (let index = 0; index < queue.length; index++) {
+      const from = queue[index];
+      const actorsHere = { ...state2.actors, [state2.selected]: from };
+      const layoutHere = snapshot(actorsHere);
+      for (const { direction: direction2, next } of neighbors(from, layoutHere)) {
+        const destination = key(next);
+        if (routes.has(destination) || otherPositions.includes(destination) || !layoutHere.walkable.has(destination)) continue;
+        const actorsThere = { ...actorsHere, [state2.selected]: next };
+        if (!supported(actorsThere, snapshot(actorsThere))) continue;
+        routes.set(destination, { location: next, previous: key(from), direction: direction2 });
+        queue.push(next);
+      }
+    }
+    return routes;
+  }
+  var derivedStates = /* @__PURE__ */ new WeakMap();
+  function usableControl(location, fixture, actor) {
+    if (fixture.actor && fixture.actor !== actor) return void 0;
+    return (fixture.controls ?? [fixture.control]).find((control) => control.y === location.y && distance(location, control) <= 1);
+  }
+  function canOperateLift(location, lift, actor) {
+    if (lift.motion === "gear") return Boolean(usableControl(location, lift, actor));
+    return lift.tiles.some((tile) => key(tile) === key(location));
+  }
+  function derived(state2) {
+    const cached = derivedStates.get(state2);
+    if (cached) return cached;
+    const level = levels[state2.levelIndex];
+    const snapshot = snapshotFor(level, state2);
+    const { walkable, ...layout } = snapshot(state2.actors);
+    const routes = findRoutes(state2, snapshot);
+    const pads = level.pads.map((pad) => ({ ...pad, pressed: pressedBy(pad, state2.actors) }));
+    const selectedLocation = state2.actors[state2.selected];
+    const fixtureRange = (fixture) => {
+      const control = usableControl(selectedLocation, fixture, state2.selected);
+      return { ...fixture, control: control ?? fixture.control, canUse: Boolean(control) };
+    };
+    const lifts = layout.lifts.map((lift) => ({ ...lift, canUse: canOperateLift(selectedLocation, lift, state2.selected) }));
+    const view2 = {
+      ...layout,
+      level,
+      lifts,
+      fixtures: {
+        ...layout.fixtures,
+        mirrors: layout.fixtures.mirrors.map(fixtureRange),
+        occluders: layout.fixtures.occluders.map(fixtureRange),
+        hinges: layout.fixtures.hinges.map(fixtureRange),
+        lifts: lifts.map((lift) => {
+          if (lift.motion !== "gear") return lift;
+          const controls = lift.controls.map((control) => ({
+            ...control,
+            canUse: Boolean(usableControl(selectedLocation, { control, actor: lift.actor }, state2.selected))
+          }));
+          return { ...lift, ...lift.control, controls };
+        }),
+        pads
+      },
+      exits: level.exits,
+      viewpoint: state2.viewpoint === void 0 ? 0 : state2.viewpoint,
+      reachable: [...routes.values()].map((route) => route.location),
+      pressedPads: pads.filter((pad) => pad.pressed).map((pad) => pad.id),
+      complete: isComplete(state2)
+    };
+    const entry = { routes, view: view2 };
+    derivedStates.set(state2, entry);
+    return entry;
+  }
+  function describe(state2) {
+    return derived(state2).view;
+  }
+  function pathTo(routes, destination) {
+    const path = [];
+    for (let current = destination; current !== null; current = routes.get(current).previous) {
+      path.push(routes.get(current).location);
+    }
+    return path.reverse();
+  }
+  function perform(state2, action) {
+    if (!action || isComplete(state2)) return state2;
+    if (action.type === "select") {
+      if (!Object.hasOwn(state2.actors, action.actor) || state2.selected === action.actor) return state2;
+      return immutable({ ...state2, selected: action.actor, path: [] });
+    }
+    const level = levels[state2.levelIndex];
+    if (action.type === "viewpoint" && level.views) {
+      let { position } = action;
+      if (position === void 0) position = state2.viewpoint === null ? 0 : (state2.viewpoint + 1) % level.views.length;
+      if (position === state2.viewpoint || position !== null && (!Number.isInteger(position) || !level.views[position])) {
+        return state2;
+      }
+      return immutable({ ...state2, viewpoint: position, path: [] });
+    }
+    const current = state2.actors[state2.selected];
+    if (action.type === "move" || action.type === "step") {
+      const { routes } = derived(state2);
+      let reach;
+      if (action.type === "step") {
+        const direction2 = Object.entries(offsets).find(([, [dx, dz]]) => dx === action.dx && dz === action.dz)?.[0];
+        if (!direction2) return state2;
+        reach = [...routes.values()].find((route) => route.previous === key(current) && route.direction === direction2);
+      } else {
+        const { x, z, y } = action;
+        if (!Number.isFinite(x) || !Number.isFinite(z) || y !== void 0 && !Number.isFinite(y)) return state2;
+        reach = routes.get(key({ x, z, y: y ?? current.y }));
+        if (!reach && y === void 0) {
+          const candidates = [...routes.values()].filter((route) => route.location.x === x && route.location.z === z);
+          if (candidates.length === 1) [reach] = candidates;
+        }
+      }
+      if (!reach || reach.previous === null) return state2;
+      return immutable({
+        ...state2,
+        actors: { ...state2.actors, [state2.selected]: reach.location },
+        path: pathTo(routes, key(reach.location))
+      });
+    }
+    if (action.type === "lift") {
+      const lift = level.lifts?.find((item) => item.id === action.id);
+      if (!lift) return state2;
+      const prior = liftAt(lift, state2.lifts[lift.id]);
+      if (!canOperateLift(current, prior, state2.selected)) return state2;
+      const position = action.position ?? (prior.snap + 1) % lift.positions.length;
+      if (!Number.isInteger(position) || !lift.positions[position] || position === prior.snap) return state2;
+      const destination = liftAt(lift, position);
+      const actors = Object.fromEntries(Object.entries(state2.actors).map(([id, loc]) => {
+        const slot = prior.tiles.findIndex((tile) => key(tile) === key(loc));
+        return [id, slot < 0 ? loc : destination.tiles[slot]];
+      }));
+      const next = {
+        ...state2,
+        actors,
+        lifts: { ...state2.lifts, [lift.id]: position },
+        path: actors[state2.selected] === current ? [] : [current, actors[state2.selected]]
+      };
+      return supported(actors, snapshotFor(level, next)(actors)) ? immutable(next) : state2;
+    }
+    if (action.type === "mirror" || action.type === "occluder" || action.type === "hinge") {
+      const group = { mirror: "mirrors", occluder: "occluders", hinge: "hinges" }[action.type];
+      const fixture = level[group]?.find((item) => item.id === action.id);
+      if (!fixture || !usableControl(current, fixture, state2.selected)) return state2;
+      const snapCount = fixture.positions?.length ?? 2;
+      const position = action.position ?? (state2[group][fixture.id] + 1) % snapCount;
+      if (!Number.isInteger(position) || position < 0 || position >= snapCount || position === state2[group][fixture.id]) return state2;
+      const next = { ...state2, [group]: { ...state2[group], [fixture.id]: position }, path: [] };
+      return supported(next.actors, snapshotFor(level, next)(next.actors)) ? immutable(next) : state2;
+    }
+    return state2;
+  }
+
+  // games/refraction-archive/mechanical-motion.mjs
+  function leg(fixture, position) {
+    const last = fixture.positions.length - 1;
+    const limited = Math.max(0, Math.min(last, position));
+    const index = Math.floor(limited);
+    return [fixture.positions[index], fixture.positions[Math.min(index + 1, last)], limited - index];
+  }
+  var direction = (pivot, point2) => Math.atan2(point2.z - pivot.z, point2.x - pivot.x);
+  var blend = (from, to, fraction) => from + (to - from) * fraction;
+  function angleBetween(pivot, from, to, fraction) {
+    const start = direction(pivot, from);
+    const delta = direction(pivot, to) - start;
+    return start + Math.atan2(Math.sin(delta), Math.cos(delta)) * fraction;
+  }
+  function mechanismAngle(fixture, position) {
+    if (fixture.motion !== "orbit") return 0;
+    const [from, to, fraction] = leg(fixture, position);
+    return angleBetween(fixture.pivot, from, to, fraction);
+  }
+  function mechanismPoint(fixture, position) {
+    const [from, to, fraction] = leg(fixture, position);
+    if (!fraction) return from;
+    const y = blend(from.y, to.y, fraction);
+    if (fixture.motion !== "orbit") {
+      return { x: blend(from.x, to.x, fraction), z: blend(from.z, to.z, fraction), y };
+    }
+    const pivot = fixture.pivot;
+    const angle = angleBetween(pivot, from, to, fraction);
+    const radius = blend(
+      Math.hypot(from.x - pivot.x, from.z - pivot.z),
+      Math.hypot(to.x - pivot.x, to.z - pivot.z),
+      fraction
+    );
+    return { x: pivot.x + Math.cos(angle) * radius, z: pivot.z + Math.sin(angle) * radius, y };
+  }
+
+  // games/refraction-archive/scene.mjs
+  var SCENE_WIDTH = 1152;
+  var SCENE_HEIGHT = 680;
+  var frames = /* @__PURE__ */ new WeakMap();
+  var backgrounds = /* @__PURE__ */ new Map();
+  var orbitLayouts = /* @__PURE__ */ new WeakMap();
+  var ink = "#101e29";
+  var tierStone = [
+    { left: "#364f51", right: "#263d43", light: "#596e70", base: "#4d6368", edge: "#809698" },
+    { left: "#5e594b", right: "#424746", light: "#847d63", base: "#756e59", edge: "#d4b98a" },
+    { left: "#3f6b61", right: "#2c4b50", light: "#71958a", base: "#5e817b", edge: "#afcbb2" },
+    { left: "#49676d", right: "#293f4e", light: "#8caaad", base: "#78969b", edge: "#c0ded1" }
+  ];
+  var lateDistricts = {
+    3: { sky: ["#112631", "#3b5551", "#263f42", "#102731"], moon: [811, 84, "#b9ccb0b2"], stone: ["#50726b", "#7f7564", "#638b7e"] },
+    4: { sky: ["#1d2638", "#4c495d", "#33394e", "#172631"], moon: [224, 94, "#e3bc99c0"], stone: ["#586875", "#80766e", "#708a97"] },
+    5: { sky: ["#132130", "#2d4154", "#213b4c", "#0f2232"], moon: [1003, 101, "#dace9fd0"], stone: ["#455d72", "#786c63", "#6e8894"] },
+    6: { sky: ["#1b2938", "#4e5659", "#273c4d", "#111d2b"], moon: [263, 108, "#e1c99eb9"], stone: ["#4a5f6b", "#7d6c58", "#5d8279", "#75979d"] },
+    7: { sky: ["#292b3c", "#65535a", "#3b3e51", "#1c293b"], moon: [932, 98, "#e3c198c3"], stone: ["#52646f", "#776756", "#716c83"] }
+  };
+  function shape(ctx, points, fill, stroke2, lineWidth = 1) {
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (const [x, y] of points.slice(1)) ctx.lineTo(x, y);
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke2) {
+      ctx.strokeStyle = stroke2;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+  }
+  function stroke(ctx, points, color, width = 1) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (const [x, y] of points.slice(1)) ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+  function rect(ctx, color, x, y, w, h) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+  function ellipse(ctx, x, y, rx, ry, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function noise(value) {
+    return ((Math.imul(value + 77, 1597334677) ^ Math.imul(value + 3, 2654435761)) >>> 0) / 4294967296;
+  }
+  function flatPoint(point2) {
+    return { x: point2.x, z: point2.z, y: point2.y ?? 0 };
+  }
+  var tileKey = (p) => p.x + "," + p.z + "," + (p.y ?? 0);
+  var orbitPitch = Math.PI / 6;
+  var orbitWidth = Math.SQRT2;
+  var orbitRise = 1.1;
+  var orbitSlope = orbitWidth * Math.sin(orbitPitch);
+  var orbitDepthRise = orbitRise * Math.tan(orbitPitch) / (orbitWidth * Math.cos(orbitPitch));
+  function orbitLayout(level) {
+    if (orbitLayouts.has(level)) return orbitLayouts.get(level);
+    const points = [
+      ...level.tiles,
+      ...level.actors,
+      ...level.exits,
+      ...level.sources,
+      ...level.mirrors,
+      ...level.receivers,
+      ...level.pads,
+      ...level.occluders.flatMap((screen) => screen.positions ?? [screen]),
+      ...(level.hinges ?? []).flatMap((hinge) => hinge.positions.flat()),
+      ...(level.lifts ?? []).flatMap((lift) => lift.positions.flatMap((anchor) => (lift.footprint ?? [{ x: 0, z: 0 }]).map((tile) => ({ x: anchor.x + tile.x, z: anchor.z + tile.z, y: (anchor.y ?? 0) + (tile.y ?? 0) }))))
+    ];
+    const extent = (axis) => points.map((point2) => point2[axis]);
+    const center = (values) => (Math.min(...values) + Math.max(...values)) / 2;
+    const x = center(extent("x"));
+    const z = center(extent("z"));
+    const radii = points.map((point2) => Math.hypot(point2.x - x, point2.z - z) + 0.71);
+    const top = Math.min(...points.map((point2, i) => -radii[i] * orbitSlope - (point2.y ?? 0) * orbitRise));
+    const base = Math.max(...radii) * orbitSlope;
+    const span = Math.max(...radii) * orbitWidth * 2;
+    const width = Math.min(Math.min(82, 1010 / (level.width + level.depth)) * 1.07, (SCENE_WIDTH - 144) / span, 486 / (base - top));
+    const layout = { x, z, width, centerY: 351 - (base + top) * width / 2 };
+    orbitLayouts.set(level, layout);
+    return layout;
+  }
+  function createProjection(view2, angle, district, cameraYaw, cameraBlend) {
+    const { width, depth } = view2.level;
+    let tileWidth = Math.min(82, 1010 / (width + depth));
+    const tileDepth = tileWidth * 0.49;
+    const baseScale = tileWidth / 76;
+    const orbit = Number.isFinite(cameraYaw) ? Number.isFinite(cameraBlend) ? Math.max(0, Math.min(1, cameraBlend)) : 1 : 0;
+    const detents = view2.level.views;
+    const turns = detents?.length >= 2;
+    const amount = turns ? Math.max(0, Math.min(detents.length - 1, angle ?? 0)) : 0;
+    const yValues = view2.terrain.map((point2) => point2.y ?? 0);
+    const highest = Math.max(0, ...yValues);
+    const lowest = Math.min(0, ...yValues);
+    const layered = Boolean(turns || highest !== lowest || view2.lifts?.length || view2.folds?.length);
+    let xOrigin = SCENE_WIDTH / 2 - (width - depth) * tileWidth / 2;
+    let yOrigin = 362 - (width + depth - 2) * tileDepth / 2 + (highest + lowest) * 20 * baseScale;
+    let xX = 1, xZ = -1, yX = 0.49, yZ = 0.49, height = 40 / 76;
+    if (turns) {
+      const lower = Math.floor(amount);
+      const higher = Math.ceil(amount);
+      const slide = amount - lower;
+      const blend2 = (name) => detents[lower][name] + (detents[higher][name] - detents[lower][name]) * slide;
+      xX = blend2("xX");
+      xZ = blend2("xZ");
+      yX = blend2("yX");
+      yZ = blend2("yZ");
+      height = blend2("height");
+    } else if (layered) {
+      height = { 2: 0.96, 3: 0.93, 6: 1.1, 7: 1.19 }[district] ?? 0.86;
+      [xX, xZ, yX, yZ] = district === 2 ? [1.21, -0.67, 0.32, 0.57] : [1, -1, 0.46, 0.5];
+      if (district >= 6) [yX, yZ] = [0.42, 0.48];
+    }
+    if (layered) {
+      const points = [
+        ...view2.level.tiles ?? view2.terrain,
+        ...(view2.folds ?? []).flatMap((fold) => fold.positions.flat()),
+        ...(view2.lifts ?? []).flatMap((lift) => lift.positions)
+      ];
+      const xCoords = points.map((point2) => point2.x * xX + point2.z * xZ);
+      const yCoords = points.flatMap((point2) => {
+        const base = point2.x * yX + point2.z * yZ;
+        return [base - (point2.y ?? 0) * height, base];
+      });
+      xOrigin = SCENE_WIDTH / 2 - (Math.min(...xCoords) + Math.max(...xCoords)) * tileWidth / 2;
+      yOrigin = 353 - (Math.min(...yCoords) + Math.max(...yCoords)) * tileWidth / 2;
+    }
+    let depthX = yX, depthZ = yZ, depthY = 0.67;
+    if (orbit) {
+      const free = orbitLayout(view2.level);
+      const yaw = cameraYaw % 360 * Math.PI / 180;
+      const canonicalYaw = Math.atan2(-xZ, xX);
+      const delta = Math.atan2(Math.sin(yaw - canonicalYaw), Math.cos(yaw - canonicalYaw)) * orbit;
+      const sin = Math.sin(canonicalYaw + delta), cos = Math.cos(canonicalYaw + delta);
+      const rotate = (x, z) => [x * Math.cos(delta) + z * Math.sin(delta), z * Math.cos(delta) - x * Math.sin(delta)];
+      const freeXX = orbitWidth * cos, freeXZ = -orbitWidth * sin;
+      const freeYX = orbitSlope * sin, freeYZ = orbitSlope * cos;
+      const mix = (from, to) => from + (to - from) * orbit;
+      const nextWidth = mix(tileWidth, free.width);
+      const mixAxis = (from, to) => mix(from * tileWidth, to * free.width) / nextWidth;
+      const length = Math.hypot(depthX, depthZ);
+      const pivotX = xOrigin + (free.x * xX + free.z * xZ) * tileWidth;
+      const pivotY = yOrigin + (free.x * yX + free.z * yZ) * tileWidth;
+      const [rotatedXX, rotatedXZ] = rotate(xX, xZ);
+      const [rotatedYX, rotatedYZ] = rotate(yX, yZ);
+      depthX = mix(rotatedYX / length, sin);
+      depthZ = mix(rotatedYZ / length, cos);
+      depthY = mix(depthY / length, orbitDepthRise);
+      xX = mixAxis(rotatedXX, freeXX);
+      xZ = mixAxis(rotatedXZ, freeXZ);
+      yX = mixAxis(rotatedYX, freeYX);
+      yZ = mixAxis(rotatedYZ, freeYZ);
+      height = mixAxis(height, orbitRise);
+      tileWidth = nextWidth;
+      xOrigin = mix(pivotX, SCENE_WIDTH / 2) - (free.x * xX + free.z * xZ) * tileWidth;
+      yOrigin = mix(pivotY, free.centerY) - (free.x * yX + free.z * yZ) * tileWidth;
+    }
+    const project = (point2) => [
+      xOrigin + (point2.x * xX + point2.z * xZ) * tileWidth,
+      yOrigin + (point2.x * yX + point2.z * yZ - (point2.y ?? 0) * height) * tileWidth
+    ];
+    const diamond = (point2, span = 0.5) => [
+      project({ ...point2, x: point2.x - span, z: point2.z - span }),
+      project({ ...point2, x: point2.x + span, z: point2.z - span }),
+      project({ ...point2, x: point2.x + span, z: point2.z + span }),
+      project({ ...point2, x: point2.x - span, z: point2.z + span })
+    ];
+    const order = layered || orbit ? (a, b) => (a.x - b.x) * depthX + (a.z - b.z) * depthZ + ((a.y ?? 0) - (b.y ?? 0)) * depthY : floorOrder;
+    const receiverOrder = (view2.level.receivers ?? []).map((receiver2) => receiver2.id);
+    const coolDestinations = new Set((view2.level.receivers ?? []).filter((point2, index) => index % 2 === 1).map(tileKey));
+    const coolSources = new Set(district >= 5 ? view2.rays.filter((ray) => coolDestinations.has(tileKey(ray.to))).map((ray) => ray.source) : []);
+    return { project, diamond, scale: tileWidth / 76, layered, order, district, receiverOrder, coolSources, orbit };
+  }
+  function visibleCorners(polygon) {
+    const index = polygon.indexOf(polygon.reduce((near, point2) => point2[1] > near[1] ? point2 : near));
+    const first = polygon[(index + 1) % 4];
+    const second = polygon[(index + 3) % 4];
+    return first[0] <= second[0] ? [(index + 1) % 4, index, (index + 3) % 4] : [(index + 3) % 4, index, (index + 1) % 4];
+  }
+  function extrudedFaces(polygon, drop) {
+    const [left, front, right] = visibleCorners(polygon);
+    const bottom = polygon.map(([x, y]) => [x, y + drop]);
+    return [
+      [polygon[left], polygon[front], bottom[front], bottom[left]],
+      [polygon[front], polygon[right], bottom[right], bottom[front]]
+    ];
+  }
+  function ridge(ctx, tone, base, peaks) {
+    shape(ctx, [...peaks, [SCENE_WIDTH, base], [SCENE_WIDTH, SCENE_HEIGHT], [0, SCENE_HEIGHT]], tone);
+  }
+  function skyline(ctx, x, y, w, h, shade, light) {
+    const width = w * 0.78;
+    const top = y - h;
+    rect(ctx, shade, x, top + 10, width, h - 10);
+    shape(ctx, shade, [
+      [x - 7, top + 16],
+      [x + width * 0.19, top + 11],
+      [x + width / 2, top - 1],
+      [x + width * 0.83, top + 11],
+      [x + width + 7, top + 16]
+    ]);
+    rect(ctx, shade, x + 3, top + 14, width - 6, 10);
+    rect(ctx, "#263c463e", x + 4, top + 20, width - 8, 2);
+    for (let z = 0; z < Math.floor(width / 12); z++) {
+      const windowX = x + 6 + z * 12;
+      rect(ctx, light, windowX, top + 32, 3, 9);
+      if (z % 2 === 0) rect(ctx, light, windowX + 1, top + 51, 2, 9);
+    }
+  }
+  function archiveSilhouette(ctx, district) {
+    if (district === 3) {
+      for (const [x, w, h] of [[45, 105, 225], [986, 87, 249]]) {
+        const y = 414 - h;
+        shape(ctx, [[x - 10, y + 16], [x + 12, y], [x + w - 7, y], [x + w + 10, y + 16]], "#233c3c");
+        rect(ctx, "#243d3d", x, y + 13, w, h - 13);
+        for (const offset of [16, w - 22]) {
+          rect(ctx, "#506b6067", x + offset, y + 29, 5, h - 39);
+          rect(ctx, "#1a353d", x + offset + 5, y + 29, 7, h - 39);
+        }
+        for (let i = 0; i < 4; i++) {
+          const trench = y + 49 + i * 37;
+          rect(ctx, "#3b5548", x + 17, trench, w - 34, 6);
+          rect(ctx, "#8f816b54", x + 19, trench + 2, w - 38, 1.5);
+          rect(ctx, "#132e35", x + w * 0.43, trench + 9, w * 0.15, 16);
+        }
+      }
+    } else if (district === 4) {
+      for (const [start, count] of [[18, 3], [884, 3]]) {
+        for (let i = 0; i < count; i++) {
+          const x = start + i * 86;
+          const y = 303 + i % 2 * 23;
+          const boundary = [[x, y + 22], [x + 20, y + 5], [x + 40, y - 3], [x + 60, y + 5], [x + 80, y + 22]];
+          stroke(ctx, boundary, "#2e394b", 10);
+          stroke(ctx, boundary, "#726a7670", 2.3);
+          rect(ctx, "#29394a", x - 4, y + 22, 10, 115);
+          rect(ctx, "#29394a", x + 76, y + 22, 10, 115);
+        }
+      }
+    } else if (district === 5) {
+      for (const [x, y, h] of [[70, 403, 159], [167, 416, 122], [1017, 413, 173]]) {
+        const top = y - h;
+        shape(ctx, [[x - 17, y], [x - 18, top + 22], [x - 7, top], [x + 7, top], [x + 18, top + 22], [x + 17, y]], "#244052");
+        shape(ctx, [[x - 10, top + 7], [x, top - 18], [x + 10, top + 7]], "#314557");
+        for (let i = 0; i < 4; i++) {
+          const level = top + 29 + i * 27;
+          rect(ctx, "#69807960", x - 13, level, 26, 2);
+          rect(ctx, i % 2 ? "#af9f7370" : "#78969175", x - 2, level + 5, 4, 13);
+        }
+      }
+    } else if (district === 6) {
+      for (const [x, y, r] of [[100, 325, 38], [999, 303, 54], [1083, 337, 41]]) {
+        rect(ctx, "#2b414c", x - r * 0.72, y, r * 1.44, 91);
+        shape(ctx, [
+          [x - r, y + 5],
+          [x - r * 0.66, y - 14],
+          [x - r * 0.34, y - 27],
+          [x + r * 0.34, y - 27],
+          [x + r * 0.66, y - 14],
+          [x + r, y + 5]
+        ], "#30444d");
+        stroke(ctx, [[x - r * 0.87, y + 1], [x - r * 0.44, y - 12], [x + r * 0.44, y - 12], [x + r * 0.87, y + 1]], "#82796362", 3);
+        for (const side of [-0.34, 0.34]) {
+          rect(ctx, "#653f51a0", x + side * r - 5, y + 16, 10, 26);
+          rect(ctx, "#b68b6f56", x + side * r - 1.2, y + 18, 2.4, 20);
+        }
+        rect(ctx, "#6b818067", x - r * 0.73, y + 53, r * 1.46, 2.4);
+      }
+    } else if (district === 7) {
+      for (const [x, y, w] of [[23, 204, 134], [987, 175, 142]]) {
+        const center = x + w * 0.5;
+        const wall = [[x, y + 29], [x + w * 0.16, y + 22], [center, y - 17], [x + w * 0.84, y + 22], [x + w, y + 29], [x + w, 426], [x, 426]];
+        shape(ctx, wall, "#3a3e4c");
+        stroke(ctx, [[x + 5, y + 26], [center, y - 12], [x + w - 5, y + 26]], "#8b736d85", 2.4);
+        for (const shift of [-0.32, 0.32]) {
+          const column = center + w * shift;
+          rect(ctx, "#2c3847", column - 4, y + 29, 9, 165);
+          rect(ctx, "#9a7e6880", column - 2, y + 33, 2, 146);
+        }
+        ellipse(ctx, center, y + 67, w * 0.235, 30, "#27394b");
+        ellipse(ctx, center, y + 67, w * 0.192, 25, "#977d6470");
+        ellipse(ctx, center, y + 67, w * 0.165, 20, "#334255");
+        for (let i = 0; i < 7; i++) {
+          const offset = i * Math.PI * 2 / 7;
+          stroke(ctx, [
+            [center + Math.cos(offset) * 8, y + 67 + Math.sin(offset) * 8],
+            [center + Math.cos(offset) * w * 0.16, y + 67 + Math.sin(offset) * 18]
+          ], "#b19a7580", 2.1);
+        }
+        ellipse(ctx, center, y + 67, 6, 6, "#8b715b");
+        for (const row of [115, 138, 159]) rect(ctx, "#917b6d65", x + 15, y + row, w - 30, 1.8);
+      }
+    }
+  }
+  function paintBackdrop(ctx, district) {
+    const vertical = ctx.createLinearGradient(0, 0, 0, SCENE_HEIGHT);
+    const architecture = lateDistricts[district];
+    const colors = architecture?.sky ?? ["#12222e", district % 2 === 0 ? "#304d55" : "#394c55", "#223c46", "#0e202b"];
+    for (const [index, stop] of [0, 0.37, 0.67, 1].entries()) vertical.addColorStop(stop, colors[index]);
+    rect(ctx, vertical, 0, 0, SCENE_WIDTH, SCENE_HEIGHT);
+    const [moonX, moonY, moonColor] = architecture?.moon ?? [908 + district % 3 * 20, 108 + district % 2 * 27, "#debf92d8"];
+    const moonlit = ctx.createRadialGradient(moonX, moonY, 15, moonX, moonY, 211);
+    moonlit.addColorStop(0, "#e2b68655");
+    moonlit.addColorStop(1, "#d6b19200");
+    rect(ctx, moonlit, architecture ? moonX - 221 : 690, 0, 462, 355);
+    ellipse(ctx, moonX, moonY, 39, 39, moonColor);
+    ellipse(ctx, moonX - 7, moonY + 9, 28, 4, "#b1a08a4a");
+    ellipse(ctx, moonX + 8, moonY - 7, 15, 4, "#968b8050");
+    for (let i = 0; i < 99; i++) {
+      const px = 15 + noise(i * 63 + 8) * 1120;
+      const py = noise(i * 37 + 7) * 240;
+      rect(ctx, i % 7 === 0 ? "#d6cba4a0" : "#a6bbba44", px, py, i % 7 === 0 ? 2 : 1, 1);
+    }
+    ridge(ctx, "#314a51", 325, [
+      [0, 270],
+      [75, 252],
+      [150, 261],
+      [240, 212],
+      [290, 237],
+      [380, 255],
+      [485, 226],
+      [539, 262],
+      [624, 249],
+      [693, 264],
+      [762, 236],
+      [849, 245],
+      [909, 225],
+      [987, 243],
+      [1055, 215],
+      [1152, 242]
+    ]);
+    ridge(ctx, "#273f48", 380, [
+      [0, 294],
+      [104, 266],
+      [206, 290],
+      [274, 274],
+      [362, 301],
+      [454, 281],
+      [497, 286],
+      [588, 274],
+      [651, 301],
+      [749, 287],
+      [816, 269],
+      [950, 302],
+      [1070, 273],
+      [1152, 296]
+    ]);
+    for (let i = 0; i < 19; i++) {
+      const px = 10 + i * 64 + noise(i * 9 + 2) * 24;
+      const h = 21 + noise(i * 19 + 8) * 75;
+      skyline(
+        ctx,
+        px,
+        397 + i % 3 * 7,
+        28 + noise(i * 33 + 52) * 64,
+        h,
+        i % 3 === 0 ? "#203641" : "#253c46",
+        i % 4 === 0 ? "#aa967383" : "#6674725a"
+      );
+    }
+    if (district === 1) {
+      for (const [x, y, w] of [[42, 177, 136], [960, 158, 142]]) {
+        const middle = x + w / 2;
+        const roof = [[x - 9, y + 19], [x + 21, y + 11], [middle, y - 18], [x + w - 21, y + 11], [x + w + 9, y + 19]];
+        shape(ctx, roof, "#243e46");
+        rect(ctx, "#263f47", x, y + 19, w, 210);
+        rect(ctx, "#48626045", x + 6, y + 22, w - 12, 3);
+        for (let i = 0; i < 3; i++) {
+          const column = x + 17 + i * (w - 41) / 2;
+          const head = y + 53 + i % 2 * 11;
+          shape(ctx, [[column - 5, head + 7], [column, head], [column + 5, head + 7], [column + 5, head + 39], [column - 5, head + 39]], "#79918a54");
+          rect(ctx, "#172d3b96", column - 12, y + 35, 3, 163);
+        }
+        for (const offset of [127, 155, 188]) rect(ctx, "#7a8b7440", x + 5, y + offset, w - 10, 2);
+      }
+    }
+    if (architecture) archiveSilhouette(ctx, district);
+    ridge(ctx, "#19323c", 448, [
+      [0, 400],
+      [108, 392],
+      [221, 409],
+      [350, 421],
+      [473, 406],
+      [625, 432],
+      [758, 417],
+      [914, 397],
+      [1036, 408],
+      [1152, 390]
+    ]);
+    for (let i = 0; i < 190; i++) {
+      const x = 10 + noise(i * 63 + 81) * 1120;
+      const y = 425 + noise(i * 21 + 19) * 250;
+      const length = 2 + noise(i * 47 + 91) * (5 + (y - 410) / 7);
+      rect(ctx, i % 14 === 0 ? "#a4aa8848" : "#719ca239", x, y, length, 1);
+    }
+    const fade = ctx.createLinearGradient(0, 520, 0, SCENE_HEIGHT);
+    fade.addColorStop(0, "#0d202a00");
+    fade.addColorStop(1, "#0d202a83");
+    rect(ctx, fade, 0, 520, SCENE_WIDTH, SCENE_HEIGHT - 520);
+  }
+  function backdrop(canvas2, ctx, district) {
+    if (!backgrounds.has(district)) {
+      const layer = typeof OffscreenCanvas === "function" ? new OffscreenCanvas(SCENE_WIDTH, SCENE_HEIGHT) : canvas2.ownerDocument.createElement("canvas");
+      layer.width = SCENE_WIDTH;
+      layer.height = SCENE_HEIGHT;
+      paintBackdrop(layer.getContext("2d"), district);
+      backgrounds.set(district, layer);
+    }
+    ctx.drawImage(backgrounds.get(district), 0, 0);
+  }
+  function pier(ctx, diamond, scale, index) {
+    const vertex = diamond[2];
+    const x = vertex[0];
+    const y = vertex[1];
+    const size = 8 * scale;
+    const height = (31 + index % 3 * 6) * scale;
+    shape(ctx, [[x - size, y], [x, y + 4 * scale], [x, y + height], [x - size, y + height - 4 * scale]], "#2c4247");
+    shape(ctx, [[x, y + 4 * scale], [x + size, y], [x + size, y + height - 4 * scale], [x, y + height]], "#1c3039");
+    stroke(ctx, [[x - size, y + height * 0.8], [x, y + height * 0.8 + 4 * scale], [x + size, y + height * 0.8]], "#52707175", 2 * scale);
+  }
+  function storyPier(ctx, geometry2, tile) {
+    const { diamond, project, scale, district } = geometry2;
+    const tall = district >= 6;
+    const anchor = { ...tile, x: tile.x + 0.265, z: tile.z + 0.265 };
+    const base = { ...anchor, y: 0 };
+    const upper = diamond(anchor, tall ? 0.15 : 0.105);
+    const lower = diamond(base, tall ? 0.167 : 0.122).map(([x, y]) => [x, y + 10 * scale]);
+    const [left, front, right] = visibleCorners(upper);
+    const [shadowX, shadowY] = project(base);
+    ellipse(ctx, shadowX + 6 * scale, shadowY + 12 * scale, 24 * scale, 7.5 * scale, "#11212daa");
+    shape(ctx, [upper[left], upper[front], lower[front], lower[left]], tall ? "#435757" : "#354d4a", "#1d3036", 1.15 * scale);
+    shape(ctx, [upper[front], upper[right], lower[right], lower[front]], "#233844", "#172b36", 1.1 * scale);
+    stroke(ctx, [upper[left], lower[left]], "#71897590", 1.15 * scale);
+    for (let tier = 0; tier < tile.y; tier++) {
+      const stripe = diamond({ ...anchor, y: tier + 0.21 }, tall ? 0.178 : 0.127);
+      const band = [stripe[left], stripe[front], stripe[right]];
+      const divide = tall && tier % 2 === 0;
+      stroke(ctx, band, divide ? "#c3a87b" : tier === 0 ? "#637b72" : "#8c9577", (divide ? 4.1 : 2.6) * scale);
+      stroke(ctx, band, divide ? "#ead9a7c5" : "#a9b89a6d", 1 * scale);
+    }
+    const shoe = diamond(base, tall ? 0.21 : 0.165).map(([x, y]) => [x, y + 10 * scale]);
+    shape(ctx, shoe, "#405851", "#233e45", 1.2 * scale);
+    if (tall) {
+      const cap = diamond({ ...anchor, y: tile.y - 0.16 }, 0.19);
+      stroke(ctx, [cap[left], cap[front], cap[right]], "#d2ad79b3", 3.6 * scale);
+    }
+  }
+  function stoneTier(point2, district) {
+    return district === 6 ? Math.max(0, Math.min(3, Math.round(point2.y / 2))) : point2.y >= 3 ? 2 : point2.y > 0 ? 1 : 0;
+  }
+  function tileBody(ctx, geometry2, point2, reachable, focused, shadowed) {
+    const { diamond, scale, layered } = geometry2;
+    const p = diamond(point2, 0.495);
+    const [leftIndex, frontIndex, rightIndex] = visibleCorners(p);
+    const [west, south, east] = [p[leftIndex], p[frontIndex], p[rightIndex]];
+    const north = p[(frontIndex + 2) % 4];
+    const echo = p.map(([x, y]) => [x, y + 5 * scale]);
+    const stone = point2.kind === "stone";
+    const safe = stone || point2.active;
+    const cold = point2.kind === "shadow";
+    const alt = (point2.x + point2.z * 2) % 3 === 0;
+    if (!safe) {
+      const hollow = cold ? "#1b2033a2" : "#342f3198";
+      shape(ctx, echo, hollow);
+      ctx.setLineDash([4 * scale, 5 * scale]);
+      shape(ctx, p, null, cold ? "#807d9c9c" : "#af996fa1", 1.4 * scale);
+      ctx.setLineDash([]);
+      for (const [i, v] of p.entries()) {
+        const next = p[(i + 1) % 4];
+        stroke(
+          ctx,
+          [v, [v[0] + (next[0] - v[0]) * 0.12, v[1] + (next[1] - v[1]) * 0.12]],
+          cold ? "#a9badbd0" : "#d8bc8da5",
+          2 * scale
+        );
+      }
+      return [];
+    }
+    const tier = stoneTier(point2, geometry2.district);
+    const layeredStone = layered ? tierStone[tier] : null;
+    const drop = (stone ? 17 + (layered ? tier * (geometry2.district >= 6 ? 6 : 4) : 0) : 8) * scale;
+    const left = stone ? layeredStone?.left ?? "#3c5453" : cold ? "#34546a" : "#92683f";
+    const right = stone ? layeredStone?.right ?? "#283d43" : cold ? "#2b445d" : "#70503b";
+    const [leftFace, rightFace] = extrudedFaces(p, drop);
+    shape(ctx, leftFace, left, ink, 1);
+    shape(ctx, rightFace, right, ink, 1);
+    const themeStone = lateDistricts[geometry2.district]?.stone[tier];
+    const stoneFace = shadowed ? "#435361" : themeStone ?? (alt ? layeredStone?.light ?? "#647772" : layeredStone?.base ?? "#596d6a");
+    const coolBeam = geometry2.district >= 5 && geometry2.receiverOrder.indexOf(point2.receiver) % 2 === 1;
+    const face = stone ? stoneFace : cold ? "#4d7182" : coolBeam ? "#589895" : "#bd975f";
+    const edge = stone ? layeredStone?.edge ?? "#889d93" : cold ? "#9ec6d2" : coolBeam ? "#c2f2dc" : "#ffe0a1";
+    shape(ctx, p, face, "#2b4044", 1.25);
+    stroke(ctx, [west, north, east], edge, 1.15 * scale);
+    stroke(
+      ctx,
+      [[west[0] + 3 * scale, west[1] + 7 * scale], [south[0], south[1] + 7 * scale], [east[0] - 3 * scale, east[1] + 7 * scale]],
+      stone ? "#9db8a437" : cold ? "#96c4d55b" : "#edc48193",
+      1.15 * scale
+    );
+    if (layered && stone && tier) {
+      stroke(
+        ctx,
+        [[west[0] + 2 * scale, west[1] + drop * 0.69], [south[0], south[1] + drop * 0.69], [east[0] - 2 * scale, east[1] + drop * 0.69]],
+        tier === 1 ? "#b59a687f" : "#acceaa70",
+        2.1 * scale
+      );
+    }
+    if (stone) {
+      const deck = diamond(point2, 0.39);
+      shape(ctx, deck, null, "#b3c4ad24", 1);
+      const grain = noise(point2.x * 31 + point2.z * 71);
+      const etch = (u, v) => geometry2.project({ ...point2, x: point2.x + u, z: point2.z + v });
+      stroke(ctx, [etch(-0.15, 0.28), etch(0.13, 0.38), etch(0.18 + 0.11 * grain, 0.09)], "#d2d9b71f", 1.05 * scale);
+      stroke(ctx, [etch(0.04, -0.17), etch(0.25, -0.22 - 0.11 * grain)], "#223e442d", 1.1 * scale);
+    } else {
+      for (const offset of [-0.24, 0, 0.24]) {
+        stroke(ctx, [
+          geometry2.project({ ...point2, x: point2.x - 0.43, z: point2.z + offset }),
+          geometry2.project({ ...point2, x: point2.x + 0.43, z: point2.z + offset })
+        ], cold ? "#a1d5dc64" : "#ffebba9b", 1.4 * scale);
+      }
+      shape(ctx, diamond(point2, 0.37), null, cold ? "#d1e5f274" : coolBeam ? "#cbf5e4a6" : "#fff0c5a6", 1.05 * scale);
+    }
+    if (reachable || focused) {
+      const deck = diamond(point2, focused ? 0.46 : 0.416);
+      shape(
+        ctx,
+        deck,
+        focused ? "#c6efdd28" : null,
+        focused ? "#e2f7de" : "#abdac362",
+        (focused ? 2.5 : 1.35) * scale
+      );
+      if (reachable && !focused) {
+        const [x, y] = geometry2.project(point2);
+        ellipse(ctx, x, y, 2.2 * scale, 1.1 * scale, "#b3e2c7a0");
+      }
+    }
+    return [leftFace, rightFace];
+  }
+  function exitMark(ctx, g, exit, sharesPad) {
+    const { project, diamond, scale } = g;
+    const [x, y] = project(exit);
+    const palette = exit.actor === "bai" ? ["#88674e83", "#f1d28b", "#f7e3ac"] : ["#284f51a6", "#8cd5c1", "#b7e9d6"];
+    shape(ctx, diamond(exit, sharesPad ? 0.46 : 0.36), palette[0], palette[1], 1.8 * scale);
+    if (sharesPad) {
+      const [leftX, leftY] = diamond(exit, 0.425)[3];
+      const [rightX, rightY] = diamond(exit, 0.425)[1];
+      for (const [cx, cy] of [[leftX, leftY], [rightX, rightY]]) star(ctx, cx, cy, 4.1 * scale, palette[2]);
+    } else {
+      shape(ctx, diamond(exit, 0.27), null, palette[2] + "70", 1.15 * scale);
+      stroke(ctx, [[x - 8 * scale, y + 1 * scale], [x, y - 5 * scale], [x + 8 * scale, y + 1 * scale]], palette[2], 1.7 * scale);
+    }
+  }
+  function controlMark(ctx, g, control, fixture) {
+    const { project, diamond, scale } = g;
+    const [x, y] = project(control);
+    shape(ctx, diamond(control, 0.25), "#233b3da8", "#dab882", 1.35 * scale);
+    if (tileKey(control) !== tileKey(fixture)) {
+      const [fixtureX, fixtureY] = project(fixture);
+      ctx.setLineDash([2 * scale, 4 * scale]);
+      stroke(ctx, [[x, y], [fixtureX, fixtureY]], "#e3bd7666", 1.25 * scale);
+      ctx.setLineDash([]);
+    }
+    ellipse(ctx, x, y, 3.9 * scale, 2.6 * scale, "#d6b280");
+    ellipse(ctx, x, y, 1.6 * scale, 1.05 * scale, "#fbdb94");
+  }
+  function pathMark(ctx, g, path) {
+    const { project, scale } = g;
+    ctx.setLineDash([3 * scale, 5 * scale]);
+    stroke(ctx, path.map(project), "#b5e0c484", 1.4 * scale);
+    ctx.setLineDash([]);
+  }
+  function elevationLegend(ctx, g, level) {
+    const floors = [...new Set(level.tiles.filter((tile) => tile.kind === "stone").map((tile) => tile.y ?? 0))].sort((a, b) => a - b);
+    if (floors.length < 2) return;
+    const x = 34, y = 637;
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.font = "500 16px system-ui, sans-serif";
+    ctx.fillStyle = "#b5c6c2";
+    ctx.fillText("标高", x, y);
+    for (const [index, height] of floors.entries()) {
+      const left = x + 54 + index * 66;
+      const tier = stoneTier({ y: height }, g.district);
+      const edge = tierStone[tier].edge;
+      rect(ctx, "#1a2b37d9", left, y - 12, 57, 24);
+      rect(ctx, edge, left, y - 12, 2, 24);
+      ctx.fillStyle = "#dfdfd4";
+      ctx.fillText(String(height), left + 10, y);
+      let label = left + 31;
+      for (let mark = 0; mark <= index; mark++) {
+        rect(ctx, edge, label, y + 4 - mark * 3, 13 - mark * 2, 1.35);
+        label += 1;
+      }
+    }
+    ctx.restore();
+  }
+  function between(a, b, t) {
+    return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, y: (a.y ?? 0) + ((b.y ?? 0) - (a.y ?? 0)) * t };
+  }
+  function drawStair(ctx, g, stair) {
+    const { from, to, active } = stair;
+    const dx = Math.sign(to.x - from.x);
+    const dz = Math.sign(to.z - from.z);
+    const { project, scale } = g;
+    function tread(t, y, side) {
+      const point2 = between(from, to, t);
+      return project({ x: point2.x - dz * side, z: point2.z + dx * side, y });
+    }
+    const low = from.y ?? 0;
+    const high = to.y ?? 0;
+    for (let i = 0; i < 5; i++) {
+      const back = 0.25 + i * 0.13;
+      const ahead = back + 0.145;
+      const lower = low + (high - low) * i / 5;
+      const upper = low + (high - low) * (i + 1) / 5;
+      const left = tread(back, upper, -0.235);
+      const right = tread(back, upper, 0.235);
+      shape(
+        ctx,
+        [tread(back, lower, -0.235), tread(back, lower, 0.235), right, left],
+        active ? "#4e5657" : "#324553",
+        "#263b42",
+        scale
+      );
+      shape(
+        ctx,
+        [left, tread(ahead, upper, -0.235), tread(ahead, upper, 0.235), right],
+        active ? "#a39574" : "#4c6269",
+        active ? "#d5be90" : "#849694",
+        1.1 * scale
+      );
+      if (active) stroke(ctx, [tread(back, upper, -0.19), tread(back, upper, 0.19)], "#d5c79b84", scale);
+    }
+    for (const side of [-0.28, 0.28]) {
+      const base = tread(0.23, low, side);
+      const landing = tread(0.87, high, side);
+      stroke(ctx, [base, landing], active ? "#a98e64" : "#687f78", 2.2 * scale);
+      if (active) ellipse(ctx, landing[0], landing[1], 2.3 * scale, 1.7 * scale, "#f1cf97");
+    }
+  }
+  function markPerspectiveLink(ctx, g, link) {
+    const { project, scale } = g;
+    const dx = link.direction === "west" ? -1 : link.direction === "east" ? 1 : 0;
+    const dz = link.direction === "north" ? -1 : link.direction === "south" ? 1 : 0;
+    const seam = (point2, face, offset = 0) => project({ ...point2, x: point2.x + dx * face - dz * offset, z: point2.z + dz * face + dx * offset });
+    const start = seam(link.from, 0.5);
+    const end = seam(link.to, -0.5);
+    const gap = Math.hypot(start[0] - end[0], start[1] - end[1]);
+    const aligned = link.active && gap < 4 * scale;
+    const tone = aligned ? "#d4f5b9" : "#ddb37c";
+    const glow = aligned ? "#96dabf9a" : "#c49f6960";
+    for (const [point2, face] of [[link.from, 1], [link.to, -1]]) {
+      stroke(ctx, [seam(point2, face * 0.47, -0.35), seam(point2, face * 0.47, 0.35)], "#213c40", 6 * scale);
+      stroke(ctx, [seam(point2, face * 0.47, -0.35), seam(point2, face * 0.47, 0.35)], glow, 4 * scale);
+      stroke(ctx, [seam(point2, face * 0.47, -0.28), seam(point2, face * 0.47, 0.28)], tone, 1.85 * scale);
+      for (const side of [-0.29, 0.29]) {
+        const [x, y] = seam(point2, face * 0.45, side);
+        rect(ctx, "#273b3e", x - 2.7 * scale, y - 8 * scale, 5.4 * scale, 8 * scale);
+        rect(ctx, tone, x - 2 * scale, y - 8 * scale, 4 * scale, 2 * scale);
+      }
+      const angle = Math.min(1, gap / (76 * scale)) * Math.PI * 0.43;
+      const reach = 0.32 * Math.cos(angle);
+      const lift = 0.56 * Math.sin(angle);
+      const leaf = (length, width, drop = 0) => seam({ ...point2, y: (point2.y ?? 0) + length * lift - drop }, face * (0.18 + length * reach), width);
+      const rootLeft = leaf(0, -0.28), rootRight = leaf(0, 0.28);
+      const tipLeft = leaf(1, -0.28), tipRight = leaf(1, 0.28);
+      shape(ctx, [tipLeft, tipRight, leaf(1, 0.28, 0.07), leaf(1, -0.28, 0.07)], "#6d6250", "#2b3c3a", 1.25 * scale);
+      shape(ctx, [rootLeft, rootRight, tipRight, tipLeft], aligned ? "#898765" : "#9b7856", "#334345", 1.9 * scale);
+      stroke(ctx, [leaf(0.06, -0.23), leaf(0.92, -0.23), leaf(0.92, 0.23)], tone, 1.65 * scale);
+      stroke(ctx, [rootLeft, rootRight], "#374d4b", 3 * scale);
+      for (const side of [-0.21, 0.21]) {
+        const [x, y] = leaf(0.07, side);
+        ellipse(ctx, x, y, 2.4 * scale, 1.75 * scale, "#e9c58e");
+      }
+      shape(ctx, [leaf(0.42, -0.075), leaf(0.74, 0), leaf(0.42, 0.075)], tone);
+    }
+    if (aligned) {
+      stroke(ctx, [seam(link.from, 0.5, -0.26), seam(link.from, 0.5, 0.26)], tone, 2.85 * scale);
+      star(ctx, start[0], start[1], 6 * scale, "#efffcea0");
+    }
+  }
+  function previewScreen(screen, preview) {
+    if (preview?.id !== screen.id || !Number.isFinite(preview.position) || !screen.positions?.length) return screen;
+    const index = Math.min(screen.positions.length - 1, Math.max(0, preview.position));
+    const left = Math.floor(index);
+    const right = Math.ceil(index);
+    return { ...screen, ...between(screen.positions[left], screen.positions[right], index - left) };
+  }
+  function shutterRuns(screen) {
+    return (screen.heights ?? [screen.y ?? 0]).map((y) => ({
+      ...screen,
+      y,
+      positions: screen.positions?.map((point2) => ({ ...point2, y }))
+    }));
+  }
+  function carriage(ctx, g, runs) {
+    if (runs.length < 2) return;
+    const { project, scale: s } = g;
+    const [bottomX, bottomY] = project(runs[0]);
+    const [topX, topY] = project(runs.at(-1));
+    for (const offset of [-21, 19]) {
+      const x = offset * s;
+      stroke(ctx, [[topX + x, topY - 5 * s], [bottomX + x, bottomY - 12 * s]], "#233b43", 7 * s);
+      stroke(ctx, [[topX + x, topY - 5 * s], [bottomX + x, bottomY - 12 * s]], "#a77a62", 4 * s);
+      stroke(ctx, [[topX + x - 1 * s, topY - 5 * s], [bottomX + x - 1 * s, bottomY - 12 * s]], "#e1b18c84", 1.35 * s);
+    }
+    const middleY = (topY + bottomY) / 2;
+    stroke(ctx, [[topX - 21 * s, middleY - 9 * s], [bottomX + 19 * s, middleY + 2 * s]], "#795d51", 5.5 * s);
+    stroke(ctx, [[topX - 21 * s, middleY - 9 * s], [bottomX + 19 * s, middleY + 2 * s]], "#d0a27c", 1.3 * s);
+  }
+  function foldPieces(fold, preview) {
+    const moving = preview?.id === fold.id && Number.isFinite(preview.position);
+    const end = fold.positions.at(-1).at(-1);
+    const tipRise = (end.y - fold.pivot.y) * fold.riseScale;
+    const upright = Math.atan2(tipRise, Math.abs(end.x - fold.pivot.x));
+    const angle = moving ? upright * Math.min(1, Math.max(0, preview.position)) : fold.angle * Math.PI / 180;
+    const pointAt = (length) => ({
+      x: fold.pivot.x + length * Math.cos(angle),
+      z: fold.pivot.z,
+      y: fold.pivot.y + length * Math.sin(angle) / fold.riseScale
+    });
+    return fold.panels.slice(1).map((actual, index) => ({
+      actual,
+      point: pointAt(index + 1),
+      from: pointAt(index + 0.47),
+      to: pointAt(index + 1.45),
+      order: index
+    }));
+  }
+  function galleryBoard(ctx, g, piece, reachable, focused) {
+    const { scale, project } = g;
+    const { from, to, order } = piece;
+    const corner = (t, side, under = 0) => {
+      const point2 = between(from, to, t);
+      return project({ ...point2, z: point2.z + side, y: point2.y - under });
+    };
+    const nearLeft = corner(0, -0.34), nearRight = corner(0, 0.34);
+    const farLeft = corner(1, -0.34), farRight = corner(1, 0.34);
+    const panel = [nearLeft, farLeft, farRight, nearRight];
+    const bottom = corner(0, -0.34, 0.11)[1] - nearLeft[1];
+    const sides = g.orbit ? extrudedFaces(panel, bottom) : [
+      [nearRight, farRight, corner(1, 0.34, 0.11), corner(0, 0.34, 0.11)],
+      [farRight, farLeft, corner(1, -0.34, 0.11), corner(1, 0.34, 0.11)]
+    ];
+    shape(ctx, sides[0], "#543d35", "#24383a", 1.7 * scale);
+    shape(ctx, sides[1], "#674c3c", "#24383a", 1.4 * scale);
+    shape(ctx, panel, order % 2 ? "#a88155" : "#9a754d", "#392f31", 1.7 * scale);
+    for (const t of [0.18, 0.41, 0.67, 0.86]) {
+      stroke(ctx, [corner(t, -0.315), corner(t, 0.315)], "#dfb881a5", 1.35 * scale);
+      stroke(ctx, [corner(t + 0.047, -0.31), corner(t + 0.047, 0.31)], "#644b3d86", 1.05 * scale);
+    }
+    for (const side of [-0.345, 0.345]) {
+      stroke(ctx, [corner(0, side), corner(1, side)], "#482f36", 4.2 * scale);
+      stroke(ctx, [corner(0.035, side), corner(0.965, side)], "#d7a774", 2.15 * scale);
+      const pin = corner(0.12, side);
+      ellipse(ctx, pin[0], pin[1], 2.5 * scale, 1.8 * scale, "#eed49e");
+    }
+    if (focused || reachable) {
+      const inlay = [corner(0.11, -0.27), corner(0.88, -0.27), corner(0.88, 0.27), corner(0.11, 0.27)];
+      shape(ctx, inlay, focused ? "#eadab543" : null, focused ? "#fae1a5" : "#e8d6a377", 1.8 * scale);
+    }
+    return { panel, sides };
+  }
+  function stagedLift(lift, preview) {
+    const moving = preview?.id === lift.id && Number.isFinite(preview.position);
+    const rotary = lift.motion === "orbit";
+    const geared = lift.motion === "gear";
+    if (!moving && !rotary && !geared) return lift;
+    const fraction = moving ? Math.max(0, Math.min(lift.positions.length - 1, preview.position)) : lift.snap;
+    const lower = Math.floor(fraction);
+    const moved = rotary ? mechanismPoint(lift, fraction) : between(lift.positions[lower], lift.positions[Math.ceil(fraction)], fraction - lower);
+    const tiles = lift.tiles.map((tile) => ({ x: moved.x + (tile.x - lift.x), z: moved.z + (tile.z - lift.z), y: moved.y + (tile.y - lift.y) }));
+    const deckAngle = rotary ? mechanismAngle(lift, fraction) - mechanismAngle(lift, 0) : void 0;
+    return { ...lift, ...moved, tiles, deckAngle, crankPosition: geared ? fraction : void 0 };
+  }
+  function gearColors(id) {
+    return id === "loft-gear" ? { edge: "#c9a590", face: "#886d68", rim: "#b99580", shaft: "#748485", accent: "#e6cfb4" } : { edge: "#e0b280", face: "#9d7b58", rim: "#ae865c", shaft: "#7f7f71", accent: "#f1cd94" };
+  }
+  function gearRig(ctx, g, lift) {
+    const { project, diamond, scale: s } = g;
+    const paint = gearColors(lift.id);
+    const grid = lift.tiles.map((tile) => ({ x: tile.x - lift.x, z: tile.z - lift.z }));
+    for (const dock of lift.positions) {
+      for (const offset of grid) {
+        const slot = { x: dock.x + offset.x, z: dock.z + offset.z, y: dock.y };
+        ctx.setLineDash([3 * s, 4 * s]);
+        shape(ctx, diamond(slot, 0.469), "#4e414945", paint.edge + "9e", 1.5 * s);
+        ctx.setLineDash([]);
+        const point2 = project({ ...slot, x: slot.x - 0.39, z: slot.z + 0.4 });
+        ellipse(ctx, point2[0], point2[1], 3.9 * s, 2.2 * s, paint.edge);
+      }
+    }
+    const far = grid.at(-1);
+    for (const offset of [[-0.48, -0.43], [far.x + 0.48, far.z + 0.43]]) {
+      const route = lift.positions.map((dock) => project({ ...dock, x: dock.x + offset[0], z: dock.z + offset[1] }));
+      stroke(ctx, route, "#2a3643", 9.5 * s);
+      stroke(ctx, route, paint.shaft, 6.2 * s);
+      stroke(ctx, route.map(([x, y]) => [x - 1.8 * s, y]), paint.edge + "ac", 1.4 * s);
+      for (const [x, y] of route) {
+        rect(ctx, "#4f5056", x - 7 * s, y - 4 * s, 14 * s, 6 * s);
+        rect(ctx, paint.edge, x - 6 * s, y - 4 * s, 11 * s, 1.65 * s);
+      }
+    }
+  }
+  function gearCable(ctx, g, lift) {
+    const { project, scale: s } = g;
+    const paint = gearColors(lift.id);
+    const control = lift.controls.find((item) => item.canUse) ?? lift.controls[0];
+    if (!control) return;
+    const crown = Math.max(...lift.positions.map((point2) => point2.y)) + 0.19;
+    const attachment = { x: lift.x - 0.43, z: lift.z + 0.43, y: lift.y };
+    const route = [
+      project({ ...control, x: control.x - 0.22, z: control.z + 0.31, y: control.y + 0.55 }),
+      project({ ...attachment, y: crown }),
+      project(attachment)
+    ];
+    stroke(ctx, route, "#24313b", 4.4 * s);
+    stroke(ctx, route, paint.edge + "a0", 1.45 * s);
+    for (const [cx, cy] of route.slice(1)) ellipse(ctx, cx, cy, 3.1 * s, 2.5 * s, paint.edge);
+  }
+  function rotorTower(ctx, g, lift) {
+    const { project, diamond, scale: s } = g;
+    const root = { ...lift.pivot, y: 0 };
+    const top = { ...lift.pivot, y: Math.max(...lift.positions.map((point2) => point2.y)) + 0.52 };
+    const base = diamond(root, 0.38);
+    const crown = diamond(top, 0.26);
+    const [left, front, right] = visibleCorners(crown);
+    const [x, y] = project(root);
+    ellipse(ctx, x, y + 10 * s, 39 * s, 12 * s, "#111e29bb");
+    ctx.setLineDash([3 * s, 6 * s]);
+    const count = (lift.positions.length - 1) * 22;
+    const route = Array.from({ length: count + 1 }, (_, i) => project(mechanismPoint(lift, i / 22)));
+    stroke(ctx, route, "#d4aa767a", 2.15 * s);
+    ctx.setLineDash([]);
+    for (const position of lift.positions) {
+      shape(ctx, diamond(position, 0.48), "#654c3f4a", "#ddb78199", 1.25 * s);
+      const [dockX, dockY] = project(position);
+      ellipse(ctx, dockX, dockY, 4.8 * s, 2.15 * s, "#d6ad719e");
+    }
+    const broad = [crown[left], crown[front], base[front], base[left]];
+    shape(ctx, broad, "#725746", "#2b3c3d", 1.65 * s);
+    shape(ctx, [crown[front], crown[right], base[right], base[front]], "#385052", "#253a44", 1.55 * s);
+    shape(ctx, broad, "#b481642e");
+    stroke(ctx, [crown[left], base[left]], "#b89871ac", 2.1 * s);
+    stroke(ctx, [crown[front], base[front]], "#293e40", 2.25 * s);
+    for (const point2 of [root, ...lift.positions.map((position) => ({ ...root, y: position.y })), top]) {
+      const collar = diamond(point2, 0.43);
+      const [cx, cy] = project(point2);
+      shape(ctx, collar, "#615749", "#3d4744", 1.1 * s);
+      stroke(ctx, [collar[left], collar[front], collar[right]], "#d0a576", 2 * s);
+      const windows = [[-19, -2], [-13, 2], [11, 2], [17, -2]];
+      for (const [dx, dy] of windows) {
+        rect(ctx, "#473d3b", cx + dx * s, cy + (dy + 7) * s, 3.5 * s, 10.5 * s);
+        rect(ctx, "#a98a64", cx + (dx + 1) * s, cy + (dy + 8) * s, 1.4 * s, 7 * s);
+      }
+    }
+    shape(ctx, crown, "#a08661", "#d6b582", 1.45 * s);
+    const [capX, capY] = project(top);
+    ellipse(ctx, capX, capY, 9.5 * s, 5.8 * s, "#685c4a");
+    ellipse(ctx, capX, capY - 1.7 * s, 5.7 * s, 3.5 * s, "#d2b676");
+  }
+  function rotorArm(ctx, g, lift) {
+    const { project, scale: s, diamond } = g;
+    const axle = { ...lift.pivot, y: lift.y };
+    const dx = lift.x - axle.x;
+    const dz = lift.z - axle.z;
+    const radius = Math.hypot(dx, dz) || 1;
+    const pin = (distance2, side, drop = 0) => project({
+      x: axle.x + dx * distance2 - dz * side / radius,
+      z: axle.z + dz * distance2 + dx * side / radius,
+      y: lift.y - drop
+    });
+    const left = pin(0.11, -0.16, 0.125), right = pin(0.11, 0.16, 0.125);
+    const endLeft = pin(1, -0.115, 0.125), endRight = pin(1, 0.115, 0.125);
+    shape(ctx, [left, endLeft, pin(1, -0.115, 0.32), pin(0.11, -0.16, 0.32)], "#795444", "#293c3c", 2.2 * s);
+    shape(ctx, [right, endRight, pin(1, 0.115, 0.32), pin(0.11, 0.16, 0.32)], "#4b4942", "#263939", 2.1 * s);
+    shape(ctx, [left, endLeft, endRight, right], "#b28b5f", "#4b5147", 1.4 * s);
+    for (let i = 0; i < 4; i++) {
+      const start = 0.22 + i * 0.175;
+      stroke(ctx, [pin(start, -0.115, 0.125), pin(start + 0.113, 0.115, 0.125)], "#ead2a0", 1.7 * s);
+    }
+    const rocker = diamond(axle, 0.27);
+    shape(ctx, rocker, "#606b59", "#c9ae80", 1.7 * s);
+    const [x, y] = project(axle);
+    ellipse(ctx, x, y, 9 * s, 5 * s, "#d7b381");
+    ellipse(ctx, x, y, 4.75 * s, 2.4 * s, "#445248");
+  }
+  function liftShaft(ctx, g, lift) {
+    if (lift.motion === "orbit") {
+      rotorTower(ctx, g, lift);
+      return;
+    }
+    if (lift.motion === "gear") {
+      gearRig(ctx, g, lift);
+      return;
+    }
+    const { project, scale: s } = g;
+    const bottom = lift.positions[0];
+    const top = lift.positions.at(-1);
+    const span = Math.max(0, ...lift.tiles.map((tile) => tile.x - lift.x));
+    for (const [dx, dz] of [[-0.5, -0.42], [span + 0.5, 0.44]]) {
+      const align = (point2) => project({ ...point2, x: point2.x + dx, z: point2.z + dz });
+      const low = align(bottom);
+      const high = align(top);
+      stroke(ctx, [low, high], "#263b3a", 10 * s);
+      stroke(ctx, [low, high], "#68877a", 6.3 * s);
+      stroke(ctx, [[low[0] - 1.6 * s, low[1]], [high[0] - 1.6 * s, high[1]]], "#c7c7a2a8", 1.4 * s);
+      for (const point2 of lift.positions) {
+        const [x, y] = align(point2);
+        rect(ctx, "#aa885e", x - 6 * s, y - 3 * s, 12 * s, 5 * s);
+        rect(ctx, "#e1bc80", x - 5 * s, y - 3 * s, 9 * s, 1.4 * s);
+      }
+    }
+  }
+  function liftDeck(ctx, g, tile, reachable, focused, angle) {
+    const { scale: s, diamond, project } = g;
+    const rotary = Number.isFinite(angle);
+    const geared = Boolean(tile.gear);
+    const gear = geared ? gearColors(tile.gear) : null;
+    const frame2 = (span) => {
+      if (!rotary) return diamond(tile, span);
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      return [[-span, -span], [span, -span], [span, span], [-span, span]].map(([x, z]) => project({
+        ...tile,
+        x: tile.x + x * cos - z * sin,
+        z: tile.z + x * sin + z * cos
+      }));
+    };
+    const panel = frame2(0.49);
+    const sides = extrudedFaces(panel, 12 * s);
+    shape(ctx, sides[0], rotary ? "#735546" : "#564f3c", "#283b38", 1.4 * s);
+    shape(ctx, sides[1], "#39464a", "#273838", 1.3 * s);
+    shape(ctx, panel, gear?.face ?? (rotary ? "#977054" : "#736653"), gear?.edge ?? "#bc9b67", 1.8 * s);
+    shape(ctx, frame2(0.32), focused ? "#d7c69a48" : "#b5a07735", focused ? "#fff0ad" : "#ded1a393", 1.3 * s);
+    for (const corner of frame2(0.384)) ellipse(ctx, ...corner, 2.5 * s, 1.5 * s, "#e3be81");
+    if (gear) {
+      const fin = frame2(0.39);
+      const front = visibleCorners(fin).map((index) => fin[index]);
+      stroke(ctx, front, "#554f4b", 4.7 * s);
+      stroke(ctx, front, gear.edge, 1.8 * s);
+      for (const offset of [-0.24, 0, 0.24]) {
+        const start = project({ ...tile, x: tile.x + offset, z: tile.z - 0.28 });
+        const end = project({ ...tile, x: tile.x + offset, z: tile.z + 0.28 });
+        stroke(ctx, [start, end], gear.edge + "80", 1.05 * s);
+      }
+    }
+    if (reachable) {
+      const [x, y] = g.project(tile);
+      ellipse(ctx, x, y, 4 * s, 1.7 * s, "#a6e1bf");
+    }
+    return { panel, sides };
+  }
+  function rail(ctx, g, screen) {
+    if (!screen.positions?.length || screen.positions.length < 2) return;
+    const { project, diamond, scale } = g;
+    const controls = screen.positions.map((point2) => project(point2));
+    stroke(ctx, controls.map(([x, y]) => [x, y + 4 * scale]), "#1d2d32", 6 * scale);
+    stroke(ctx, controls, "#ab8965a9", 2 * scale);
+    for (const [i, point2] of screen.positions.entries()) {
+      shape(ctx, diamond(point2, 0.26), null, i === screen.snap ? "#ddbb87" : "#b19168a0", 1.45 * scale);
+      const [x, y] = project(point2);
+      stroke(ctx, [[x - 9 * scale, y - 4 * scale], [x + 9 * scale, y + 4 * scale]], "#ccac7f", 1.2 * scale);
+    }
+  }
+  function drawPad(ctx, g, pad, pressed) {
+    const { project, diamond, scale } = g;
+    const [x, y] = project(pad);
+    const rim = pressed ? "#edc78a" : pad.actor === "bai" ? "#c9b192" : "#8cb4ab";
+    shape(ctx, diamond(pad, 0.34), "#24393b", rim, 1.7 * scale);
+    shape(ctx, diamond(pad, 0.27), pressed ? "#a18359" : "#556c63", pressed ? "#ffe3a0" : rim, 1.8 * scale);
+    shape(ctx, diamond(pad, 0.18), null, "#dceac58e", 1.15 * scale);
+    if (pad.actor === "bai") {
+      shape(ctx, [[x - 5 * scale, y + 3 * scale], [x - 1 * scale, y - 5 * scale], [x + 6 * scale, y - 3 * scale], [x + 3 * scale, y + 1 * scale]], rim);
+    } else {
+      ellipse(ctx, x, y, 4 * scale, 2 * scale, rim);
+    }
+    for (const offset of [-0.3, 0.3]) {
+      const [pX, pY] = project({ ...pad, x: pad.x + offset });
+      ellipse(ctx, pX, pY, 2 * scale, 1.3 * scale, "#d0bb8b");
+    }
+  }
+  function drawRay(ctx, g, ray) {
+    const { project, scale } = g;
+    const [x, y] = project(ray.from);
+    const [endX, endY] = project(ray.to);
+    const elevation = 20 * scale;
+    const a = [x, y - elevation];
+    const b = [endX, endY - elevation];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length < 1) return;
+    if (ray.kind === "wash") {
+      const broad = 21 * scale;
+      stroke(ctx, [a, b], "#f8da9857", broad + 9 * scale);
+      stroke(ctx, [a, b], "#f5d09170", broad);
+      stroke(ctx, [a, b], "#fff5d290", 2.1 * scale);
+      const dx = (endY - y) / length * 7 * scale;
+      const dy = (x - endX) / length * 7 * scale;
+      stroke(ctx, [[a[0] + dx, a[1] + dy], [b[0] + dx, b[1] + dy]], "#ffe3a57c", 1.6 * scale);
+      stroke(ctx, [[a[0] - dx, a[1] - dy], [b[0] - dx, b[1] - dy]], "#ffe3a57c", 1.6 * scale);
+    } else {
+      const gradient = ctx.createLinearGradient(...a, ...b);
+      ctx.lineCap = "round";
+      const cool = g.coolSources.has(ray.source);
+      gradient.addColorStop(0, cool ? "#90ddd6" : "#f6d790");
+      gradient.addColorStop(1, cool ? "#d4fbec" : "#fff4bd");
+      stroke(ctx, [a, b], cool ? "#64dbc724" : "#fac97a24", 17 * scale);
+      stroke(ctx, [a, b], cool ? "#8ce6cb6e" : "#ffdf926e", 8 * scale);
+      stroke(ctx, [a, b], gradient, 2.9 * scale);
+      stroke(ctx, [a, b], cool ? "#ddfff2" : "#fff8dd", 1.1 * scale);
+    }
+    ctx.lineCap = "butt";
+  }
+  function foot(ctx, g, point2, width = 0.31, fill = "#28363b", rim = "#9c8d6d") {
+    shape(ctx, g.diamond(point2, width), fill, rim, 1.4 * g.scale);
+    const [x, y] = g.project(point2);
+    ellipse(ctx, x, y, 19 * g.scale, 8 * g.scale, "#182a334a");
+    return [x, y];
+  }
+  function star(ctx, x, y, r, fill) {
+    shape(ctx, [
+      [x - r, y],
+      [x - r * 0.25, y - r * 0.24],
+      [x, y - r],
+      [x + r * 0.25, y - r * 0.24],
+      [x + r, y],
+      [x + r * 0.25, y + r * 0.24],
+      [x, y + r],
+      [x - r * 0.25, y + r * 0.24]
+    ], fill);
+  }
+  function source(ctx, g, fixture) {
+    const { scale: s } = g;
+    const [x, y] = foot(ctx, g, fixture, 0.36, "#3e4b49", "#c3a478");
+    const px = (u, v) => [x + u * s, y + v * s];
+    const lit = fixture.active !== false;
+    const frame2 = fixture.kind === "wash" ? "#a49d68" : "#957150";
+    const cool = g.coolSources.has(fixture.id);
+    const flame = lit ? cool ? "#d2f7df" : "#ffe7ac" : "#728471";
+    shape(ctx, [px(-12, 0), px(12, 0), px(16, -20), px(8, -28), px(-9, -28), px(-16, -20)], frame2, "#253840", 1.55 * s);
+    shape(ctx, [px(-9, -6), px(9, -6), px(13, -21), px(-13, -21)], "#3d4541", "#c9ad74", 1.1 * s);
+    ellipse(ctx, x, y - 20 * s, 10 * s, 8 * s, lit ? cool ? "#88dbc1" : "#ffd991" : "#536755");
+    ellipse(ctx, x - 2 * s, y - 21 * s, 5 * s, 4 * s, flame);
+    ellipse(ctx, x + 1 * s, y - 21 * s, 15 * s, 9 * s, lit ? "#f6cb6b33" : "#efc68500");
+    stroke(ctx, [px(-16, -21), px(16, -21)], lit ? "#ffdfab80" : "#aabb9270", 1.1 * s);
+    if (fixture.kind === "wash") stroke(ctx, [px(-14, -27), px(0, -31), px(14, -27)], "#c8bc80", 1.5 * s);
+  }
+  function receiver(ctx, g, fixture) {
+    const { scale: s } = g;
+    const [x, y] = foot(ctx, g, fixture, 0.34, "#324847", fixture.active ? "#d1deac" : "#819f99");
+    const px = (u, v) => [x + u * s, y + v * s];
+    const cool = g.district >= 5 && g.receiverOrder.indexOf(fixture.id) % 2 === 1;
+    const lens = [cool ? "#82bbad" : "#d4c88a", cool ? "#a8d8bd" : "#e2bd80", cool ? "#dbfbe3" : "#fff8d7"];
+    shape(ctx, [px(-12, 0), px(11, 0), px(14, -14), px(-13, -14)], "#516a63", "#223a3a", 1.5 * s);
+    ellipse(ctx, x, y - 15 * s, 16 * s, 8 * s, fixture.active ? lens[0] : "#8a9e87");
+    ellipse(ctx, x, y - 15 * s, 11 * s, 5 * s, fixture.lit ? lens[1] : "#405a56");
+    ellipse(ctx, x, y - 14 * s, 6 * s, 2.8 * s, fixture.active ? lens[2] : fixture.lit ? "#f9df9c" : "#7d9790");
+    if (fixture.active) star(ctx, x, y - 23 * s, 8 * s, lens[2] + "e3");
+    else if (fixture.lit) stroke(ctx, [px(-15, -13), px(-9, -9), px(9, -9), px(15, -13)], "#b0b5bd", 2 * s);
+  }
+  function drawMirror(ctx, g, fixture, hovered, preview) {
+    const { scale: s } = g;
+    const [x, y] = foot(ctx, g, fixture, 0.36, "#2f4949", hovered ? "#ffe2a5" : "#b4c6a8");
+    const turned = fixture.orientation === "\\" || fixture.snap === 1;
+    const amount = preview?.id === fixture.id && Number.isFinite(preview.position) ? Math.min(1, Math.max(0, preview.position)) : Number(turned);
+    const half = 27 - 15 * amount;
+    const tilt = 4 + 16 * amount;
+    const px = (u, v) => [x + u * s, y + v * s];
+    stroke(ctx, [px(-21, 4), px(-15, 10), px(2, 10), px(13, 5)], "#c6b17d", 2 * s);
+    shape(ctx, [px(10, 9), px(19, 3), px(8, 1)], "#eed29a");
+    shape(ctx, [px(-7, 5), px(8, 5), px(5, -8), px(-6, -8)], "#816e54", "#223c42", 1 * s);
+    const panel = [px(-half, -14 - tilt), px(half, -14 + tilt), px(half, -66 + tilt), px(-half, -66 - tilt)];
+    shape(ctx, panel, turned ? "#5f858b" : "#9bc0ba", "#283e43", 4 * s);
+    shape(ctx, panel, null, "#d8dfc7", 1.5 * s);
+    shape(
+      ctx,
+      [px(-half + 4, -21 - tilt), px(half - 4, -40 + tilt), px(half - 4, -59 + tilt), px(-half + 4, -33 - tilt)],
+      turned ? "#b5ccc381" : "#dff3dd88"
+    );
+    stroke(ctx, [px(-half + 4, -63 - tilt), px(half - 4, -63 + tilt)], "#eef3d9", 1.45 * s);
+    stroke(ctx, [px(-half + 4, -22 - tilt), px(half - 4, -22 + tilt)], "#466d70", 1.6 * s);
+    for (const side of [-1, 1]) {
+      ellipse(ctx, x + side * half * s, y + (-13 + side * tilt) * s, 3.7 * s, 3.7 * s, "#d8b782");
+    }
+    return [px(-half - 9, -73 - tilt), px(half + 9, -73 + tilt), px(half + 9, 12), px(-half - 9, 12)];
+  }
+  function machineHandle(ctx, g, fixture, type, ready, preview) {
+    const { scale: s, project } = g;
+    const lift = type === "lift";
+    const center = lift ? { ...fixture, x: fixture.x - 0.33, z: fixture.z + 0.54 } : fixture;
+    const [x, y] = lift ? project(center) : foot(ctx, g, center, 0.32, "#394d46", ready ? "#eed49b" : "#a29573");
+    const px = (u, v) => [x + u * s, y + v * s];
+    if (lift) {
+      const deck = project({ ...fixture, x: fixture.x - 0.29, z: fixture.z + 0.42 });
+      stroke(ctx, [[x, y], deck], "#34443e", 5 * s);
+      stroke(ctx, [[x, y], deck], "#b79a70", 2.1 * s);
+    }
+    shape(ctx, [px(-7, 2), px(8, 2), px(7, -19), px(-6, -19)], "#695943", "#243b3b", 1.6 * s);
+    ellipse(ctx, x, y - 25 * s, 14 * s, 11 * s, "#253836");
+    ellipse(ctx, x, y - 25 * s, 11 * s, 8 * s, ready ? "#b9985b" : "#91846b");
+    ellipse(ctx, x, y - 25 * s, 7 * s, 5.7 * s, "#3c514a");
+    if (fixture.motion === "orbit") {
+      const ring = Array.from({ length: 10 }, (_, i) => {
+        const angle = -1.1 + i * 0.46;
+        return px(Math.cos(angle) * 5.4, -25 + Math.sin(angle) * 4.7);
+      });
+      stroke(ctx, ring, "#efce91", 2 * s);
+      shape(ctx, [px(-7, -26), px(-2, -24), px(-5, -29)], "#efd6a0");
+    } else if (lift) {
+      stroke(ctx, [px(-5, -23), px(0, -30), px(5, -23)], "#e9c588", 2 * s);
+      stroke(ctx, [px(0, -30), px(0, -20)], "#e9c588", 1.75 * s);
+    } else {
+      const amount = preview?.id === fixture.id && Number.isFinite(preview.position) ? preview.position : fixture.snap;
+      const end = px(12 - 3 * amount, -21 - 14 * amount);
+      stroke(ctx, [px(0, -25), end], "#d9b77e", 3.3 * s);
+      ellipse(ctx, end[0], end[1], 3.8 * s, 3.8 * s, ready ? "#ffe8ac" : "#bb9c70");
+    }
+    return [px(-16, -37), px(18, -40), px(18, -10), px(-15, -10)];
+  }
+  function gearHub(g, fixture) {
+    const [x, y] = g.project({ ...fixture, x: fixture.x - 0.24, z: fixture.z + 0.29 });
+    return [x, y - 34 * g.scale];
+  }
+  function drawGear(ctx, g, fixture) {
+    const { scale: s } = g;
+    const palette = gearColors(fixture.id);
+    const ready = fixture.canUse;
+    const [x, centerY] = gearHub(g, fixture);
+    const y = centerY + 34 * s;
+    const pivot = (angle, radius, depth = 0) => [
+      x + (Math.cos(angle) * radius * 0.89 + depth) * s,
+      centerY + (Math.sin(angle) * radius + depth * 0.42) * s
+    ];
+    const at = (dx, dy) => [x + dx * s, y + dy * s];
+    const phase = fixture.crankPosition * Math.PI * 0.72;
+    shape(
+      ctx,
+      [at(-14, 0), at(14, 4), at(15, -32), at(6, -44), at(-10, -43), at(-14, -31)],
+      "#414650",
+      "#283540",
+      2 * s
+    );
+    shape(
+      ctx,
+      [at(-10, -4), at(11, 0), at(12, -33), at(5, -40), at(-8, -40), at(-10, -31)],
+      "#6c625a",
+      ready ? palette.edge : "#9a8678",
+      1.4 * s
+    );
+    stroke(ctx, [at(-17, 3), at(10, 7), at(18, 3)], palette.edge + "a0", 2.8 * s);
+    function toothed(depth = 0) {
+      const contour = [];
+      for (let i = 0; i < 12; i++) {
+        const root = i * Math.PI / 6 + phase;
+        for (const [step, radius] of [[-0.26, 23], [-0.15, 27], [0.15, 27], [0.26, 23]]) {
+          contour.push(pivot(root + step, radius, depth));
+        }
+      }
+      return contour;
+    }
+    shape(ctx, toothed(3.3), "#4c403d", "#263642", 1.6 * s);
+    shape(ctx, toothed(), ready ? palette.rim : palette.face, "#3e4148", 1.45 * s);
+    ellipse(ctx, x, centerY, 18.4 * s, 20.8 * s, palette.edge);
+    ellipse(ctx, x, centerY, 16.6 * s, 18.8 * s, "#4c4e50");
+    for (let i = 0; i < 5; i++) {
+      const arm = phase + i * 2 * Math.PI / 5;
+      shape(
+        ctx,
+        [pivot(arm - 0.33, 6.5), pivot(arm - 0.095, 17.1), pivot(arm + 0.095, 17.1), pivot(arm + 0.33, 6.5)],
+        i === 0 ? palette.accent : palette.rim,
+        "#403e47",
+        s
+      );
+    }
+    ellipse(ctx, x, centerY, 7.7 * s, 8.4 * s, "#3e4d52");
+    ellipse(ctx, x, centerY, 5 * s, 5.9 * s, palette.edge);
+    ellipse(ctx, x, centerY, 2.4 * s, 3 * s, "#d9d1b3");
+    const [dotX, dotY] = pivot(phase, 21);
+    ellipse(ctx, dotX, dotY, 2.25 * s, 2.1 * s, ready ? "#f5dbab" : palette.edge);
+    if (ready) stroke(ctx, [at(-25, -58), at(-26, -66), at(-19, -65)], palette.accent, 1.65 * s);
+    return Array.from({ length: 18 }, (_, i) => pivot(i * Math.PI / 9, 29.2));
+  }
+  function drawScreen(ctx, g, fixture, hovered) {
+    const { scale: s } = g;
+    const [x, y] = foot(ctx, g, fixture, 0.36, "#414c45", hovered ? "#ffe0a2" : "#aa9575");
+    const [endX, endY] = g.layered ? g.project({ ...fixture, x: fixture.x + 1 }) : [x + 76 * s, y + 19 * s];
+    const stretch = (endX - x) / (76 * s);
+    const shear = (endY - y) / (76 * s) - 0.25;
+    const px = (u, v) => [x + u * s * stretch, y + (v + u * shear) * s];
+    const shell = [px(-30, -12), px(26, 2), px(26, -68), px(18, -78), px(-21, -89), px(-30, -81)];
+    shape(ctx, shell, "#734c44", "#263237", 3 * s);
+    shape(
+      ctx,
+      [px(-25, -17), px(20, -6), px(20, -66), px(13, -72), px(-18, -81), px(-25, -74)],
+      "#80544a",
+      "#c5a370",
+      1.2 * s
+    );
+    for (const offset of [-18, -9, 0, 9, 18]) {
+      const skew = offset * 0.24;
+      stroke(ctx, [px(offset, -75 + skew), px(offset, -15 + skew)], "#c69a73b5", 1.35 * s);
+      stroke(ctx, [px(offset + 2, -68 + skew), px(offset + 2, -20 + skew)], "#3d423c98", 1.15 * s);
+    }
+    stroke(ctx, [px(-27, -24), px(22, -12)], "#d6aa74", 2.2 * s);
+    stroke(ctx, [px(-29, -77), px(17, -66)], "#c9aa7a", 1.35 * s);
+    shape(ctx, [px(20, -52), px(31, -49), px(31, -44), px(20, -47)], "#e6bd8c", "#493e36", 1 * s);
+    if (g.orbit && Math.abs(stretch) < 0.18) {
+      return [[x - 8 * s, y - 92 * s], [x + 8 * s, y - 92 * s], [x + 8 * s, y + 11 * s], [x - 8 * s, y + 11 * s]];
+    }
+    return [px(-36, -92), px(36, -74), px(36, 11), px(-36, 11)];
+  }
+  function selection(ctx, g, point2, who, focused, time) {
+    const { project, diamond, scale: s } = g;
+    const [x, y] = project(point2);
+    const shade = who === "bai" ? "#f8d999" : "#b0eed3";
+    shape(ctx, diamond(point2, 0.29), focused ? "#bff1d437" : "#121f2991", focused ? shade : "#a4c9b17a", 1.7 * s);
+    if (focused) {
+      const rad = (21 + Math.sin(time * 3) * 1.1) * s;
+      ellipse(ctx, x, y, rad, rad * 0.39, "#19303852");
+      const tips = diamond(point2, 0.33);
+      for (let i = 0; i < tips.length; i++) {
+        const p = tips[i];
+        const prev = tips[(i + 3) % 4];
+        const next = tips[(i + 1) % 4];
+        const a = [p[0] + (prev[0] - p[0]) * 0.23, p[1] + (prev[1] - p[1]) * 0.23];
+        const b = [p[0] + (next[0] - p[0]) * 0.23, p[1] + (next[1] - p[1]) * 0.23];
+        stroke(ctx, [a, p, b], shade, 2.2 * s);
+      }
+    }
+  }
+  function drawYan(ctx, g, point2, focused, time) {
+    const { project, scale: s } = g;
+    const [x, y] = project(point2);
+    const p = (u, v) => [x + u * s, y + v * s];
+    selection(ctx, g, point2, "yan", focused, time);
+    ellipse(ctx, x, y - 1 * s, 18 * s, 7 * s, "#182b33b0");
+    const deep = "#1f373a";
+    const darkJade = "#23534f";
+    const jade = "#3f8176";
+    const paleJade = "#7cb09c";
+    const paper = "#ceccac";
+    const coat = [
+      p(-16, -3),
+      p(-10, -17),
+      p(-11, -41),
+      p(-5, -49),
+      p(10, -49),
+      p(16, -36),
+      p(12, -20),
+      p(18, -4),
+      p(5, 1),
+      p(-5, 0)
+    ];
+    shape(ctx, [p(-10, -6), p(-2, -7), p(-2, -1), p(-14, 1)], "#192a35", deep, 1 * s);
+    shape(ctx, [p(6, -7), p(12, -8), p(17, -2), p(7, 0)], "#192a35", deep, 1 * s);
+    shape(ctx, coat, jade, deep, 2 * s);
+    shape(ctx, [p(-16, -3), p(-10, -16), p(-11, -38), p(-3, -43), p(2, -17), p(-3, -3)], darkJade);
+    shape(ctx, [p(2, -36), p(11, -42), p(15, -34), p(11, -19), p(17, -5), p(6, -2), p(5, -17)], "#4f8d7b");
+    stroke(ctx, [p(-6, -44), p(4, -35), p(10, -44)], paper, 2 * s);
+    stroke(ctx, [p(-7, -42), p(5, -30), p(5, -6)], "#97bda1", 1.35 * s);
+    stroke(ctx, [p(-9, -24), p(5, -23), p(12, -25)], "#b99960", 2.9 * s);
+    shape(ctx, [p(-11, -42), p(-20, -32), p(-17, -24), p(-8, -28), p(-5, -35)], "#487f72", deep, 1.5 * s);
+    shape(ctx, [p(11, -43), p(22, -36), p(22, -29), p(14, -26), p(8, -31)], paleJade, deep, 1.5 * s);
+    shape(ctx, [p(14, -31), p(20, -35), p(25, -31), p(20, -26)], "#dec5a0", deep, 0.9 * s);
+    shape(ctx, [p(19, -36), p(27, -36), p(30, -32), p(23, -29)], "#b7825b", deep, 1 * s);
+    stroke(ctx, [p(21, -33), p(26, -34)], "#ffe0a7", 1.15 * s);
+    stroke(ctx, [p(-11, -6), p(3, -4), p(14, -6)], "#a9c59e", 1.25 * s);
+    shape(ctx, [
+      p(-13, -51),
+      p(-14, -64),
+      p(-5, -73),
+      p(6, -73),
+      p(15, -64),
+      p(13, -51),
+      p(4, -44),
+      p(-5, -46)
+    ], "#cfad88", deep, 1.9 * s);
+    shape(ctx, [
+      p(-13, -52),
+      p(-16, -58),
+      p(-13, -69),
+      p(-5, -73),
+      p(6, -74),
+      p(15, -66),
+      p(11, -61),
+      p(1, -62),
+      p(-4, -57),
+      p(-9, -56)
+    ], "#293b40");
+    shape(ctx, [p(-8, -68), p(-5, -74), p(-6, -81), p(0, -85), p(5, -81), p(7, -72)], "#2d4143", deep, 1.45 * s);
+    stroke(ctx, [p(-5, -76), p(5, -76)], "#b7a26b", 2 * s);
+    stroke(ctx, [p(-10, -64), p(-5, -70), p(4, -71)], "#6b7870", 1.35 * s);
+    shape(ctx, [p(2, -57), p(9, -62), p(12, -58), p(10, -51), p(3, -48)], "#dfc39a");
+    rect(ctx, "#24323a", x + 5 * s, y - 57 * s, 2 * s, 2 * s);
+    rect(ctx, "#c88e77", x + 8 * s, y - 52 * s, 3 * s, 1.15 * s);
+    if (focused) star(ctx, x - 19 * s, y - 66 * s, 3 * s, "#c6eed5");
+    return [p(-23, -81), p(24, -82), p(31, -24), p(19, 6), p(-22, 6)];
+  }
+  function drawBai(ctx, g, point2, focused, time) {
+    const { project, scale: s } = g;
+    const [x, y] = project(point2);
+    const hovering = Math.sin(time * 4.7) * 1.3;
+    const p = (u, v) => [x + u * s, y + (v + hovering) * s];
+    selection(ctx, g, point2, "bai", focused, time);
+    ellipse(ctx, x, y, 21 * s, 7 * s, "#182a3499");
+    const die = "#544a45";
+    shape(ctx, [p(-14, -8), p(-34, -5), p(-22, -22), p(-10, -20)], "#9c896d", die, 1.1 * s);
+    shape(ctx, [p(-3, -12), p(-35, -37), p(-22, -33), p(-5, -28), p(2, -41)], "#c9bd9a", die, 1.45 * s);
+    shape(ctx, [p(-35, -37), p(-29, -16), p(-13, -14), p(-6, -20)], "#eadbb7", die, 1 * s);
+    shape(ctx, [p(-16, -19), p(0, -30), p(16, -28), p(24, -17), p(10, -7), p(-8, -9)], "#dcc5a0", die, 1.7 * s);
+    shape(ctx, [p(-12, -18), p(-3, -28), p(14, -24), p(22, -17), p(6, -17), p(5, -9)], "#faecd0");
+    shape(ctx, [p(-1, -18), p(3, -34), p(24, -53), p(16, -34), p(12, -17)], "#fff0ce", die, 1.55 * s);
+    shape(ctx, [p(3, -34), p(24, -53), p(15, -29), p(10, -30)], "#dec8a0");
+    stroke(ctx, [p(24, -53), p(9, -33), p(-1, -18)], "#fff8df", 1.35 * s);
+    shape(ctx, [p(14, -26), p(19, -38), p(26, -42), p(30, -33), p(22, -23)], "#ecd7aa", die, 1.1 * s);
+    shape(ctx, [p(27, -40), p(37, -30), p(29, -31)], "#d69760", die, 0.85 * s);
+    rect(ctx, "#403d38", x + 26 * s, y + (-36 + hovering) * s, 2.1 * s, 2 * s);
+    stroke(ctx, [p(-7, -9), p(6, -12), p(14, -17)], "#b39e80", 1.3 * s);
+    if (focused) star(ctx, x - 23 * s, y - 48 * s, 3.3 * s, "#f0e2aa");
+    return [p(-37, -43), p(25, -56), p(38, -30), p(25, -5), p(-35, 2)];
+  }
+  function covered(samples, hits, after) {
+    const blockers = hits.slice(after).filter((hit) => hit.opaque);
+    return samples.filter((sample) => blockers.some((hit) => inside(sample, hit.outline))).length;
+  }
+  function revealHiddenGears(ctx, g, gears, hits) {
+    for (const { point: point2, result, after } of gears) {
+      const [x, y] = gearHub(g, point2);
+      if (!covered([[x, y]], hits, after)) continue;
+      const palette = gearColors(point2.id);
+      const radius = 15 * g.scale;
+      const phase = point2.crankPosition * Math.PI * 0.72;
+      const pivot = (i, r) => [x + Math.cos(phase + i * Math.PI / 8) * r, y + Math.sin(phase + i * Math.PI / 8) * r];
+      const outline = Array.from({ length: 16 }, (_, i) => pivot(i, i % 2 ? radius * 0.86 : radius));
+      shape(ctx, outline, "#2c3840", palette.accent, 1.35);
+      ellipse(ctx, x, y, radius * 0.47, radius * 0.47, palette.edge);
+      ellipse(ctx, x, y, radius * 0.24, radius * 0.24, "#2a3940");
+      hits.push({ outline, result });
+    }
+  }
+  function revealHiddenActors(ctx, g, actors, hits, time) {
+    const { project, scale: s, diamond } = g;
+    for (const { point: point2, id, drawActor, focused, result, after } of actors) {
+      const [x, y] = project(point2);
+      const bird = id === "bai";
+      const px = (dx, dy) => [x + dx * s, y + dy * s];
+      const samples = bird ? [px(-13, -24), px(2, -20), px(21, -31)] : [px(-5, -60), px(6, -55), px(0, -35), px(0, -18)];
+      const hidden = covered(samples, hits, after);
+      if (!hidden) continue;
+      const tone = bird ? "#ffe9b9" : "#bdfbe4";
+      ctx.save();
+      ctx.globalAlpha = hidden >= 2 ? 0.82 : 0.57;
+      ctx.shadowColor = tone + "99";
+      ctx.shadowBlur = 9 * s;
+      drawActor(ctx, g, point2, focused, time);
+      ctx.restore();
+      const halo = diamond(point2, 0.23);
+      shape(ctx, halo, null, tone + "d0", 1.55 * s);
+      const font = Math.max(13, 16 * s);
+      const w = font * 2 + 12, h = font + 8;
+      const side = bird ? -1 : 1;
+      const labelX = Math.min(SCENE_WIDTH - w - 12, Math.max(12, x + (side < 0 ? -w - 21 * s : 21 * s)));
+      const labelY = Math.max(12, y - (bird ? 59 : 98) * s - h * 0.25);
+      const bodyCorner = px(side * (bird ? 20 : 10), bird ? -45 : -80);
+      stroke(ctx, [bodyCorner, [labelX + (side < 0 ? w : 0), labelY + h * 0.63]], tone + "a0", 1.5 * s);
+      const label = [[labelX, labelY], [labelX + w, labelY], [labelX + w, labelY + h], [labelX, labelY + h]];
+      shape(ctx, label, "#142531f2", tone, 1.2);
+      ctx.save();
+      ctx.fillStyle = tone;
+      ctx.font = `600 ${font}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(bird ? "白栖" : "砚青", labelX + w / 2, labelY + h / 2);
+      ctx.restore();
+      const head = bird ? [px(8, -47), px(29, -47), px(29, -22), px(8, -22)] : [px(-11, -79), px(12, -79), px(12, -47), px(-11, -47)];
+      hits.push({ outline: head, result }, { outline: label, result });
+    }
+  }
+  function inside(point2, polygon) {
+    const [x, y] = point2;
+    let hit = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const [iX, iY] = polygon[i];
+      const [jX, jY] = polygon[j];
+      if (iY > y !== jY > y && x < (jX - iX) * (y - iY) / (jY - iY) + iX) hit = !hit;
+    }
+    return hit;
+  }
+  function floorOrder(a, b) {
+    return a.x + a.z - b.x - b.z + ((a.y ?? 0) - (b.y ?? 0)) * 0.06;
+  }
+  function drawScene(canvas2, {
+    state: state2,
+    view: view2,
+    actors = state2.actors,
+    focusedTile,
+    viewAngle,
+    cameraYaw,
+    cameraBlend,
+    shutterPreview,
+    mirrorPreview,
+    foldPreview,
+    liftPreview
+  }, time = 0) {
+    if (canvas2.width !== SCENE_WIDTH) canvas2.width = SCENE_WIDTH;
+    if (canvas2.height !== SCENE_HEIGHT) canvas2.height = SCENE_HEIGHT;
+    const ctx = canvas2.getContext("2d");
+    if (!ctx) return;
+    const district = state2.levelIndex ?? 0;
+    const geometry2 = createProjection(view2, viewAngle ?? state2.viewpoint ?? 0, district, cameraYaw, cameraBlend);
+    const hits = [];
+    const actorOutlines = [];
+    const gearOutlines = [];
+    const tiles = view2.terrain.slice().sort(geometry2.order);
+    const reachable = new Set(view2.reachable.map(tileKey));
+    const shadows = new Set(view2.shadows.map(tileKey));
+    const grid = new Set(tiles.filter((tile) => tile.kind === "stone").map(tileKey));
+    const focused = focusedTile ? tileKey(focusedTile) : null;
+    const { sources, receivers, mirrors, occluders, pads, hinges = [] } = view2.fixtures;
+    const controls = [...mirrors, ...occluders, ...hinges].flatMap((fixture) => (fixture.controls ?? (fixture.control ? [fixture.control] : [])).map((point2) => ({ point: point2, fixture })));
+    const screens = occluders.map((screen) => previewScreen(screen, shutterPreview));
+    const runs = screens.map(shutterRuns);
+    const gallery = (view2.folds ?? []).flatMap((fold) => foldPieces(fold, foldPreview));
+    const fixedGears = new Map((view2.fixtures.lifts ?? []).filter((lift) => lift.motion === "gear").map((lift) => [lift.id, lift.controls]));
+    const actualLifts = view2.lifts ?? view2.fixtures.lifts ?? [];
+    const lifts = actualLifts.map((lift) => {
+      const staged = stagedLift(lift, liftPreview);
+      return lift.motion === "gear" ? { ...staged, controls: fixedGears.get(lift.id) ?? lift.controls ?? [] } : staged;
+    });
+    const decks = lifts.flatMap((lift, liftIndex) => lift.tiles.map((tile, index) => ({
+      ...tile,
+      actual: actualLifts[liftIndex].tiles[index],
+      angle: lift.deckAngle,
+      gear: lift.motion === "gear" ? lift.id : null
+    })));
+    const entries = [
+      ...sources.map((point2) => ({ type: "source", point: point2 })),
+      ...receivers.map((point2) => ({ type: "receiver", point: point2 })),
+      ...mirrors.map((point2) => ({ type: "mirror", point: point2 })),
+      ...runs.flat().map((point2) => ({ type: "occluder", point: point2 })),
+      ...hinges.map((point2) => ({ type: "hinge", point: point2 })),
+      ...lifts.flatMap((lift) => lift.motion === "gear" ? lift.controls.map((control) => ({ type: "gear", point: { ...control, id: lift.id, crankPosition: lift.crankPosition } })) : [{ type: "lift", point: lift }]),
+      ...Object.entries(actors).map(([id, point2]) => ({ type: "actor", point: point2, id }))
+    ].filter((entry) => entry.point).sort((a, b) => geometry2.order(a.point, b.point));
+    backdrop(canvas2, ctx, district);
+    for (const [i, tile] of tiles.entries()) {
+      if (tile.kind !== "stone") continue;
+      const south = tileKey({ ...tile, z: tile.z + 1 });
+      const east = tileKey({ ...tile, x: tile.x + 1 });
+      const corner = !grid.has(south) && !grid.has(east);
+      const span = district >= 6 && tile.y > 0 && (!grid.has(south) || !grid.has(east)) && (tile.x + tile.z) % 4 === 1;
+      if (corner || span) {
+        if (geometry2.layered && tile.y > 0) storyPier(ctx, geometry2, tile);
+        else pier(ctx, geometry2.diamond(tile), geometry2.scale, i);
+      }
+    }
+    for (const set of runs) carriage(ctx, geometry2, set);
+    for (const lift of lifts) liftShaft(ctx, geometry2, lift);
+    const operator = state2.actors[state2.selected];
+    function hitSurface(panel, sides, point2, solid) {
+      const result = { type: "tile", ...flatPoint(point2) };
+      for (const outline of sides) hits.push({ outline, result: geometry2.orbit ? result : null, opaque: true });
+      hits.push({ outline: panel, result, opaque: solid });
+    }
+    function drawTile(tile) {
+      const key2 = tileKey(tile);
+      const diamond = geometry2.diamond(tile);
+      const sides = tileBody(ctx, geometry2, tile, reachable.has(key2), focused === key2, shadows.has(key2));
+      if (focused === key2 && tile.kind !== "stone" && !tile.active) {
+        shape(ctx, geometry2.diamond(tile, 0.43), null, "#d4e8d9", 2 * geometry2.scale);
+      }
+      hitSurface(diamond, sides, tile, sides.length > 0);
+    }
+    function drawEntry({ type, point: point2, id }) {
+      if (type === "source") source(ctx, geometry2, point2);
+      if (type === "receiver") receiver(ctx, geometry2, point2);
+      const controlReady = point2.canUse ?? (operator && point2.control && tileKey(operator) === tileKey(point2.control));
+      if (type === "mirror") {
+        const outline = drawMirror(ctx, geometry2, point2, controlReady, mirrorPreview);
+        hits.push({ outline, result: { type, id: point2.id, ...flatPoint(point2) }, opaque: true });
+      }
+      if (type === "occluder") {
+        const outline = drawScreen(ctx, geometry2, point2, controlReady);
+        hits.push({ outline, result: { type, id: point2.id, ...flatPoint(point2) }, opaque: true });
+      }
+      if (type === "hinge" || type === "lift") {
+        const outline = machineHandle(ctx, geometry2, point2, type, controlReady, foldPreview);
+        hits.push({ outline, result: { type, id: point2.id, ...flatPoint(point2) } });
+      }
+      if (type === "gear") {
+        const outline = drawGear(ctx, geometry2, point2);
+        const result = { type: "lift", id: point2.id, grip: "gear", ...flatPoint(point2) };
+        hits.push({ outline, result, opaque: true });
+        if (point2.canUse) gearOutlines.push({ point: point2, result, after: hits.length });
+      }
+      if (type === "actor") {
+        const drawActor = id === "bai" ? drawBai : drawYan;
+        const focused2 = state2.selected === id;
+        const result = { type, actor: id, ...flatPoint(state2.actors[id] ?? point2) };
+        const outline = drawActor(ctx, geometry2, point2, focused2, time);
+        hits.push({ outline, result });
+        actorOutlines.push({ point: point2, id, drawActor, focused: focused2, result, after: hits.length });
+      }
+    }
+    function drawGallery(piece) {
+      const key2 = tileKey(piece.actual);
+      const { panel, sides } = galleryBoard(ctx, geometry2, piece, reachable.has(key2), focused === key2);
+      hitSurface(panel, sides, piece.actual, true);
+    }
+    function drawDeck(tile) {
+      const key2 = tileKey(tile.actual);
+      const { panel, sides } = liftDeck(ctx, geometry2, tile, reachable.has(key2), focused === key2, tile.angle);
+      hitSurface(panel, sides, tile, true);
+    }
+    const paintExit = (exit) => exitMark(ctx, geometry2, exit, pads.some((pad) => tileKey(pad) === tileKey(exit)));
+    const paintControl = ({ point: point2, fixture }) => controlMark(ctx, geometry2, point2, fixture);
+    const paintPad = (pad) => drawPad(ctx, geometry2, pad, pad.pressed ?? view2.pressedPads.includes(pad.id));
+    const paintPath = () => pathMark(ctx, geometry2, state2.path);
+    const lastPoint = state2.path?.length > 1 ? state2.path.at(-1) : null;
+    const surfaces = tiles.filter((tile) => tile.kind !== "gallery" && tile.kind !== "lift");
+    if (geometry2.orbit) {
+      const queue = [];
+      const add = (point2, draw, priority = 1) => queue.push({ point: point2, draw, priority });
+      for (const tile of surfaces) add(tile, () => drawTile(tile), 0);
+      for (const piece of gallery) add(piece.point, () => drawGallery(piece), 0);
+      for (const lift of lifts) {
+        if (lift.motion === "orbit") add(lift, () => rotorArm(ctx, geometry2, lift), -1);
+        if (lift.motion === "gear") add(lift, () => gearCable(ctx, geometry2, lift), -1);
+      }
+      for (const deck of decks) add(deck, () => drawDeck(deck), 0);
+      for (const exit of view2.exits) add(exit, () => paintExit(exit));
+      for (const control of controls) add(control.point, () => paintControl(control));
+      if (lastPoint) add(lastPoint, paintPath);
+      for (const stair of view2.stairs ?? []) add(between(stair.from, stair.to, 0.57), () => drawStair(ctx, geometry2, stair));
+      for (const set of runs) for (const screen of set) add(screen, () => rail(ctx, geometry2, screen));
+      for (const pad of pads) add(pad, () => paintPad(pad));
+      for (const ray of view2.rays) add(between(ray.from, ray.to, 0.5), () => drawRay(ctx, geometry2, ray), 2);
+      for (const link of view2.perspectiveLinks ?? []) add(link.to, () => markPerspectiveLink(ctx, geometry2, link));
+      for (const entry of entries) add(entry.point, () => drawEntry(entry), 3);
+      queue.sort((a, b) => geometry2.order(a.point, b.point) || a.priority - b.priority);
+      for (const item of queue) item.draw();
+      revealHiddenGears(ctx, geometry2, gearOutlines, hits);
+      revealHiddenActors(ctx, geometry2, actorOutlines, hits, time);
+      elevationLegend(ctx, geometry2, view2.level);
+      frames.set(canvas2, { geometry: geometry2, hits });
+      return;
+    }
+    const tiers = geometry2.layered ? [...new Set([...surfaces, ...decks, ...gallery.map((piece) => piece.point)].map((point2) => point2.y ?? 0))].sort((a, b) => a - b) : [void 0];
+    const at = (point2, tier) => tier === void 0 || (point2.y ?? 0) === tier;
+    for (const tier of tiers) {
+      for (const tile of surfaces) if (at(tile, tier)) drawTile(tile);
+      for (const piece of gallery) {
+        if (!at(piece.point, tier)) continue;
+        drawGallery(piece);
+      }
+      for (const lift of lifts) if (lift.motion === "orbit" && at(lift, tier)) rotorArm(ctx, geometry2, lift);
+      for (const lift of lifts) if (lift.motion === "gear" && at(lift, tier)) gearCable(ctx, geometry2, lift);
+      for (const deck of decks) {
+        if (!at(deck, tier)) continue;
+        drawDeck(deck);
+      }
+      for (const exit of view2.exits) if (at(exit, tier)) paintExit(exit);
+      for (const control of controls) if (at(control.point, tier)) paintControl(control);
+      if (lastPoint && at(lastPoint, tier)) paintPath();
+      for (const stair of view2.stairs ?? []) if (at(stair.to, tier)) drawStair(ctx, geometry2, stair);
+      for (const set of runs) for (const screen of set) if (at(screen, tier)) rail(ctx, geometry2, screen);
+      for (const pad of pads) if (at(pad, tier)) paintPad(pad);
+      for (const ray of view2.rays) if (at(ray.from, tier)) drawRay(ctx, geometry2, ray);
+      for (const link of view2.perspectiveLinks ?? []) if (at(link.to, tier)) markPerspectiveLink(ctx, geometry2, link);
+      for (const entry of entries) {
+        if (at(entry.point, tier) || tier === tiers.at(-1) && entry.type === "actor" && !tiers.includes(entry.point.y)) {
+          drawEntry(entry);
+        }
+      }
+    }
+    revealHiddenGears(ctx, geometry2, gearOutlines, hits);
+    revealHiddenActors(ctx, geometry2, actorOutlines, hits, time);
+    elevationLegend(ctx, geometry2, view2.level);
+    frames.set(canvas2, { geometry: geometry2, hits });
+  }
+  function projectScene(canvas2, point2) {
+    const frame2 = frames.get(canvas2);
+    if (!frame2) return null;
+    const [x, y] = frame2.geometry.project(point2);
+    const bounds = canvas2.getBoundingClientRect();
+    return { x: bounds.left + x * bounds.width / SCENE_WIDTH, y: bounds.top + y * bounds.height / SCENE_HEIGHT };
+  }
+  function hitScene(canvas2, clientX, clientY) {
+    const frame2 = frames.get(canvas2);
+    if (!frame2) return null;
+    const bounds = canvas2.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return null;
+    const point2 = [
+      (clientX - bounds.left) / bounds.width * SCENE_WIDTH,
+      (clientY - bounds.top) / bounds.height * SCENE_HEIGHT
+    ];
+    for (let i = frame2.hits.length - 1; i >= 0; i--) {
+      const { outline, result } = frame2.hits[i];
+      if (result && inside(point2, outline)) return result;
+    }
+    return null;
+  }
+
+  // games/refraction-archive/app.mjs
+  var byId = (id) => document.getElementById(id);
+  var canvas = byId("scene");
+  var viewpoints = byId("viewpoints");
+  var viewButtons = [...viewpoints.querySelectorAll("button")];
+  var orbitButtons = ["orbit-left", "orbit-right", "orbit-reset"].map(byId);
+  var floorReading = byId("floor-reading");
+  var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  var progressKey = "refraction-archive:progress:v1";
+  var actorNames = { yan: "砚青", bai: "白栖" };
+  var achievements = [
+    { id: "light-bridge", title: "光成桥" },
+    { id: "shadow-route", title: "藏进影子" },
+    { id: "double-archive", title: "双人值守" },
+    { id: "arising", title: "层层递送" },
+    { id: "two-angles", title: "换个角度" },
+    { id: "light-return", title: "光归档案" },
+    { id: "rotating-apex", title: "绕塔登顶" },
+    { id: "geared-galleries", title: "一齿一层" }
+  ];
+  for (const [index, achievement] of achievements.entries()) {
+    achievement.description = "通过" + levels[index].title + "。";
+  }
+  var fixtureGroups = [
+    ["mirror", "mirrors", "转动观测镜", "KeyR", "R 转镜"],
+    ["occluder", "occluders", "移动影栅", "KeyE", "E 调影栅"],
+    ["hinge", "hinges", "翻折回廊", "KeyH", "H 折叠"],
+    ["lift", "lifts", "开动升降台", "KeyL", "L 升降"]
+  ];
+  var previewKeys = { mirror: "mirrorPreview", occluder: "shutterPreview", hinge: "foldPreview", lift: "liftPreview" };
+  var paused = false;
+  var animation = null;
+  var transform = null;
+  var drag = null;
+  var press = null;
+  var skipClick = false;
+  var freeYaw = null;
+  var cameraAnchor = 0;
+  var state;
+  var view;
+  var history = [];
+  var message = "";
+  var frame = 0;
+  var storage = (() => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  })();
+  function readProgress() {
+    try {
+      const saved = JSON.parse(storage?.getItem(progressKey));
+      if (!saved) return {};
+      return saved;
+    } catch {
+      return {};
+    }
+  }
+  var progress = readProgress();
+  var solved = new Set((Array.isArray(progress.solved) ? progress.solved : []).filter((index) => Number.isInteger(index) && index >= 0 && index < levels.length));
+  var chrome = mountPageChrome({
+    game: {
+      id: "refraction-archive",
+      title: "折光档案馆",
+      subtitle: "Refraction Archive",
+      genre: "puzzle",
+      icon: "◈",
+      story: "档案馆封闭的那天，最后一束晨光被锁进了石墙。值夜抄录员砚青和纸鸟白栖沿着反光与影子深入楼层，抬起尘封的回廊，试着把断开的馆室重新接通。",
+      facts: [["关卡规模", levels.length + " 间原创谜题室"], ["游玩方式", "单人操作，可切换两名角色"], ["主要机关", "折光、错位栈道、折叠回廊、回转与齿轮升降"]]
+    },
+    onPause: () => {
+      if (drag) cancelDrag(true);
+      else if (press?.orbiting) finishOrbit(true);
+      else setPaused(!paused);
+    },
+    achievements,
+    storage,
+    homeHref: "../../platform.html",
+    fullscreenTarget: byId("cabinet")
+  });
+  function save() {
+    try {
+      storage?.setItem(progressKey, JSON.stringify({ current: state.levelIndex, solved: [...solved] }));
+    } catch {
+    }
+  }
+  function text(id, value) {
+    const node = byId(id);
+    if (node.textContent !== value) node.textContent = value;
+  }
+  function button(label, callback) {
+    const node = document.createElement("button");
+    node.type = "button";
+    node.className = "action";
+    node.textContent = label;
+    node.addEventListener("click", callback);
+    return node;
+  }
+  function fixturesOf(level) {
+    return fixtureGroups.flatMap(([type, group, label]) => {
+      const fixtures = level[group] ?? [];
+      return fixtures.map((item, index) => ({
+        type,
+        id: item.id,
+        title: item.label ?? (fixtures.length > 1 ? label + " · " + (item.name ?? index + 1) : label)
+      }));
+    });
+  }
+  var roomButtons = levels.map((level, index) => {
+    const node = button("", () => openRoom(index, true));
+    const number = document.createElement("small");
+    const title = document.createElement("span");
+    const done = document.createElement("span");
+    number.textContent = String(index + 1).padStart(2, "0");
+    title.textContent = level.title;
+    done.className = "room-done";
+    done.textContent = "✓";
+    done.setAttribute("aria-hidden", "true");
+    node.append(number, title, done);
+    byId("rooms").append(node);
+    return { node, done };
+  });
+  var actorButtons = [];
+  var fixtureButtons = [];
+  var floorChips = [];
+  function nextRoomIndex() {
+    const next = (state.levelIndex + 1) % levels.length;
+    for (let offset = 0; offset < levels.length; offset++) {
+      const candidate = (next + offset) % levels.length;
+      if (!solved.has(candidate)) return candidate;
+    }
+    return next;
+  }
+  function renderPanel() {
+    const busy = Boolean(animation || transform || drag || press?.orbiting);
+    const complete = !busy && isComplete(state);
+    const locked = paused || busy || complete;
+    byId("pause-layer").hidden = !paused;
+    byId("complete-layer").hidden = !complete || paused;
+    byId("undo").disabled = paused || busy || !history.length;
+    byId("reset").disabled = paused || busy;
+    const allRooms = solved.size === levels.length;
+    const nextRoom = nextRoomIndex();
+    text("complete-title", allRooms ? "所有档案室已接通" : "本关已归档");
+    text("advance", allRooms && nextRoom === 0 ? "回到第一关" : "前往" + levels[nextRoom].title);
+    text("status", message || actorNames[state.selected] + "正在行动。");
+    for (const [index, { node, done }] of roomButtons.entries()) {
+      if (state.levelIndex === index) node.setAttribute("aria-current", "step");
+      else node.removeAttribute("aria-current");
+      done.hidden = !solved.has(index);
+      node.setAttribute("aria-label", levels[index].title + (done.hidden ? "" : "，已完成"));
+      node.disabled = paused;
+    }
+    for (const { node, actor } of actorButtons) {
+      node.disabled = locked;
+      node.setAttribute("aria-pressed", String(actor === state.selected));
+    }
+    for (const node of fixtureButtons) node.disabled = locked;
+    for (const node of viewButtons) {
+      node.disabled = locked;
+      node.setAttribute("aria-pressed", String(Number(node.dataset.angle) === state.viewpoint));
+    }
+    for (const node of orbitButtons) node.disabled = locked;
+    chrome.update({ paused, solved: complete });
+  }
+  function roomControls() {
+    const level = levels[state.levelIndex];
+    text("room-title", level.title);
+    text("room-step", "0" + (state.levelIndex + 1) + " / 0" + levels.length);
+    text("goal", level.subtitle);
+    text("hint-text", level.hint);
+    const hasViews = Boolean(level.views?.length);
+    const hasGears = level.lifts?.some((item) => item.motion === "gear");
+    viewpoints.hidden = !hasViews;
+    if (hasViews) {
+      ["侧视", "正视"].forEach((label, index) => {
+        viewButtons[index].textContent = state.levelIndex === 1 ? label : level.views[index].label;
+      });
+    }
+    canvas.parentElement.classList.toggle("gesture-scene", Boolean(level.mirrors?.length || level.occluders?.length || hasGears));
+    const pointerHint = hasGears ? "靠近齿轮后，点击或左右拖动。" : level.occluders?.length ? "靠近影栅后沿轨道拖动。" : level.mirrors?.length ? "靠近镜面后按住拖动，或直接点击。" : "点亮边框的机关。";
+    const keys = fixtureGroups.filter(([, group]) => level[group]?.some((item) => item.motion !== "gear" && item.motion !== "orbit")).map(([, , , , key2]) => key2);
+    if (level.lifts?.some((item) => item.motion === "orbit")) keys.push("T 回转");
+    if (hasGears) keys.push("G 转齿轮");
+    if (hasViews) keys.push("V 换视角");
+    if (state.actors.bai) keys.push("C 切换角色");
+    text("controls", "点地移动，拖动地面或空白处旋转视角。" + pointerHint + "方向键行走，" + [...keys, "[ / ] 旋转视角", "0 复位", "Z 撤销"].join("，") + "。");
+    const heights = [...new Set(level.tiles.map((tile) => tile.y))].sort((a, b) => a - b);
+    floorReading.hidden = heights.length < 2;
+    floorChips = floorReading.hidden ? [] : heights.map((height, index) => ({
+      height,
+      label: index + 1 + "F",
+      node: document.createElement("span")
+    }));
+    floorReading.replaceChildren(...floorChips.map((item) => item.node));
+    byId("hint").open = false;
+    actorButtons = Object.keys(state.actors).map((actor) => ({ actor, node: button(actorNames[actor], () => interact({ type: "select", actor }, true)) }));
+    byId("actors").hidden = actorButtons.length < 2;
+    byId("actors").replaceChildren(...actorButtons.map((item) => item.node));
+    fixtureButtons = fixturesOf(level).map((fixture) => button(fixture.title, () => interact(fixture, true)));
+    byId("fixtures").replaceChildren(...fixtureButtons);
+  }
+  function requestDraw() {
+    if (!frame) frame = requestAnimationFrame(renderScene);
+  }
+  function advanceMotion(motion, now) {
+    if (!paused && motion.last) motion.elapsed += Math.min(50, now - motion.last);
+    motion.last = now;
+  }
+  var ease = (t) => t * t * (3 - 2 * t);
+  var sameCell = (first, second) => first.x === second.x && first.z === second.z && first.y === second.y;
+  var wrapAngle = (angle) => (angle % 360 + 360) % 360;
+  var closestAngle = (target, origin) => origin + wrapAngle(target - origin + 180) - 180;
+  var nominalYaw = (index = cameraAnchor) => {
+    const detent = view.level.views?.[index];
+    return detent ? Math.atan2(detent.yX, detent.yZ) * 180 / Math.PI : 45;
+  };
+  function showFloors(actors) {
+    for (const { height, label, node } of floorChips) {
+      const names = Object.entries(actors).filter(([, actor]) => Math.abs(actor.y - height) < 0.015).map(([id]) => actorNames[id]);
+      const value = [label, ...names].join(" · ");
+      if (node.textContent !== value) node.textContent = value;
+      node.classList.toggle("occupied", names.length > 0);
+    }
+  }
+  function carryActors(actors, fixture, position) {
+    const from = fixture.positions[fixture.snap];
+    const current = mechanismPoint(fixture, position);
+    return Object.fromEntries(Object.entries(actors).map(([id, actor]) => {
+      if (!fixture.tiles.some((tile) => sameCell(tile, actor))) return [id, actor];
+      return [id, { x: actor.x + current.x - from.x, z: actor.z + current.z - from.z, y: actor.y + current.y - from.y }];
+    }));
+  }
+  function renderScene(now) {
+    frame = 0;
+    let visualState = state;
+    let visualView = drag?.preview ?? view;
+    let actors = drag?.type === "lift" && drag.moved ? carryActors(state.actors, drag.fixture, drag.position) : state.actors;
+    let viewAngle = state.viewpoint ?? cameraAnchor;
+    let cameraYaw = freeYaw ?? void 0;
+    let cameraBlend = freeYaw === null ? 0 : 1;
+    const previews = drag?.moved ? { [previewKeys[drag.type]]: { id: drag.id, position: drag.position } } : {};
+    if (animation) {
+      advanceMotion(animation, now);
+      const progress2 = animation.elapsed / animation.stepTime;
+      const index = Math.floor(progress2);
+      const from = animation.points[index];
+      const to = animation.points[index + 1];
+      if (!to) {
+        animation = null;
+        settle();
+      } else {
+        visualState = animation.previous;
+        visualView = animation.before;
+        const t = progress2 - index;
+        const amount = ease(t);
+        actors = { ...state.actors, [state.selected]: {
+          x: from.x + (to.x - from.x) * amount,
+          z: from.z + (to.z - from.z) * amount,
+          y: (from.y ?? 0) + ((to.y ?? 0) - (from.y ?? 0)) * amount + Math.sin(t * Math.PI) * 0.07
+        } };
+      }
+    }
+    if (transform) {
+      advanceMotion(transform, now);
+      const ratio = Math.min(1, transform.elapsed / transform.duration);
+      const amount = ease(ratio);
+      const position = transform.from + (transform.to - transform.from) * amount;
+      if (ratio === 1) {
+        message = transform.completedMessage ?? message;
+        transform = null;
+        settle();
+      } else if (transform.type === "viewpoint") {
+        viewAngle = position;
+      } else if (transform.type === "orbit") {
+        cameraYaw = position;
+        cameraBlend = transform.startedFree ? 1 : amount;
+      } else if (transform.type === "camera-reset") {
+        cameraYaw = transform.cameraFrom + (transform.cameraTo - transform.cameraFrom) * amount;
+        cameraBlend = 1 - amount;
+        visualView = transform.before;
+      } else {
+        previews[previewKeys[transform.type]] = { id: transform.id, position };
+        if (transform.type === "lift") {
+          actors = carryActors(transform.previousActors, transform.fixture, position);
+        }
+        if (transform.before && ratio < 0.53) visualView = transform.before;
+      }
+    }
+    text("orbit-angle", wrapAngle(Math.round(cameraYaw ?? nominalYaw(Math.round(viewAngle)))) + "°");
+    showFloors(actors);
+    drawScene(canvas, { state: visualState, view: visualView, actors, viewAngle, cameraYaw, cameraBlend, ...previews }, now / 1e3);
+    if ((animation || transform) && !paused) requestDraw();
+  }
+  function settle() {
+    if (isComplete(state)) {
+      message = "归档完成。";
+      if (!solved.has(state.levelIndex)) {
+        solved.add(state.levelIndex);
+        chrome.unlockAchievement(achievements[state.levelIndex].id);
+        save();
+      }
+      chrome.play("solved");
+    }
+    renderPanel();
+  }
+  function openRoom(index, focus = false) {
+    cancelDrag();
+    finishOrbit(true);
+    state = createPuzzle(index);
+    view = describe(state);
+    cameraAnchor = state.viewpoint ?? 0;
+    freeYaw = null;
+    animation = null;
+    transform = null;
+    history = [];
+    message = "";
+    roomControls();
+    renderPanel();
+    requestDraw();
+    save();
+    if (focus) canvas.focus({ preventScroll: true });
+  }
+  function startTransform(type, from, to, duration, id, options) {
+    if (!reduceMotion.matches && Math.abs(from - to) > 1e-3) {
+      transform = { type, from, to, duration, id, elapsed: 0, last: 0, ...options };
+    }
+  }
+  function applyFreeYaw(yaw) {
+    if (freeYaw === null) {
+      cameraAnchor = state.viewpoint ?? cameraAnchor;
+      const free = perform(state, { type: "viewpoint", position: null });
+      if (free !== state) {
+        state = free;
+        view = describe(state);
+      }
+    }
+    freeYaw = yaw;
+  }
+  function turnCamera(delta) {
+    if (paused || animation || transform || drag || press?.orbiting || isComplete(state)) return;
+    const startedFree = freeYaw !== null;
+    const from = freeYaw ?? nominalYaw();
+    applyFreeYaw(from + delta);
+    startTransform("orbit", from, freeYaw, 280, void 0, { startedFree });
+    message = "自由视角。";
+    canvas.focus({ preventScroll: true });
+    renderPanel();
+    requestDraw();
+  }
+  function resetCamera() {
+    if (paused || animation || transform || drag || press?.orbiting || isComplete(state)) return;
+    if (view.level.views) {
+      interact({ type: "viewpoint", position: 0 }, true);
+      return;
+    }
+    if (freeYaw === null) return;
+    const from = freeYaw;
+    freeYaw = null;
+    startTransform(
+      "camera-reset",
+      0,
+      1,
+      350,
+      void 0,
+      { cameraFrom: from, cameraTo: closestAngle(nominalYaw(), from), before: view }
+    );
+    message = "已复位视角。";
+    canvas.focus({ preventScroll: true });
+    renderPanel();
+    requestDraw();
+  }
+  function interact(action, focus = false, releasedAt) {
+    if (paused || animation || transform || drag || press?.orbiting || isComplete(state)) return;
+    if (focus) canvas.focus({ preventScroll: true });
+    const previous = state;
+    const group = fixtureGroups.find(([type]) => type === action.type)?.[1];
+    const fixture = view.fixtures[group]?.find((item) => item.id === action.id);
+    const orbit = fixture?.motion === "orbit";
+    const gear = fixture?.motion === "gear";
+    const atGear = action.grip !== "gear" || fixture?.controls.some((control) => control.canUse && sameCell(control, action));
+    const next = atGear ? perform(previous, action) : previous;
+    if (next === previous) {
+      if (action.type === "viewpoint" && action.position === state.viewpoint) return;
+      if (action.type !== "select") {
+        message = gear ? "请先走到这枚齿轮旁。" : action.type === "lift" ? orbit ? "请先走到回转栈台上。" : "请先走到升降台上。" : group ? "请先走到机关旁。有人在受影响的桥上时，需要等对方离开。" : "这块地面目前走不到。";
+        text("status", message);
+        chrome.play("blocked");
+      }
+      if (releasedAt !== void 0) {
+        startTransform(action.type, releasedAt, state[group][action.id], 190, action.id, { fixture, previousActors: state.actors });
+        renderPanel();
+        requestDraw();
+      }
+      return;
+    }
+    if (action.type !== "select" && action.type !== "viewpoint") history.push(previous);
+    const before = view;
+    state = next;
+    view = describe(next);
+    const moving = action.type === "move" || action.type === "step";
+    if (moving) message = "";
+    else if (action.type === "mirror") message = "观测镜已转动。";
+    else if (action.type === "occluder") message = "影栅已移动。";
+    else if (action.type === "hinge") message = next.hinges[action.id] ? "回廊已翻起，接上了高层。" : "回廊已放平。";
+    else if (gear) message = fixture.positions[next.lifts[action.id]].y > fixture.positions[previous.lifts[action.id]].y ? "回廊已抬升。" : "回廊已降下。";
+    else if (action.type === "lift") message = orbit ? "栈台已转向，接上新的楼层。" : "升降台已到站。";
+    else if (action.type === "viewpoint") message = view.perspectiveLinks?.some((link) => link.active) ? "两段栈道已对齐，到了接缝就能走过去。" : "已切换观察角。";
+    else message = "";
+    if (moving && state.path.length && !reduceMotion.matches) {
+      const origin = previous.actors[state.selected];
+      const first = state.path[0];
+      const points = first.x === origin.x && first.z === origin.z && first.y === origin.y ? state.path : [origin, ...state.path];
+      if (points.length > 1) animation = {
+        previous,
+        before,
+        points,
+        elapsed: 0,
+        last: 0,
+        stepTime: Math.min(115, 790 / (points.length - 1))
+      };
+    }
+    if (action.type === "viewpoint") {
+      const oldYaw = freeYaw;
+      freeYaw = null;
+      cameraAnchor = next.viewpoint;
+      if (oldYaw === null) startTransform("viewpoint", previous.viewpoint, next.viewpoint, 690);
+      else startTransform(
+        "camera-reset",
+        0,
+        1,
+        470,
+        void 0,
+        { cameraFrom: oldYaw, cameraTo: closestAngle(nominalYaw(), oldYaw), before }
+      );
+    }
+    if (group) {
+      const durations = { occluder: 235, mirror: 360, hinge: 930, lift: 820 };
+      startTransform(
+        action.type,
+        releasedAt ?? previous[group][action.id],
+        next[group][action.id],
+        orbit ? 1080 : durations[action.type],
+        action.id,
+        { before, fixture, previousActors: previous.actors }
+      );
+    }
+    if (transform && (action.type === "hinge" || action.type === "lift")) {
+      transform.completedMessage = message;
+      message = action.type === "hinge" ? "回廊正在翻折。" : orbit ? "藏塔正在回转。" : gear ? "齿轮正在带动回廊。" : "升降台正在运行。";
+    }
+    if (action.type !== "select") chrome.play(moving ? "move" : "shift");
+    if (!animation && !transform) settle();
+    else renderPanel();
+    requestDraw();
+  }
+  function setPaused(next) {
+    cancelDrag();
+    finishOrbit(true);
+    paused = next;
+    if (animation) animation.last = 0;
+    if (transform) transform.last = 0;
+    renderPanel();
+    if (paused) byId("resume").focus({ preventScroll: true });
+    else canvas.focus({ preventScroll: true });
+    requestDraw();
+  }
+  function undo() {
+    if (paused || animation || transform || drag || press?.orbiting || !history.length) return;
+    const oldViewpoint = state.viewpoint;
+    const snapshot = history.pop();
+    state = view.level.views && oldViewpoint !== snapshot.viewpoint ? perform(snapshot, { type: "viewpoint", position: oldViewpoint }) : snapshot;
+    view = describe(state);
+    message = "已撤销上一步。";
+    renderPanel();
+    requestDraw();
+    canvas.focus({ preventScroll: true });
+  }
+  function railPosition(rail2, x, y) {
+    let position = 0;
+    let closest = Infinity;
+    for (let i = 0; i < rail2.length - 1; i++) {
+      const start = rail2[i], end = rail2[i + 1];
+      const dx = end.x - start.x, dy = end.y - start.y;
+      const fraction = Math.max(0, Math.min(1, ((x - start.x) * dx + (y - start.y) * dy) / (dx * dx + dy * dy)));
+      const distance2 = (x - start.x - dx * fraction) ** 2 + (y - start.y - dy * fraction) ** 2;
+      if (distance2 < closest) {
+        closest = distance2;
+        position = i + fraction;
+      }
+    }
+    return position;
+  }
+  function dragTarget(event) {
+    if (paused || animation || transform || isComplete(state)) return null;
+    const hit = hitScene(canvas, event.clientX, event.clientY);
+    if (hit?.type !== "mirror" && hit?.type !== "occluder" && hit?.grip !== "gear") return null;
+    const group = hit.grip === "gear" ? "lifts" : hit.type === "mirror" ? "mirrors" : "occluders";
+    const fixture = view.fixtures[group].find((item) => item.id === hit.id && item.canUse);
+    if (hit.grip === "gear" && !fixture?.controls.some((control) => control.canUse && sameCell(control, hit))) return null;
+    return fixture ? { fixture, height: hit.y, type: hit.type, group } : null;
+  }
+  function cancelDrag(announce = false) {
+    if (!drag) return;
+    const { pointerId, moved, previousMessage } = drag;
+    drag = null;
+    if (announce || moved) skipClick = true;
+    delete canvas.dataset.dragging;
+    delete canvas.dataset.canDrag;
+    if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
+    if (announce || moved) {
+      message = announce ? "已放回原来的卡位。" : previousMessage;
+      renderPanel();
+      requestDraw();
+    }
+  }
+  function finishOrbit(cancel = false) {
+    const pointer = press;
+    if (!pointer?.orbiting) return;
+    press = null;
+    skipClick = true;
+    delete canvas.dataset.orbiting;
+    if (canvas.hasPointerCapture(pointer.pointerId)) canvas.releasePointerCapture(pointer.pointerId);
+    if (cancel) {
+      ({ state, view, freeYaw, cameraAnchor, message } = pointer.origin);
+    } else if (view.level.views) {
+      const detents = view.level.views.map((_, index) => ({
+        index,
+        gap: Math.abs(closestAngle(nominalYaw(index), freeYaw) - freeYaw)
+      }));
+      const nearest = detents.sort((first, second) => first.gap - second.gap)[0];
+      if (nearest.gap <= 3.5) {
+        interact({ type: "viewpoint", position: nearest.index });
+        return;
+      }
+      message = "自由视角。用观察角按钮可以重新对位。";
+    }
+    renderPanel();
+    requestDraw();
+  }
+  canvas.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    skipClick = false;
+    const hit = hitScene(canvas, event.clientX, event.clientY);
+    press = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      canOrbit: !hit || hit.type === "tile",
+      yaw: freeYaw ?? nominalYaw()
+    };
+    const handle = dragTarget(event);
+    if (!handle) return;
+    const { fixture, height, type, group } = handle;
+    const rail2 = type === "occluder" ? fixture.positions.map((point2) => projectScene(canvas, { ...point2, y: height })) : null;
+    if (rail2?.some((point2) => !point2)) return;
+    const position = state[group][fixture.id];
+    drag = {
+      id: fixture.id,
+      type,
+      fixture,
+      pointerId: event.pointerId,
+      rail: rail2,
+      position,
+      detent: position,
+      start: position,
+      x: event.clientX,
+      y: event.clientY,
+      moved: false,
+      preview: view,
+      previousMessage: message
+    };
+    canvas.setPointerCapture(event.pointerId);
+    canvas.focus({ preventScroll: true });
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!drag) {
+      if (press?.pointerId === event.pointerId && press.canOrbit && !paused && !animation && !transform && !isComplete(state)) {
+        const dx2 = event.clientX - press.x, dy2 = event.clientY - press.y;
+        if (press.orbiting || Math.abs(dx2) >= 5 && Math.abs(dx2) >= Math.abs(dy2) * 0.65) {
+          if (!press.orbiting) {
+            press.orbiting = true;
+            press.origin = { state, view, freeYaw, cameraAnchor, message };
+            canvas.dataset.orbiting = "true";
+            canvas.setPointerCapture(event.pointerId);
+            canvas.focus({ preventScroll: true });
+            message = "自由旋转视角。";
+            applyFreeYaw(press.yaw + dx2 * 0.78);
+            renderPanel();
+          } else {
+            applyFreeYaw(press.yaw + dx2 * 0.78);
+          }
+          requestDraw();
+          return;
+        }
+      }
+      canvas.dataset.canDrag = String(Boolean(dragTarget(event)));
+      canvas.dataset.pointing = String(Boolean(hitScene(canvas, event.clientX, event.clientY)));
+      return;
+    }
+    if (event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      canvas.dataset.dragging = "true";
+      message = drag.type === "mirror" ? "松手固定镜面角度。" : drag.type === "lift" ? "松手固定回廊高度。" : "松手让影栅落入卡位。";
+      renderPanel();
+    }
+    if (drag.rail) {
+      const start = drag.rail[drag.start];
+      drag.position = railPosition(drag.rail, start.x + dx, start.y + dy);
+    } else {
+      const last = drag.fixture.positions ? drag.fixture.positions.length - 1 : 1;
+      drag.position = Math.max(0, Math.min(last, drag.start + (dx - 0.3 * dy) / Math.max(38, canvas.clientWidth * 0.085)));
+    }
+    const detent = Math.round(drag.position);
+    if (detent !== drag.detent) {
+      drag.detent = detent;
+      const candidate = perform(state, { type: drag.type, id: drag.id, position: detent });
+      drag.preview = candidate === state ? view : describe(candidate);
+    }
+    requestDraw();
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    if (press?.pointerId === event.pointerId) {
+      if (press.orbiting) {
+        finishOrbit();
+        return;
+      }
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) >= 5) skipClick = true;
+      press = null;
+    }
+    if (drag?.pointerId !== event.pointerId) return;
+    const { id, type, fixture, moved, position, detent, start } = drag;
+    cancelDrag();
+    if (!moved) return;
+    skipClick = true;
+    if (start !== detent) {
+      interact({ type, id, position: detent }, true, position);
+    } else {
+      startTransform(type, position, start, 180, id, { fixture, previousActors: state.actors });
+      message = type === "mirror" ? "镜面已回到原角度。" : type === "lift" ? "回廊已回到原高度。" : "影栅已回到原卡位。";
+      renderPanel();
+      requestDraw();
+    }
+  });
+  for (const type of ["pointercancel", "lostpointercapture"]) {
+    canvas.addEventListener(type, (event) => {
+      if (press?.pointerId === event.pointerId) {
+        if (press.orbiting) finishOrbit(true);
+        else press = null;
+      }
+      if (drag?.pointerId === event.pointerId) cancelDrag();
+    });
+  }
+  canvas.addEventListener("pointerleave", () => {
+    if (!drag) {
+      delete canvas.dataset.canDrag;
+      delete canvas.dataset.pointing;
+    }
+  });
+  for (const type of ["blur", "resize"]) {
+    window.addEventListener(type, () => {
+      cancelDrag();
+      finishOrbit(true);
+      press = null;
+    });
+  }
+  canvas.addEventListener("click", (event) => {
+    if (skipClick) {
+      skipClick = false;
+      return;
+    }
+    const hit = hitScene(canvas, event.clientX, event.clientY);
+    if (!hit) return;
+    if (hit.type === "tile") interact({ type: "move", x: hit.x, z: hit.z, y: hit.y }, true);
+    else if (hit.type === "actor") interact({ type: "select", actor: hit.actor }, true);
+    else interact(hit, true);
+  });
+  var steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  function cameraStep(dx, dz) {
+    if (freeYaw === null) return [dx, dz];
+    const right = [dx, dz];
+    const quarter = wrapAngle(Math.round((freeYaw - 45) / 90) * 90) / 90;
+    return [right, [dz, -dx], [-dx, -dz], [-dz, dx]][quarter];
+  }
+  document.addEventListener("keydown", (event) => {
+    if (paused || event.metaKey || event.altKey || event.ctrlKey || document.querySelector("dialog[open]")) return;
+    if (!event.target.matches?.("canvas, body, html")) return;
+    if (Object.hasOwn(steps, event.code)) {
+      event.preventDefault();
+      const [dx, dz] = cameraStep(...steps[event.code]);
+      interact({ type: "step", dx, dz });
+    } else if (!event.repeat && event.code === "KeyC" && state.actors.bai) {
+      interact({ type: "select", actor: state.selected === "yan" ? "bai" : "yan" });
+    } else if (!event.repeat && event.code === "KeyV" && view.level.views) {
+      interact({ type: "viewpoint" });
+    } else if (!event.repeat && (event.code === "BracketLeft" || event.code === "BracketRight")) {
+      event.preventDefault();
+      turnCamera(event.code === "BracketLeft" ? -45 : 45);
+    } else if (!event.repeat && event.code === "Digit0") {
+      resetCamera();
+    } else if (!event.repeat && event.code === "KeyT") {
+      const rotor = view.fixtures.lifts?.find((item) => item.motion === "orbit");
+      if (rotor) interact({ type: "lift", id: rotor.id });
+    } else if (!event.repeat && event.code === "KeyG") {
+      const gear = view.fixtures.lifts?.find((item) => item.motion === "gear" && item.canUse);
+      if (gear) interact({ type: "lift", id: gear.id });
+    } else if (!event.repeat && event.code === "KeyZ") {
+      undo();
+    } else if (!event.repeat) {
+      const control = fixtureGroups.find(([, , , code]) => code === event.code);
+      if (!control) return;
+      const [type, group] = control;
+      const fixtures = (view.fixtures[group] ?? []).filter((item) => item.motion !== "orbit" && item.motion !== "gear");
+      const fixture = fixtures.find((item) => item.canUse) ?? fixtures[0];
+      if (fixture) interact({ type, id: fixture.id });
+    }
+  });
+  for (const node of viewButtons) {
+    node.addEventListener("click", () => interact({ type: "viewpoint", position: Number(node.dataset.angle) }, true));
+  }
+  byId("orbit-left").addEventListener("click", () => turnCamera(-45));
+  byId("orbit-right").addEventListener("click", () => turnCamera(45));
+  byId("orbit-reset").addEventListener("click", resetCamera);
+  byId("undo").addEventListener("click", undo);
+  byId("reset").addEventListener("click", () => openRoom(state.levelIndex, true));
+  byId("advance").addEventListener("click", () => openRoom(nextRoomIndex(), true));
+  byId("resume").addEventListener("click", () => setPaused(false));
+  chrome.update({ unlocked: [...solved].map((index) => achievements[index].id) });
+  openRoom(Number.isInteger(progress.current) && progress.current >= 0 && progress.current < levels.length ? progress.current : 0);
+})();
+</script>
+</body>
+</html>
