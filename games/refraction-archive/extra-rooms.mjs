@@ -4,7 +4,14 @@ export function extraRooms(room, point) {
   const middleEntry = point(6, 3, 2);
   const upperIndex = point(8, 4, 2);
   const highEntry = point(9, 5, 4);
-  const towerPad = point(9, 6, 2);
+  const towerPad = point(5, 5, 2);
+  const towerPivot = point(9, 5, 2);
+  const towerBase = point(0, 0, 0);
+  const lowerStair = point(0, 1, 1);
+  const middleEntryStair = point(1, 1, 2);
+  const middleExitStair = point(0, -1, 2);
+  const upperStair = point(-1, -1, 3);
+  const towerTop = point(-1, 0, 4);
   const loftHandle = point(7, 3, 2);
 
   return [
@@ -153,26 +160,26 @@ export function extraRooms(room, point) {
     ], {a: 'lower-passage', b: 'vault-passage'}, {
       id: 'rotating-vault',
       title: '回转藏塔',
-      subtitle: '升上四层书库，让藏塔带人转到下一座平台',
-      hint: '先转底层镜，砚青走到升降台内侧，再让白栖上来。白栖留在羽纹盘供光，砚青乘回转塔去中间的镜台接通顶层。',
+      subtitle: '转动整座藏塔，沿塔内楼梯接上三处码头',
+      hint: '先转底层镜，两人一起升到下层码头。白栖站上羽纹盘。砚青登塔，将塔转到中层镜台，点亮出口光桥，再转一次，从塔内楼梯上到顶层。',
       layers: [
         {y: 2, rows: [
           '................',
           '................',
           '................',
           '................',
-          '................',
-          '........##......',
-          '........###.....',
-          '........##......',
+          '....###.........',
+          '....###.........',
+          '....##..........',
+          '....####........',
         ]},
         {y: 4, rows: [
           '................',
-          '........##......',
-          '........###.#...',
           '................',
-          '................',
-          '..........#.....',
+          '............##..',
+          '............###.',
+          '............##..',
+          '............##..',
         ]},
         {y: 6, rows: [
           '................',
@@ -188,18 +195,30 @@ export function extraRooms(room, point) {
       lifts: [
         {id: 'tower-lift', name: '藏塔升降台', start: 0, footprint: [point(0, 0), point(1, 0)],
           positions: [point(6, 6), point(6, 6, 2)]},
-        {id: 'tower-rotor', name: '回转藏塔', label: '旋转藏塔', motion: 'orbit', start: 0,
-          pivot: point(9, 5, 2), positions: [point(7, 5, 2), point(9, 3, 4), point(11, 5, 6)]},
+        {id: 'tower-rotor', name: '回转藏塔', label: '旋转藏塔', motion: 'tower', start: 0,
+          pivot: towerPivot, positions: [towerPivot, towerPivot, towerPivot], angles: [0, 90, 180],
+          footprint: [
+            point(-2, 0), point(-1, 0), towerBase, lowerStair,
+            middleEntryStair, point(1, 0, 2), point(0, 0, 2), middleExitStair, point(0, -2, 2),
+            upperStair, point(0, 0, 4), towerTop, point(-2, 0, 4),
+          ],
+          controlsLocal: [point(-1, 0), middleExitStair, towerTop],
+          stairs: [
+            {id: 'tower-lower-first', from: towerBase, to: lowerStair, direction: 'south'},
+            {id: 'tower-lower-second', from: lowerStair, to: middleEntryStair, direction: 'east'},
+            {id: 'tower-upper-first', from: middleExitStair, to: upperStair, direction: 'west'},
+            {id: 'tower-upper-second', from: upperStair, to: towerTop, direction: 'south'},
+          ]},
       ],
       sources: [
         {id: 'foyer-lamp', kind: 'beam', direction: 'east', ...point(0, 2)},
-        {id: 'vault-lamp', kind: 'beam', direction: 'west', pad: 'tower-pad', ...point(12, 2, 4)},
+        {id: 'vault-lamp', kind: 'beam', direction: 'west', pad: 'tower-pad', ...point(15, 2, 4)},
       ],
       mirrors: [
         {id: 'bridge-mirror', name: '入口镜', start: 0, control: point(2, 4), ...point(3, 2)},
-        {id: 'vault-mirror', name: '藏塔镜', start: 1, control: point(8, 1, 4), ...point(10, 2, 4)},
+        {id: 'vault-mirror', name: '藏塔镜', start: 1, control: point(13, 2, 4), ...point(14, 2, 4)},
       ],
-      receivers: [{id: 'lower-passage', ...point(3, 4)}, {id: 'vault-passage', ...point(10, 5, 4)}],
+      receivers: [{id: 'lower-passage', ...point(3, 4)}, {id: 'vault-passage', ...point(14, 5, 4)}],
       pads: [{id: 'tower-pad', actor: 'bai', ...towerPad}],
       exits: [{actor: 'yan', ...point(15, 5, 6)}, {actor: 'bai', ...towerPad}],
     }),

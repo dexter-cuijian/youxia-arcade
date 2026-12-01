@@ -1,4 +1,5 @@
 import {extraRooms} from './extra-rooms.mjs';
+import {towerPoint} from './mechanical-motion.mjs';
 
 const point = (x, z, y = 0) => Object.freeze({x, z, y});
 const key = ({x, z, y = 0}) => x + ',' + z + ',' + y;
@@ -10,6 +11,7 @@ const offsets = {
   south: [0, 1],
   west: [-1, 0],
 };
+const clockwise = Object.keys(offsets);
 
 const reflections = [
   {north: 'east', east: 'north', south: 'west', west: 'south'},
@@ -276,8 +278,22 @@ const singleLiftTile = [point(0, 0)];
 function liftAt(lift, snap) {
   const anchor = lift.positions[snap];
   const footprint = lift.footprint ?? singleLiftTile;
-  const tiles = footprint.map(offset => point(anchor.x + offset.x, anchor.z + offset.z, anchor.y + (offset.y ?? 0)));
-  return {...lift, ...anchor, snap, tiles, footprint, control: lift.controls?.[0] ?? anchor};
+  const isTower = lift.motion === 'tower';
+  const worldPoint = offset => {
+    if (!isTower) return point(anchor.x + offset.x, anchor.z + offset.z, anchor.y + (offset.y ?? 0));
+    const {x, z, y} = towerPoint(lift, offset, snap);
+    return point(x, z, y);
+  };
+  const view = {...lift, ...anchor, snap, tiles: footprint.map(worldPoint), footprint,
+    control: lift.controls?.[0] ?? anchor};
+  if (!isTower) return view;
+
+  const turns = (lift.angles[snap] / 90 % clockwise.length + clockwise.length) % clockwise.length;
+  const internalStairs = lift.stairs ?? [];
+  const stairs = internalStairs.map(stair => ({...stair, tower: lift.id,
+    from: worldPoint(stair.from), to: worldPoint(stair.to),
+    direction: clockwise[(clockwise.indexOf(stair.direction) + turns) % clockwise.length]}));
+  return {...view, internalStairs, stairs};
 }
 
 function geometry(level, state, pressed) {
@@ -314,7 +330,8 @@ function geometry(level, state, pressed) {
   const walkable = new Set(terrain.filter(tile => tile.active && !blocked.has(key(tile))
     && !occluders.some(screen => covers(screen, tile))).map(key));
   const hasSupport = link => walkable.has(key(link.from)) && walkable.has(key(link.to));
-  const stairs = (level.stairs ?? []).map(link => ({...link, active: hasSupport(link)}));
+  const stairs = [...(level.stairs ?? []), ...lifts.flatMap(lift => lift.stairs ?? [])]
+    .map(link => ({...link, active: hasSupport(link)}));
   const foldLinks = folds.flatMap(fold => fold.panels.slice(1).map((to, index) => {
     const link = {from: fold.panels[index], to, direction: fold.direction ?? 'east'};
     return {...link, active: hasSupport(link)};
@@ -498,7 +515,7 @@ export function perform(state, action) {
       return [id, slot < 0 ? loc : destination.tiles[slot]];
     }));
     const next = {...state, actors, lifts: {...state.lifts, [lift.id]: position},
-      path: actors[state.selected] === current ? [] : [current, actors[state.selected]]};
+      path: key(actors[state.selected]) === key(current) ? [] : [current, actors[state.selected]]};
     return supported(actors, snapshotFor(level, next)(actors)) ? immutable(next) : state;
   }
 

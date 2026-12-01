@@ -1,7 +1,7 @@
 import { mountPageChrome } from '../../arcade-page.mjs';
 import { createPuzzle, describe, isComplete, levels, perform } from './puzzle.mjs';
 import { drawScene, hitScene, projectScene } from './scene.mjs';
-import { mechanismPoint } from './mechanical-motion.mjs';
+import { mechanismPoint, towerPoint } from './mechanical-motion.mjs';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('scene');
@@ -32,6 +32,7 @@ const fixtureGroups = [
   ['lift', 'lifts', '开动升降台', 'KeyL', 'L 升降'],
 ];
 const previewKeys = {mirror: 'mirrorPreview', occluder: 'shutterPreview', hinge: 'foldPreview', lift: 'liftPreview'};
+const isRotary = item => item?.motion === 'orbit' || item?.motion === 'tower';
 let paused = false;
 let animation = null;
 let transform = null;
@@ -177,20 +178,23 @@ function roomControls() {
   text('hint-text', level.hint);
   const hasViews = Boolean(level.views?.length);
   const hasGears = level.lifts?.some(item => item.motion === 'gear');
+  const hasTower = level.lifts?.some(item => item.motion === 'tower');
   viewpoints.hidden = !hasViews;
   if (hasViews) {
     ['侧视', '正视'].forEach((label, index) => {
       viewButtons[index].textContent = state.levelIndex === 1 ? label : level.views[index].label;
     });
   }
-  canvas.parentElement.classList.toggle('gesture-scene', Boolean(level.mirrors?.length || level.occluders?.length || hasGears));
-  const pointerHint = hasGears ? '靠近齿轮后，点击或左右拖动。'
+  canvas.parentElement.classList.toggle('gesture-scene',
+    Boolean(level.mirrors?.length || level.occluders?.length || hasGears || hasTower));
+  const pointerHint = hasTower ? '登塔后，按住塔身的平台或铜轮左右拖动。'
+    : hasGears ? '靠近齿轮后，点击或左右拖动。'
     : level.occluders?.length ? '靠近影栅后沿轨道拖动。'
     : level.mirrors?.length ? '靠近镜面后按住拖动，或直接点击。' : '点亮边框的机关。';
   const keys = fixtureGroups
-    .filter(([, group]) => level[group]?.some(item => item.motion !== 'gear' && item.motion !== 'orbit'))
+    .filter(([, group]) => level[group]?.some(item => item.motion !== 'gear' && !isRotary(item)))
     .map(([, , , , key]) => key);
-  if (level.lifts?.some(item => item.motion === 'orbit')) keys.push('T 回转');
+  if (level.lifts?.some(isRotary)) keys.push('T 回转');
   if (hasGears) keys.push('G 转齿轮');
   if (hasViews) keys.push('V 换视角');
   if (state.actors.bai) keys.push('C 切换角色');
@@ -241,6 +245,12 @@ function showFloors(actors) {
 }
 
 function carryActors(actors, fixture, position) {
+  if (fixture.motion === 'tower') {
+    return Object.fromEntries(Object.entries(actors).map(([id, actor]) => {
+      const seat = fixture.tiles.findIndex(tile => sameCell(tile, actor));
+      return [id, seat < 0 ? actor : towerPoint(fixture, fixture.footprint[seat], position)];
+    }));
+  }
   const from = fixture.positions[fixture.snap];
   const current = mechanismPoint(fixture, position);
   return Object.fromEntries(Object.entries(actors).map(([id, actor]) => {
@@ -393,14 +403,16 @@ function interact(action, focus = false, releasedAt) {
   const previous = state;
   const group = fixtureGroups.find(([type]) => type === action.type)?.[1];
   const fixture = view.fixtures[group]?.find(item => item.id === action.id);
-  const orbit = fixture?.motion === 'orbit';
+  const orbit = isRotary(fixture);
+  const tower = fixture?.motion === 'tower';
   const gear = fixture?.motion === 'gear';
   const atGear = action.grip !== 'gear' || fixture?.controls.some(control => control.canUse && sameCell(control, action));
   const next = atGear ? perform(previous, action) : previous;
   if (next === previous) {
     if (action.type === 'viewpoint' && action.position === state.viewpoint) return;
     if (action.type !== 'select') {
-      message = gear ? '请先走到这枚齿轮旁。'
+      message = tower ? '先走上塔身的平台，再拖动或转动铜轮。'
+        : gear ? '请先走到这枚齿轮旁。'
         : action.type === 'lift' ? (orbit ? '请先走到回转栈台上。' : '请先走到升降台上。')
         : group ? '请先走到机关旁。有人在受影响的桥上时，需要等对方离开。'
         : '这块地面目前走不到。';
@@ -425,6 +437,7 @@ function interact(action, focus = false, releasedAt) {
   else if (action.type === 'hinge') message = next.hinges[action.id] ? '回廊已翻起，接上了高层。' : '回廊已放平。';
   else if (gear) message = fixture.positions[next.lifts[action.id]].y > fixture.positions[previous.lifts[action.id]].y
     ? '回廊已抬升。' : '回廊已降下。';
+  else if (tower) message = '塔身已转到 ' + fixture.angles[next.lifts[action.id]] + '°，寻找接通的走廊。';
   else if (action.type === 'lift') message = orbit ? '栈台已转向，接上新的楼层。' : '升降台已到站。';
   else if (action.type === 'viewpoint') message = view.perspectiveLinks?.some(link => link.active)
     ? '两段栈道已对齐，到了接缝就能走过去。' : '已切换观察角。';
@@ -507,11 +520,14 @@ function railPosition(rail, x, y) {
 function dragTarget(event) {
   if (paused || animation || transform || isComplete(state)) return null;
   const hit = hitScene(canvas, event.clientX, event.clientY);
-  if (hit?.type !== 'mirror' && hit?.type !== 'occluder' && hit?.grip !== 'gear') return null;
-  const group = hit.grip === 'gear' ? 'lifts' : hit.type === 'mirror' ? 'mirrors' : 'occluders';
-  const fixture = view.fixtures[group].find(item => item.id === hit.id && item.canUse);
+  if (!hit) return null;
+  const towerId = hit.tower ?? (hit.grip === 'tower' ? hit.id : null);
+  const group = towerId || hit.grip === 'gear' ? 'lifts'
+    : hit.type === 'mirror' ? 'mirrors' : hit.type === 'occluder' ? 'occluders' : null;
+  if (!group) return null;
+  const fixture = view.fixtures[group].find(item => item.id === (towerId ?? hit.id) && item.canUse);
   if (hit.grip === 'gear' && !fixture?.controls.some(control => control.canUse && sameCell(control, hit))) return null;
-  return fixture ? {fixture, height: hit.y, type: hit.type, group} : null;
+  return fixture ? {fixture, height: hit.y, type: group === 'lifts' ? 'lift' : hit.type, group} : null;
 }
 
 function cancelDrag(announce = false) {
@@ -558,7 +574,7 @@ canvas.addEventListener('pointerdown', event => {
   skipClick = false;
   const hit = hitScene(canvas, event.clientX, event.clientY);
   press = {pointerId: event.pointerId, x: event.clientX, y: event.clientY,
-    canOrbit: !hit || hit.type === 'tile', yaw: freeYaw ?? nominalYaw()};
+    canOrbit: !hit || (hit.type === 'tile' && !hit.tower), yaw: freeYaw ?? nominalYaw()};
   const handle = dragTarget(event);
   if (!handle) return;
   const {fixture, height, type, group} = handle;
@@ -603,7 +619,8 @@ canvas.addEventListener('pointermove', event => {
   if (!drag.moved) {
     drag.moved = true;
     canvas.dataset.dragging = 'true';
-    message = drag.type === 'mirror' ? '松手固定镜面角度。'
+    message = drag.fixture.motion === 'tower' ? '松手让塔身对准停靠口。'
+      : drag.type === 'mirror' ? '松手固定镜面角度。'
       : drag.type === 'lift' ? '松手固定回廊高度。' : '松手让影栅落入卡位。';
     renderPanel();
   }
@@ -612,7 +629,8 @@ canvas.addEventListener('pointermove', event => {
     drag.position = railPosition(drag.rail, start.x + dx, start.y + dy);
   } else {
     const last = drag.fixture.positions ? drag.fixture.positions.length - 1 : 1;
-    drag.position = Math.max(0, Math.min(last, drag.start + (dx - .3 * dy) / Math.max(38, canvas.clientWidth * .085)));
+    const distance = drag.fixture.motion === 'tower' ? .112 : .085;
+    drag.position = Math.max(0, Math.min(last, drag.start + (dx - .3 * dy) / Math.max(38, canvas.clientWidth * distance)));
   }
   const detent = Math.round(drag.position);
   if (detent !== drag.detent) {
@@ -641,7 +659,8 @@ canvas.addEventListener('pointerup', event => {
     interact({type, id, position: detent}, true, position);
   } else {
     startTransform(type, position, start, 180, id, {fixture, previousActors: state.actors});
-    message = type === 'mirror' ? '镜面已回到原角度。'
+    message = fixture.motion === 'tower' ? '塔身已回到原停靠口。'
+      : type === 'mirror' ? '镜面已回到原角度。'
       : type === 'lift' ? '回廊已回到原高度。' : '影栅已回到原卡位。';
     renderPanel();
     requestDraw();
@@ -702,7 +721,7 @@ document.addEventListener('keydown', event => {
   } else if (!event.repeat && event.code === 'Digit0') {
     resetCamera();
   } else if (!event.repeat && event.code === 'KeyT') {
-    const rotor = view.fixtures.lifts?.find(item => item.motion === 'orbit');
+    const rotor = view.fixtures.lifts?.find(isRotary);
     if (rotor) interact({type: 'lift', id: rotor.id});
   } else if (!event.repeat && event.code === 'KeyG') {
     const gear = view.fixtures.lifts?.find(item => item.motion === 'gear' && item.canUse);
@@ -713,7 +732,7 @@ document.addEventListener('keydown', event => {
     const control = fixtureGroups.find(([, , , code]) => code === event.code);
     if (!control) return;
     const [type, group] = control;
-    const fixtures = (view.fixtures[group] ?? []).filter(item => item.motion !== 'orbit' && item.motion !== 'gear');
+    const fixtures = (view.fixtures[group] ?? []).filter(item => !isRotary(item) && item.motion !== 'gear');
     const fixture = fixtures.find(item => item.canUse) ?? fixtures[0];
     if (fixture) interact({type, id: fixture.id});
   }

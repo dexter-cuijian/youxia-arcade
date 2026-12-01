@@ -1,4 +1,4 @@
-import {mechanismAngle,mechanismPoint} from './mechanical-motion.mjs';
+import {mechanismAngle,mechanismPoint,towerPoint} from './mechanical-motion.mjs';
 
 export const SCENE_WIDTH = 1152;
 export const SCENE_HEIGHT = 680;
@@ -74,13 +74,20 @@ const orbitRise = 1.1;
 const orbitSlope = orbitWidth * Math.sin(orbitPitch);
 const orbitDepthRise = orbitRise * Math.tan(orbitPitch) / (orbitWidth * Math.cos(orbitPitch));
 
+function liftExtents(lift) {
+  if (lift.motion==='tower') {
+    return lift.angles.flatMap((_,i)=>lift.footprint.map(offset=>towerPoint(lift,offset,i)));
+  }
+  return lift.positions.flatMap(anchor=>(lift.footprint ?? [{x:0,z:0}])
+    .map(tile=>({x:anchor.x+tile.x,z:anchor.z+tile.z,y:(anchor.y??0)+(tile.y??0)})));
+}
+
 function orbitLayout(level) {
   if (orbitLayouts.has(level)) return orbitLayouts.get(level);
   const points = [...level.tiles, ...level.actors, ...level.exits, ...level.sources, ...level.mirrors,
     ...level.receivers, ...level.pads, ...level.occluders.flatMap(screen=>screen.positions ?? [screen]),
     ...(level.hinges ?? []).flatMap(hinge=>hinge.positions.flat()),
-    ...(level.lifts ?? []).flatMap(lift=>lift.positions.flatMap(anchor=>(lift.footprint ?? [{x:0,z:0}])
-      .map(tile=>({x:anchor.x+tile.x,z:anchor.z+tile.z,y:(anchor.y??0)+(tile.y??0)}))))];
+    ...(level.lifts ?? []).flatMap(liftExtents)];
   const extent = axis => points.map(point=>point[axis]);
   const center = values => (Math.min(...values) + Math.max(...values)) / 2;
   const x = center(extent('x'));
@@ -131,7 +138,7 @@ function createProjection(view, angle, district, cameraYaw, cameraBlend) {
     const points = [
       ...(view.level.tiles ?? view.terrain),
       ...(view.folds ?? []).flatMap(fold=>fold.positions.flat()),
-      ...(view.lifts ?? []).flatMap(lift=>lift.positions),
+      ...(view.lifts ?? []).flatMap(lift=>lift.motion==='tower' ? liftExtents(lift) : lift.positions),
     ];
     const xCoords = points.map(point => point.x * xX + point.z * xZ);
     const yCoords = points.flatMap(point => {
@@ -557,8 +564,9 @@ function between(a, b, t) {
 
 function drawStair(ctx, g, stair) {
   const {from,to,active} = stair;
-  const dx = Math.sign(to.x-from.x);
-  const dz = Math.sign(to.z-from.z);
+  const run = Math.hypot(to.x-from.x,to.z-from.z) || 1;
+  const dx = (to.x-from.x)/run;
+  const dz = (to.z-from.z)/run;
   const {project,scale} = g;
   function tread(t, y, side) {
     const point = between(from,to,t);
@@ -708,8 +716,18 @@ function stagedLift(lift, preview) {
   const moving=preview?.id === lift.id && Number.isFinite(preview.position);
   const rotary=lift.motion === 'orbit';
   const geared=lift.motion === 'gear';
-  if (!moving && !rotary && !geared) return lift;
+  const tower=lift.motion === 'tower';
+  if (!moving && !rotary && !geared && !tower) return lift;
   const fraction=moving ? Math.max(0,Math.min(lift.positions.length-1,preview.position)) : lift.snap;
+  if (tower) {
+    const world=offset=>towerPoint(lift,offset,fraction);
+    const towerStairs=(lift.internalStairs ?? []).map(stair=>({...stair,from:world(stair.from),to:world(stair.to),active:true}));
+    const towerHandles=(lift.controlsLocal ?? [lift.footprint[0]]).map(offset=>({...world(offset),id:lift.id,
+      anchor:world({...offset,x:offset.x+.11,z:offset.z+.39}),actual:towerPoint(lift,offset,lift.snap),
+      deckAngle:mechanismAngle(lift,fraction),canUse:lift.canUse}));
+    return {...lift,tiles:lift.footprint.map(world),deckAngle:mechanismAngle(lift,fraction),
+      towerStairs,towerHandles,fraction};
+  }
   const lower=Math.floor(fraction);
   const moved=rotary ? mechanismPoint(lift,fraction)
     : between(lift.positions[lower],lift.positions[Math.ceil(fraction)],fraction-lower);
@@ -719,6 +737,7 @@ function stagedLift(lift, preview) {
 }
 
 function gearColors(id) {
+  if (id==='tower-rotor') return {edge:'#d7b285',face:'#776b60',rim:'#b2946d',shaft:'#829b93',accent:'#ffd69b'};
   return id === 'loft-gear'
     ? {edge:'#c9a590', face:'#886d68', rim:'#b99580', shaft:'#748485', accent:'#e6cfb4'}
     : {edge:'#e0b280', face:'#9d7b58', rim:'#ae865c', shaft:'#7f7f71', accent:'#f1cd94'};
@@ -764,6 +783,78 @@ function gearCable(ctx,g,lift) {
   stroke(ctx,route,'#24313b',4.4*s);
   stroke(ctx,route,paint.edge+'a0',1.45*s);
   for (const [cx,cy] of route.slice(1)) ellipse(ctx,cx,cy,3.1*s,2.5*s,paint.edge);
+}
+
+function towerRig(ctx,g,lift) {
+  const {project,diamond,scale:s}=g;
+  const top=Math.max(...lift.footprint.map(point=>point.y??0));
+  const world=(x,z,y)=>towerPoint(lift,{x,z,y},lift.fraction);
+  const at=(x,z,y)=>project(world(x,z,y));
+  const square=(x,z,span,y)=>[at(x-span,z-span,y),at(x+span,z-span,y),
+    at(x+span,z+span,y),at(x-span,z+span,y)];
+  function plinth(upper,lower,colors) {
+    const [left,front,right]=visibleCorners(upper);
+    shape(ctx,[upper[left],upper[front],lower[front],lower[left]],colors[0],'#273946',1.5*s);
+    shape(ctx,[upper[front],upper[right],lower[right],lower[front]],colors[1],'#253745',1.5*s);
+    shape(ctx,upper,colors[2],colors[3],1.55*s);
+    stroke(ctx,[upper[left],upper[front],upper[right]],colors[3],2*s);
+  }
+
+  // The collar stays in the foundation while the frame, walkways and caps turn.
+  const rootY=lift.pivot.y-.27;
+  const fixedRing=(radius,y)=>Array.from({length:36},(_,i)=>{
+    const angle=i*Math.PI/18;
+    return project({x:lift.pivot.x+Math.cos(angle)*radius,z:lift.pivot.z+Math.sin(angle)*radius,y});
+  });
+  const [groundX,groundY]=project({...lift.pivot,y:.07});
+  ellipse(ctx,groundX,groundY+8*s,53*s,20*s,'#112735aa');
+  const foundation=(radius,y)=>diamond({...lift.pivot,y},radius);
+  plinth(foundation(.71,.19),foundation(.77,-.05),['#596467','#354b5b','#6a7b7c','#a79e7c']);
+  plinth(foundation(.42,rootY-.07),foundation(.49,.18),['#46616a','#314754','#61777c','#9c9b7f']);
+  for (const y of [.26,.83,1.34]) {
+    const shelf=foundation(.49,y);
+    stroke(ctx,visibleCorners(shelf).map(index=>shelf[index]),'#ad9f796c',2.6*s);
+  }
+  shape(ctx,fixedRing(.81,rootY-.15),'#364c57','#283b44',2.35*s);
+  shape(ctx,fixedRing(.79,rootY),'#657571','#c7ad7d',2.45*s);
+  shape(ctx,fixedRing(.63,rootY),'#384b54','#af8c67',1.45*s);
+  for (const [i] of lift.angles.entries()) {
+    const edge=towerPoint(lift,{x:-.73,z:0,y:rootY-lift.pivot.y},i);
+    const [x,y]=project(edge);
+    ellipse(ctx,x,y,3.8*s,2.65*s,Math.abs(lift.fraction-i)<.045?'#ffe4b4':'#bca67d');
+  }
+
+  const struts=[{x:-.36,z:-.36,r:.075},{x:-.36,z:.36,r:.075},
+    {x:.36,z:-.36,r:.075},{x:.36,z:.36,r:.075},{x:-1.63,z:.22,r:.11}];
+  struts.sort((a,b)=>g.order(world(a.x,a.z,0),world(b.x,b.z,0)));
+  for (const {x,z,r} of struts) {
+    const bottom=x< -1 ? -.16 : -.31;
+    const height=top+.14;
+    plinth(square(x,z,r,height),square(x,z,r,bottom),['#607174','#3e545d','#889488','#c5aa7b']);
+    for (let level=0;level<=top;level++) {
+      const band=square(x,z,r+.035,level-.18);
+      const front=visibleCorners(band).map(index=>band[index]);
+      stroke(ctx,front,level%2===0?'#ca9f73':'#9a9d87',(level%2===0?3.5:2)*s);
+    }
+  }
+
+  const galleries=[...new Set(lift.footprint.map(point=>point.y??0))].filter(y=>y%2===0);
+  for (const y of galleries) {
+    plinth(square(0,0,.49,y-.10),square(0,0,.42,y-.31),['#556862','#3b4e58','#777d67','#c5a478']);
+    const lattice=[[.36,-.36,.36,.36],[-.36,.36,.36,.36]];
+    if (y>=top) continue;
+    for (const [x1,z1,x2,z2] of lattice) {
+      const weave=[at(x1,z1,y+.29),at(x2,z2,y+1.47)];
+      stroke(ctx,weave,'#304750',5*s);
+      stroke(ctx,weave,'#a68a69',1.65*s);
+    }
+  }
+  const crown=top+.59;
+  plinth(square(0,0,.26,crown),square(0,0,.51,top+.37),['#768473','#495d63','#bdab87','#dfbb88']);
+  shape(ctx,square(0,0,.16,crown+.055),'#57736d','#98ae91',1.45*s);
+  const [lightX,lightY]=at(.07,-.03,crown+.12);
+  ellipse(ctx,lightX,lightY,7.8*s,5.1*s,'#e7bb7d38');
+  ellipse(ctx,lightX,lightY,3*s,3*s,'#f1cb90');
 }
 
 function rotorTower(ctx,g,lift) {
@@ -835,6 +926,10 @@ function rotorArm(ctx,g,lift) {
 }
 
 function liftShaft(ctx,g,lift) {
+  if (lift.motion === 'tower') {
+    towerRig(ctx,g,lift);
+    return;
+  }
   if (lift.motion === 'orbit') {
     rotorTower(ctx,g,lift);
     return;
@@ -865,6 +960,7 @@ function liftShaft(ctx,g,lift) {
 function liftDeck(ctx,g,tile,reachable,focused,angle) {
   const {scale:s,diamond,project} = g;
   const rotary=Number.isFinite(angle);
+  const tower=Boolean(tile.tower);
   const geared=Boolean(tile.gear);
   const gear=geared ? gearColors(tile.gear) : null;
   const frame=span=>{
@@ -874,10 +970,17 @@ function liftDeck(ctx,g,tile,reachable,focused,angle) {
       x:tile.x+x*cos-z*sin,z:tile.z+x*sin+z*cos}));
   };
   const panel=frame(.49);
-  const sides=extrudedFaces(panel,12*s);
-  shape(ctx,sides[0],rotary?'#735546':'#564f3c','#283b38',1.4*s);
-  shape(ctx,sides[1],'#39464a','#273838',1.3*s);
-  shape(ctx,panel,gear?.face ?? (rotary?'#977054':'#736653'),gear?.edge ?? '#bc9b67',1.8*s);
+  const sides=extrudedFaces(panel,(tower?20:12)*s);
+  shape(ctx,sides[0],tower?'#5b6162':rotary?'#735546':'#564f3c','#283b38',1.4*s);
+  shape(ctx,sides[1],tower?'#374851':'#39464a','#273838',1.3*s);
+  shape(ctx,panel,gear?.face ?? (tower?'#688782':rotary?'#977054':'#736653'),gear?.edge ?? '#bc9b67',1.8*s);
+  if (tower) {
+    const curb=frame(.451);
+    const front=visibleCorners(curb).map(index=>curb[index]);
+    stroke(ctx,front.map(([x,y])=>[x,y+8*s]),'#94ad984c',2.55*s);
+    shape(ctx,frame(.394),'#445f6258','#b7b59d9c',1.5*s);
+    shape(ctx,frame(.106),'#cbb08c8a','#7c8169',1.05*s);
+  }
   shape(ctx,frame(.32),focused ? '#d7c69a48' : '#b5a07735',focused ? '#fff0ad' : '#ded1a393',1.3*s);
   for (const corner of frame(.384)) ellipse(ctx,...corner,2.5*s,1.5*s,'#e3be81');
   if (gear) {
@@ -1064,9 +1167,12 @@ function machineHandle(ctx,g, fixture,type,ready,preview) {
 }
 
 function gearHub(g,fixture) {
-  const [x,y]=g.project({...fixture,x:fixture.x-.24,z:fixture.z+.29});
+  const anchor=fixture.anchor ?? {...fixture,x:fixture.x-.24,z:fixture.z+.29};
+  const [x,y]=g.project(anchor);
   return [x,y-34*g.scale];
 }
+
+const gearPhase=fixture=>fixture.deckAngle ?? fixture.crankPosition*Math.PI*.72;
 
 function drawGear(ctx,g, fixture) {
   const {scale:s}=g;
@@ -1077,7 +1183,7 @@ function drawGear(ctx,g, fixture) {
   const pivot=(angle,radius,depth=0)=>[x+(Math.cos(angle)*radius*.89+depth)*s,
     centerY+(Math.sin(angle)*radius+depth*.42)*s];
   const at=(dx,dy)=>[x+dx*s,y+dy*s];
-  const phase=fixture.crankPosition*Math.PI*.72;
+  const phase=gearPhase(fixture);
   shape(ctx,[at(-14,0),at(14,4),at(15,-32),at(6,-44),at(-10,-43),at(-14,-31)],
     '#414650','#283540',2*s);
   shape(ctx,[at(-10,-4),at(11,0),at(12,-33),at(5,-40),at(-8,-40),at(-10,-31)],
@@ -1235,7 +1341,7 @@ function revealHiddenGears(ctx,g,gears,hits) {
     if (!covered([[x,y]],hits,after)) continue;
     const palette=gearColors(point.id);
     const radius=15*g.scale;
-    const phase=point.crankPosition*Math.PI*.72;
+    const phase=gearPhase(point);
     const pivot=(i,r)=>[x+Math.cos(phase+i*Math.PI/8)*r,y+Math.sin(phase+i*Math.PI/8)*r];
     const outline=Array.from({length:16},(_,i)=>pivot(i,i%2 ? radius*.86 : radius));
     shape(ctx,outline,'#2c3840',palette.accent,1.35);
@@ -1303,6 +1409,14 @@ function floorOrder(a,b) {
   return a.x+a.z-b.x-b.z+((a.y ?? 0)-(b.y ?? 0))*.06;
 }
 
+function liftEntries(lift) {
+  if (lift.motion==='gear') {
+    return lift.controls.map(control=>({type:'gear',point:{...control,id:lift.id,crankPosition:lift.crankPosition}}));
+  }
+  if (lift.motion==='tower') return lift.towerHandles.map(point=>({type:'tower',point}));
+  return [{type:'lift',point:lift}];
+}
+
 export function drawScene(canvas, {
   state,view,actors=state.actors,focusedTile,viewAngle,cameraYaw,cameraBlend,shutterPreview,mirrorPreview,foldPreview,liftPreview,
 }, time=0) {
@@ -1334,16 +1448,15 @@ export function drawScene(canvas, {
   });
   const decks = lifts.flatMap((lift,liftIndex)=>lift.tiles.map((tile,index)=>({...tile,
     actual:actualLifts[liftIndex].tiles[index],
-    angle:lift.deckAngle,gear:lift.motion==='gear' ? lift.id : null})));
+    angle:lift.deckAngle,gear:lift.motion==='gear' ? lift.id : null,tower:lift.motion==='tower' ? lift.id : null})));
+  const stairs = [...(view.stairs ?? []).filter(stair=>!stair.tower), ...lifts.flatMap(lift=>lift.towerStairs ?? [])];
   const entries = [
     ...sources.map(point=>({type:'source',point})),
     ...receivers.map(point=>({type:'receiver',point})),
     ...mirrors.map(point=>({type:'mirror',point})),
     ...runs.flat().map(point=>({type:'occluder',point})),
     ...hinges.map(point=>({type:'hinge',point})),
-    ...lifts.flatMap(lift=>lift.motion==='gear'
-      ? lift.controls.map(control=>({type:'gear',point:{...control,id:lift.id,crankPosition:lift.crankPosition}}))
-      : [{type:'lift',point:lift}]),
+    ...lifts.flatMap(liftEntries),
     ...Object.entries(actors).map(([id,point])=>({type:'actor',point,id})),
   ].filter(entry=>entry.point).sort((a,b)=>geometry.order(a.point,b.point));
 
@@ -1363,9 +1476,9 @@ export function drawScene(canvas, {
   for (const lift of lifts) liftShaft(ctx,geometry,lift);
 
   const operator = state.actors[state.selected];
-  function hitSurface(panel,sides,point,solid) {
-    const result={type:'tile',...flatPoint(point)};
-    for (const outline of sides) hits.push({outline,result:geometry.orbit ? result : null,opaque:true});
+  function hitSurface(panel,sides,point,solid,tower) {
+    const result={type:'tile',...flatPoint(point),...(tower ? {tower} : {})};
+    for (const outline of sides) hits.push({outline,result:geometry.orbit || tower ? result : null,opaque:true});
     hits.push({outline:panel,result,opaque:solid});
   }
 
@@ -1396,9 +1509,9 @@ export function drawScene(canvas, {
       const outline = machineHandle(ctx,geometry,point,type,controlReady,foldPreview);
       hits.push({outline,result:{type,id:point.id,...flatPoint(point)}});
     }
-    if (type === 'gear') {
+    if (type === 'gear' || type === 'tower') {
       const outline=drawGear(ctx,geometry,point);
-      const result={type:'lift',id:point.id,grip:'gear',...flatPoint(point)};
+      const result={type:'lift',id:point.id,grip:type,...flatPoint(point.actual ?? point)};
       hits.push({outline,result,opaque:true});
       if (point.canUse) gearOutlines.push({point,result,after:hits.length});
     }
@@ -1421,7 +1534,7 @@ export function drawScene(canvas, {
   function drawDeck(tile) {
     const key=tileKey(tile.actual);
     const {panel,sides}=liftDeck(ctx,geometry,tile,reachable.has(key),focused===key,tile.angle);
-    hitSurface(panel,sides,tile,true);
+    hitSurface(panel,sides,tile.tower ? tile.actual : tile,true,tile.tower);
   }
 
   const paintExit=exit=>exitMark(ctx,geometry,exit,pads.some(pad=>tileKey(pad)===tileKey(exit)));
@@ -1443,7 +1556,7 @@ export function drawScene(canvas, {
     for (const exit of view.exits) add(exit,()=>paintExit(exit));
     for (const control of controls) add(control.point,()=>paintControl(control));
     if (lastPoint) add(lastPoint,paintPath);
-    for (const stair of view.stairs ?? []) add(between(stair.from,stair.to,.57),()=>drawStair(ctx,geometry,stair));
+    for (const stair of stairs) add(between(stair.from,stair.to,.57),()=>drawStair(ctx,geometry,stair));
     for (const set of runs) for (const screen of set) add(screen,()=>rail(ctx,geometry,screen));
     for (const pad of pads) add(pad,()=>paintPad(pad));
     for (const ray of view.rays) add(between(ray.from,ray.to,.5),()=>drawRay(ctx,geometry,ray),2);
@@ -1477,7 +1590,7 @@ export function drawScene(canvas, {
     for (const exit of view.exits) if (at(exit,tier)) paintExit(exit);
     for (const control of controls) if (at(control.point,tier)) paintControl(control);
     if (lastPoint && at(lastPoint,tier)) paintPath();
-    for (const stair of view.stairs ?? []) if (at(stair.to,tier)) drawStair(ctx,geometry,stair);
+    for (const stair of stairs) if (at(stair.to,tier)) drawStair(ctx,geometry,stair);
     for (const set of runs) for (const screen of set) if (at(screen,tier)) rail(ctx,geometry,screen);
     for (const pad of pads) if (at(pad,tier)) paintPad(pad);
     for (const ray of view.rays) if (at(ray.from,tier)) drawRay(ctx,geometry,ray);

@@ -15,9 +15,31 @@ function angleBetween(pivot, from, to, fraction) {
 }
 
 export function mechanismAngle(fixture, position) {
+  if (fixture.motion === 'tower') {
+    const last = fixture.angles.length - 1;
+    const limited = Math.max(0, Math.min(last, position));
+    const index = Math.floor(limited);
+    return blend(fixture.angles[index], fixture.angles[Math.min(last, index + 1)], limited - index) * Math.PI / 180;
+  }
   if (fixture.motion !== 'orbit') return 0;
   const [from, to, fraction] = leg(fixture, position);
   return angleBetween(fixture.pivot, from, to, fraction);
+}
+
+const cleanCoordinate = value => {
+  const integer = Math.round(value);
+  return Math.abs(value - integer) < 1e-9 ? integer : value;
+};
+
+export function towerPoint(fixture, local, position) {
+  const {x, z, y} = fixture.pivot;
+  const angle = mechanismAngle(fixture, position);
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  return {
+    x: cleanCoordinate(x + local.x * cos - local.z * sin),
+    z: cleanCoordinate(z + local.x * sin + local.z * cos),
+    y: y + local.y,
+  };
 }
 
 export function mechanismPoint(fixture, position) {

@@ -417,7 +417,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     </main>
     <section id="page-details" aria-label="游戏介绍与推荐"></section>
   </div>
-  <script id="catalog-data" type="application/json">[{"id":"frostberry-duo","title":"霜果特攻队","subtitle":"FROSTBERRY DUO","description":"踩雪球登高，借反弹打出连击。单人或带上搭档，闯过五章五十关，挑战五位原创首领。","genre":"arcade","tags":["本地双人","雪球连击","像素风"],"players":"单人 / 双人同屏","cover":"assets/frostberry-cover.webp","launch":"play.html","controls":["1P · A / D 移动，W 跳跃，S 下落，F 攻击","2P · ← / → 移动，↑ 跳跃，↓ 下落，/ 攻击","Esc 暂停，M 切换声音"]},{"id":"lantern-loop","title":"灯塔回路","subtitle":"LANTERN LOOP","description":"转动导线，把光送过雾中岬角和暗礁。六个手工关卡，从栈桥支路一路接到群岛主灯。","genre":"puzzle","tags":["接线解谜","六个手工关卡","触屏支持"],"players":"单人","cover":"games/lantern-loop/cover.webp","launch":"games/lantern-loop/index.html","controls":["点击或轻触格子旋转导线","方向键选格，空格或回车旋转","Z 撤销，也可随时重开本关"]},{"id":"refraction-archive","title":"折光档案馆","subtitle":"REFRACTION ARCHIVE","description":"把光接成桥，翻折回廊，用齿轮升降栈道。与纸鸟白栖接力，重新接通八间原创档案室。","genre":"puzzle","tags":["空间解谜","八间谜题室","双角色协作"],"players":"单人","cover":"games/refraction-archive/cover.webp","launch":"games/refraction-archive/index.html","controls":["点格子移动，拖动地面或空白处自由旋转","R 转镜，E 调影栅，V 对位，H 翻折，L 升降，T 回转，G 转齿轮","[ / ] 旋转视角，0 复位，方向键行走，C 切换角色，Z 撤销"]}]</script>
+  <script id="catalog-data" type="application/json">[{"id":"frostberry-duo","title":"霜果特攻队","subtitle":"FROSTBERRY DUO","description":"踩雪球登高，借反弹打出连击。单人或带上搭档，闯过五章五十关，挑战五位原创首领。","genre":"arcade","tags":["本地双人","雪球连击","像素风"],"players":"单人 / 双人同屏","cover":"assets/frostberry-cover.webp","launch":"play.html","controls":["1P · A / D 移动，W 跳跃，S 下落，F 攻击","2P · ← / → 移动，↑ 跳跃，↓ 下落，/ 攻击","Esc 暂停，M 切换声音"]},{"id":"lantern-loop","title":"灯塔回路","subtitle":"LANTERN LOOP","description":"转动导线，把光送过雾中岬角和暗礁。六个手工关卡，从栈桥支路一路接到群岛主灯。","genre":"puzzle","tags":["接线解谜","六个手工关卡","触屏支持"],"players":"单人","cover":"games/lantern-loop/cover.webp","launch":"games/lantern-loop/index.html","controls":["点击或轻触格子旋转导线","方向键选格，空格或回车旋转","Z 撤销，也可随时重开本关"]},{"id":"refraction-archive","title":"折光档案馆","subtitle":"REFRACTION ARCHIVE","description":"把光接成桥，翻折回廊，用齿轮升降栈道。与纸鸟白栖接力，重新接通八间原创档案室。","genre":"puzzle","tags":["空间解谜","八间谜题室","双角色协作"],"players":"单人","cover":"games/refraction-archive/cover.webp","launch":"games/refraction-archive/index.html","controls":["点格子移动，拖动地面或空白处旋转视角，第七关登塔后可拖塔身","R 转镜，E 调影栅，V 对位，H 翻折，L 升降，T 回转，G 转齿轮","[ / ] 旋转视角，0 复位，方向键行走，C 切换角色，Z 撤销"]}]</script>
   <script>
 (() => {
   // library-history.mjs
@@ -796,7 +796,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     const middleEntry = point2(6, 3, 2);
     const upperIndex = point2(8, 4, 2);
     const highEntry = point2(9, 5, 4);
-    const towerPad = point2(9, 6, 2);
+    const towerPad = point2(5, 5, 2);
+    const towerPivot = point2(9, 5, 2);
+    const towerBase = point2(0, 0, 0);
+    const lowerStair = point2(0, 1, 1);
+    const middleEntryStair = point2(1, 1, 2);
+    const middleExitStair = point2(0, -1, 2);
+    const upperStair = point2(-1, -1, 3);
+    const towerTop = point2(-1, 0, 4);
     const loftHandle = point2(7, 3, 2);
     return [
       room2([
@@ -949,26 +956,26 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       ], { a: "lower-passage", b: "vault-passage" }, {
         id: "rotating-vault",
         title: "回转藏塔",
-        subtitle: "升上四层书库，让藏塔带人转到下一座平台",
-        hint: "先转底层镜，砚青走到升降台内侧，再让白栖上来。白栖留在羽纹盘供光，砚青乘回转塔去中间的镜台接通顶层。",
+        subtitle: "转动整座藏塔，沿塔内楼梯接上三处码头",
+        hint: "先转底层镜，两人一起升到下层码头。白栖站上羽纹盘。砚青登塔，将塔转到中层镜台，点亮出口光桥，再转一次，从塔内楼梯上到顶层。",
         layers: [
           { y: 2, rows: [
             "................",
             "................",
             "................",
             "................",
-            "................",
-            "........##......",
-            "........###.....",
-            "........##......"
+            "....###.........",
+            "....###.........",
+            "....##..........",
+            "....####........"
           ] },
           { y: 4, rows: [
             "................",
-            "........##......",
-            "........###.#...",
             "................",
-            "................",
-            "..........#....."
+            "............##..",
+            "............###.",
+            "............##..",
+            "............##.."
           ] },
           { y: 6, rows: [
             "................",
@@ -993,21 +1000,44 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
             id: "tower-rotor",
             name: "回转藏塔",
             label: "旋转藏塔",
-            motion: "orbit",
+            motion: "tower",
             start: 0,
-            pivot: point2(9, 5, 2),
-            positions: [point2(7, 5, 2), point2(9, 3, 4), point2(11, 5, 6)]
+            pivot: towerPivot,
+            positions: [towerPivot, towerPivot, towerPivot],
+            angles: [0, 90, 180],
+            footprint: [
+              point2(-2, 0),
+              point2(-1, 0),
+              towerBase,
+              lowerStair,
+              middleEntryStair,
+              point2(1, 0, 2),
+              point2(0, 0, 2),
+              middleExitStair,
+              point2(0, -2, 2),
+              upperStair,
+              point2(0, 0, 4),
+              towerTop,
+              point2(-2, 0, 4)
+            ],
+            controlsLocal: [point2(-1, 0), middleExitStair, towerTop],
+            stairs: [
+              { id: "tower-lower-first", from: towerBase, to: lowerStair, direction: "south" },
+              { id: "tower-lower-second", from: lowerStair, to: middleEntryStair, direction: "east" },
+              { id: "tower-upper-first", from: middleExitStair, to: upperStair, direction: "west" },
+              { id: "tower-upper-second", from: upperStair, to: towerTop, direction: "south" }
+            ]
           }
         ],
         sources: [
           { id: "foyer-lamp", kind: "beam", direction: "east", ...point2(0, 2) },
-          { id: "vault-lamp", kind: "beam", direction: "west", pad: "tower-pad", ...point2(12, 2, 4) }
+          { id: "vault-lamp", kind: "beam", direction: "west", pad: "tower-pad", ...point2(15, 2, 4) }
         ],
         mirrors: [
           { id: "bridge-mirror", name: "入口镜", start: 0, control: point2(2, 4), ...point2(3, 2) },
-          { id: "vault-mirror", name: "藏塔镜", start: 1, control: point2(8, 1, 4), ...point2(10, 2, 4) }
+          { id: "vault-mirror", name: "藏塔镜", start: 1, control: point2(13, 2, 4), ...point2(14, 2, 4) }
         ],
-        receivers: [{ id: "lower-passage", ...point2(3, 4) }, { id: "vault-passage", ...point2(10, 5, 4) }],
+        receivers: [{ id: "lower-passage", ...point2(3, 4) }, { id: "vault-passage", ...point2(14, 5, 4) }],
         pads: [{ id: "tower-pad", actor: "bai", ...towerPad }],
         exits: [{ actor: "yan", ...point2(15, 5, 6) }, { actor: "bai", ...towerPad }]
       }),
@@ -1073,6 +1103,62 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     ];
   }
 
+  // games/refraction-archive/mechanical-motion.mjs
+  function leg(fixture, position) {
+    const last = fixture.positions.length - 1;
+    const limited = Math.max(0, Math.min(last, position));
+    const index = Math.floor(limited);
+    return [fixture.positions[index], fixture.positions[Math.min(index + 1, last)], limited - index];
+  }
+  var direction = (pivot, point2) => Math.atan2(point2.z - pivot.z, point2.x - pivot.x);
+  var blend = (from, to, fraction) => from + (to - from) * fraction;
+  function angleBetween(pivot, from, to, fraction) {
+    const start = direction(pivot, from);
+    const delta = direction(pivot, to) - start;
+    return start + Math.atan2(Math.sin(delta), Math.cos(delta)) * fraction;
+  }
+  function mechanismAngle(fixture, position) {
+    if (fixture.motion === "tower") {
+      const last = fixture.angles.length - 1;
+      const limited = Math.max(0, Math.min(last, position));
+      const index = Math.floor(limited);
+      return blend(fixture.angles[index], fixture.angles[Math.min(last, index + 1)], limited - index) * Math.PI / 180;
+    }
+    if (fixture.motion !== "orbit") return 0;
+    const [from, to, fraction] = leg(fixture, position);
+    return angleBetween(fixture.pivot, from, to, fraction);
+  }
+  var cleanCoordinate = (value) => {
+    const integer = Math.round(value);
+    return Math.abs(value - integer) < 1e-9 ? integer : value;
+  };
+  function towerPoint(fixture, local, position) {
+    const { x, z, y } = fixture.pivot;
+    const angle = mechanismAngle(fixture, position);
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    return {
+      x: cleanCoordinate(x + local.x * cos - local.z * sin),
+      z: cleanCoordinate(z + local.x * sin + local.z * cos),
+      y: y + local.y
+    };
+  }
+  function mechanismPoint(fixture, position) {
+    const [from, to, fraction] = leg(fixture, position);
+    if (!fraction) return from;
+    const y = blend(from.y, to.y, fraction);
+    if (fixture.motion !== "orbit") {
+      return { x: blend(from.x, to.x, fraction), z: blend(from.z, to.z, fraction), y };
+    }
+    const pivot = fixture.pivot;
+    const angle = angleBetween(pivot, from, to, fraction);
+    const radius = blend(
+      Math.hypot(from.x - pivot.x, from.z - pivot.z),
+      Math.hypot(to.x - pivot.x, to.z - pivot.z),
+      fraction
+    );
+    return { x: pivot.x + Math.cos(angle) * radius, z: pivot.z + Math.sin(angle) * radius, y };
+  }
+
   // games/refraction-archive/puzzle.mjs
   var point = (x, z, y = 0) => Object.freeze({ x, z, y });
   var key = ({ x, z, y = 0 }) => x + "," + z + "," + y;
@@ -1083,6 +1169,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     south: [0, 1],
     west: [-1, 0]
   };
+  var clockwise = Object.keys(offsets);
   var reflections = [
     { north: "east", east: "north", south: "west", west: "south" },
     { north: "west", east: "south", south: "east", west: "north" }
@@ -1354,8 +1441,31 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
   function liftAt(lift, snap) {
     const anchor = lift.positions[snap];
     const footprint = lift.footprint ?? singleLiftTile;
-    const tiles = footprint.map((offset) => point(anchor.x + offset.x, anchor.z + offset.z, anchor.y + (offset.y ?? 0)));
-    return { ...lift, ...anchor, snap, tiles, footprint, control: lift.controls?.[0] ?? anchor };
+    const isTower = lift.motion === "tower";
+    const worldPoint = (offset) => {
+      if (!isTower) return point(anchor.x + offset.x, anchor.z + offset.z, anchor.y + (offset.y ?? 0));
+      const { x, z, y } = towerPoint(lift, offset, snap);
+      return point(x, z, y);
+    };
+    const view2 = {
+      ...lift,
+      ...anchor,
+      snap,
+      tiles: footprint.map(worldPoint),
+      footprint,
+      control: lift.controls?.[0] ?? anchor
+    };
+    if (!isTower) return view2;
+    const turns = (lift.angles[snap] / 90 % clockwise.length + clockwise.length) % clockwise.length;
+    const internalStairs = lift.stairs ?? [];
+    const stairs = internalStairs.map((stair) => ({
+      ...stair,
+      tower: lift.id,
+      from: worldPoint(stair.from),
+      to: worldPoint(stair.to),
+      direction: clockwise[(clockwise.indexOf(stair.direction) + turns) % clockwise.length]
+    }));
+    return { ...view2, internalStairs, stairs };
   }
   function geometry(level, state2, pressed) {
     const padOpen = (id) => !id || pressed.has(id);
@@ -1392,7 +1502,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     const blocked = new Set([...mirrors, ...sources, ...receivers, ...hinges].map(key));
     const walkable = new Set(terrain.filter((tile) => tile.active && !blocked.has(key(tile)) && !occluders.some((screen) => covers(screen, tile))).map(key));
     const hasSupport = (link) => walkable.has(key(link.from)) && walkable.has(key(link.to));
-    const stairs = (level.stairs ?? []).map((link) => ({ ...link, active: hasSupport(link) }));
+    const stairs = [...level.stairs ?? [], ...lifts.flatMap((lift) => lift.stairs ?? [])].map((link) => ({ ...link, active: hasSupport(link) }));
     const foldLinks = folds.flatMap((fold) => fold.panels.slice(1).map((to, index) => {
       const link = { from: fold.panels[index], to, direction: fold.direction ?? "east" };
       return { ...link, active: hasSupport(link) };
@@ -1579,7 +1689,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
         ...state2,
         actors,
         lifts: { ...state2.lifts, [lift.id]: position },
-        path: actors[state2.selected] === current ? [] : [current, actors[state2.selected]]
+        path: key(actors[state2.selected]) === key(current) ? [] : [current, actors[state2.selected]]
       };
       return supported(actors, snapshotFor(level, next)(actors)) ? immutable(next) : state2;
     }
@@ -1594,42 +1704,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       return supported(next.actors, snapshotFor(level, next)(next.actors)) ? immutable(next) : state2;
     }
     return state2;
-  }
-
-  // games/refraction-archive/mechanical-motion.mjs
-  function leg(fixture, position) {
-    const last = fixture.positions.length - 1;
-    const limited = Math.max(0, Math.min(last, position));
-    const index = Math.floor(limited);
-    return [fixture.positions[index], fixture.positions[Math.min(index + 1, last)], limited - index];
-  }
-  var direction = (pivot, point2) => Math.atan2(point2.z - pivot.z, point2.x - pivot.x);
-  var blend = (from, to, fraction) => from + (to - from) * fraction;
-  function angleBetween(pivot, from, to, fraction) {
-    const start = direction(pivot, from);
-    const delta = direction(pivot, to) - start;
-    return start + Math.atan2(Math.sin(delta), Math.cos(delta)) * fraction;
-  }
-  function mechanismAngle(fixture, position) {
-    if (fixture.motion !== "orbit") return 0;
-    const [from, to, fraction] = leg(fixture, position);
-    return angleBetween(fixture.pivot, from, to, fraction);
-  }
-  function mechanismPoint(fixture, position) {
-    const [from, to, fraction] = leg(fixture, position);
-    if (!fraction) return from;
-    const y = blend(from.y, to.y, fraction);
-    if (fixture.motion !== "orbit") {
-      return { x: blend(from.x, to.x, fraction), z: blend(from.z, to.z, fraction), y };
-    }
-    const pivot = fixture.pivot;
-    const angle = angleBetween(pivot, from, to, fraction);
-    const radius = blend(
-      Math.hypot(from.x - pivot.x, from.z - pivot.z),
-      Math.hypot(to.x - pivot.x, to.z - pivot.z),
-      fraction
-    );
-    return { x: pivot.x + Math.cos(angle) * radius, z: pivot.z + Math.sin(angle) * radius, y };
   }
 
   // games/refraction-archive/scene.mjs
@@ -1697,6 +1771,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
   var orbitRise = 1.1;
   var orbitSlope = orbitWidth * Math.sin(orbitPitch);
   var orbitDepthRise = orbitRise * Math.tan(orbitPitch) / (orbitWidth * Math.cos(orbitPitch));
+  function liftExtents(lift) {
+    if (lift.motion === "tower") {
+      return lift.angles.flatMap((_, i) => lift.footprint.map((offset) => towerPoint(lift, offset, i)));
+    }
+    return lift.positions.flatMap((anchor) => (lift.footprint ?? [{ x: 0, z: 0 }]).map((tile) => ({ x: anchor.x + tile.x, z: anchor.z + tile.z, y: (anchor.y ?? 0) + (tile.y ?? 0) })));
+  }
   function orbitLayout(level) {
     if (orbitLayouts.has(level)) return orbitLayouts.get(level);
     const points = [
@@ -1709,7 +1789,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       ...level.pads,
       ...level.occluders.flatMap((screen) => screen.positions ?? [screen]),
       ...(level.hinges ?? []).flatMap((hinge) => hinge.positions.flat()),
-      ...(level.lifts ?? []).flatMap((lift) => lift.positions.flatMap((anchor) => (lift.footprint ?? [{ x: 0, z: 0 }]).map((tile) => ({ x: anchor.x + tile.x, z: anchor.z + tile.z, y: (anchor.y ?? 0) + (tile.y ?? 0) }))))
+      ...(level.lifts ?? []).flatMap(liftExtents)
     ];
     const extent = (axis) => points.map((point2) => point2[axis]);
     const center = (values) => (Math.min(...values) + Math.max(...values)) / 2;
@@ -1759,7 +1839,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       const points = [
         ...view2.level.tiles ?? view2.terrain,
         ...(view2.folds ?? []).flatMap((fold) => fold.positions.flat()),
-        ...(view2.lifts ?? []).flatMap((lift) => lift.positions)
+        ...(view2.lifts ?? []).flatMap((lift) => lift.motion === "tower" ? liftExtents(lift) : lift.positions)
       ];
       const xCoords = points.map((point2) => point2.x * xX + point2.z * xZ);
       const yCoords = points.flatMap((point2) => {
@@ -2243,8 +2323,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
   }
   function drawStair(ctx, g, stair) {
     const { from, to, active } = stair;
-    const dx = Math.sign(to.x - from.x);
-    const dz = Math.sign(to.z - from.z);
+    const run = Math.hypot(to.x - from.x, to.z - from.z) || 1;
+    const dx = (to.x - from.x) / run;
+    const dz = (to.z - from.z) / run;
     const { project, scale } = g;
     function tread(t, y, side) {
       const point2 = between(from, to, t);
@@ -2409,8 +2490,29 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     const moving = preview?.id === lift.id && Number.isFinite(preview.position);
     const rotary = lift.motion === "orbit";
     const geared = lift.motion === "gear";
-    if (!moving && !rotary && !geared) return lift;
+    const tower = lift.motion === "tower";
+    if (!moving && !rotary && !geared && !tower) return lift;
     const fraction = moving ? Math.max(0, Math.min(lift.positions.length - 1, preview.position)) : lift.snap;
+    if (tower) {
+      const world = (offset) => towerPoint(lift, offset, fraction);
+      const towerStairs = (lift.internalStairs ?? []).map((stair) => ({ ...stair, from: world(stair.from), to: world(stair.to), active: true }));
+      const towerHandles = (lift.controlsLocal ?? [lift.footprint[0]]).map((offset) => ({
+        ...world(offset),
+        id: lift.id,
+        anchor: world({ ...offset, x: offset.x + 0.11, z: offset.z + 0.39 }),
+        actual: towerPoint(lift, offset, lift.snap),
+        deckAngle: mechanismAngle(lift, fraction),
+        canUse: lift.canUse
+      }));
+      return {
+        ...lift,
+        tiles: lift.footprint.map(world),
+        deckAngle: mechanismAngle(lift, fraction),
+        towerStairs,
+        towerHandles,
+        fraction
+      };
+    }
     const lower = Math.floor(fraction);
     const moved = rotary ? mechanismPoint(lift, fraction) : between(lift.positions[lower], lift.positions[Math.ceil(fraction)], fraction - lower);
     const tiles = lift.tiles.map((tile) => ({ x: moved.x + (tile.x - lift.x), z: moved.z + (tile.z - lift.z), y: moved.y + (tile.y - lift.y) }));
@@ -2418,6 +2520,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     return { ...lift, ...moved, tiles, deckAngle, crankPosition: geared ? fraction : void 0 };
   }
   function gearColors(id) {
+    if (id === "tower-rotor") return { edge: "#d7b285", face: "#776b60", rim: "#b2946d", shaft: "#829b93", accent: "#ffd69b" };
     return id === "loft-gear" ? { edge: "#c9a590", face: "#886d68", rim: "#b99580", shaft: "#748485", accent: "#e6cfb4" } : { edge: "#e0b280", face: "#9d7b58", rim: "#ae865c", shaft: "#7f7f71", accent: "#f1cd94" };
   }
   function gearRig(ctx, g, lift) {
@@ -2461,6 +2564,82 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     stroke(ctx, route, "#24313b", 4.4 * s);
     stroke(ctx, route, paint.edge + "a0", 1.45 * s);
     for (const [cx, cy] of route.slice(1)) ellipse(ctx, cx, cy, 3.1 * s, 2.5 * s, paint.edge);
+  }
+  function towerRig(ctx, g, lift) {
+    const { project, diamond, scale: s } = g;
+    const top = Math.max(...lift.footprint.map((point2) => point2.y ?? 0));
+    const world = (x, z, y) => towerPoint(lift, { x, z, y }, lift.fraction);
+    const at = (x, z, y) => project(world(x, z, y));
+    const square = (x, z, span, y) => [
+      at(x - span, z - span, y),
+      at(x + span, z - span, y),
+      at(x + span, z + span, y),
+      at(x - span, z + span, y)
+    ];
+    function plinth(upper, lower, colors) {
+      const [left, front, right] = visibleCorners(upper);
+      shape(ctx, [upper[left], upper[front], lower[front], lower[left]], colors[0], "#273946", 1.5 * s);
+      shape(ctx, [upper[front], upper[right], lower[right], lower[front]], colors[1], "#253745", 1.5 * s);
+      shape(ctx, upper, colors[2], colors[3], 1.55 * s);
+      stroke(ctx, [upper[left], upper[front], upper[right]], colors[3], 2 * s);
+    }
+    const rootY = lift.pivot.y - 0.27;
+    const fixedRing = (radius, y) => Array.from({ length: 36 }, (_, i) => {
+      const angle = i * Math.PI / 18;
+      return project({ x: lift.pivot.x + Math.cos(angle) * radius, z: lift.pivot.z + Math.sin(angle) * radius, y });
+    });
+    const [groundX, groundY] = project({ ...lift.pivot, y: 0.07 });
+    ellipse(ctx, groundX, groundY + 8 * s, 53 * s, 20 * s, "#112735aa");
+    const foundation = (radius, y) => diamond({ ...lift.pivot, y }, radius);
+    plinth(foundation(0.71, 0.19), foundation(0.77, -0.05), ["#596467", "#354b5b", "#6a7b7c", "#a79e7c"]);
+    plinth(foundation(0.42, rootY - 0.07), foundation(0.49, 0.18), ["#46616a", "#314754", "#61777c", "#9c9b7f"]);
+    for (const y of [0.26, 0.83, 1.34]) {
+      const shelf = foundation(0.49, y);
+      stroke(ctx, visibleCorners(shelf).map((index) => shelf[index]), "#ad9f796c", 2.6 * s);
+    }
+    shape(ctx, fixedRing(0.81, rootY - 0.15), "#364c57", "#283b44", 2.35 * s);
+    shape(ctx, fixedRing(0.79, rootY), "#657571", "#c7ad7d", 2.45 * s);
+    shape(ctx, fixedRing(0.63, rootY), "#384b54", "#af8c67", 1.45 * s);
+    for (const [i] of lift.angles.entries()) {
+      const edge = towerPoint(lift, { x: -0.73, z: 0, y: rootY - lift.pivot.y }, i);
+      const [x, y] = project(edge);
+      ellipse(ctx, x, y, 3.8 * s, 2.65 * s, Math.abs(lift.fraction - i) < 0.045 ? "#ffe4b4" : "#bca67d");
+    }
+    const struts = [
+      { x: -0.36, z: -0.36, r: 0.075 },
+      { x: -0.36, z: 0.36, r: 0.075 },
+      { x: 0.36, z: -0.36, r: 0.075 },
+      { x: 0.36, z: 0.36, r: 0.075 },
+      { x: -1.63, z: 0.22, r: 0.11 }
+    ];
+    struts.sort((a, b) => g.order(world(a.x, a.z, 0), world(b.x, b.z, 0)));
+    for (const { x, z, r } of struts) {
+      const bottom = x < -1 ? -0.16 : -0.31;
+      const height = top + 0.14;
+      plinth(square(x, z, r, height), square(x, z, r, bottom), ["#607174", "#3e545d", "#889488", "#c5aa7b"]);
+      for (let level = 0; level <= top; level++) {
+        const band = square(x, z, r + 0.035, level - 0.18);
+        const front = visibleCorners(band).map((index) => band[index]);
+        stroke(ctx, front, level % 2 === 0 ? "#ca9f73" : "#9a9d87", (level % 2 === 0 ? 3.5 : 2) * s);
+      }
+    }
+    const galleries = [...new Set(lift.footprint.map((point2) => point2.y ?? 0))].filter((y) => y % 2 === 0);
+    for (const y of galleries) {
+      plinth(square(0, 0, 0.49, y - 0.1), square(0, 0, 0.42, y - 0.31), ["#556862", "#3b4e58", "#777d67", "#c5a478"]);
+      const lattice = [[0.36, -0.36, 0.36, 0.36], [-0.36, 0.36, 0.36, 0.36]];
+      if (y >= top) continue;
+      for (const [x1, z1, x2, z2] of lattice) {
+        const weave = [at(x1, z1, y + 0.29), at(x2, z2, y + 1.47)];
+        stroke(ctx, weave, "#304750", 5 * s);
+        stroke(ctx, weave, "#a68a69", 1.65 * s);
+      }
+    }
+    const crown = top + 0.59;
+    plinth(square(0, 0, 0.26, crown), square(0, 0, 0.51, top + 0.37), ["#768473", "#495d63", "#bdab87", "#dfbb88"]);
+    shape(ctx, square(0, 0, 0.16, crown + 0.055), "#57736d", "#98ae91", 1.45 * s);
+    const [lightX, lightY] = at(0.07, -0.03, crown + 0.12);
+    ellipse(ctx, lightX, lightY, 7.8 * s, 5.1 * s, "#e7bb7d38");
+    ellipse(ctx, lightX, lightY, 3 * s, 3 * s, "#f1cb90");
   }
   function rotorTower(ctx, g, lift) {
     const { project, diamond, scale: s } = g;
@@ -2530,6 +2709,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     ellipse(ctx, x, y, 4.75 * s, 2.4 * s, "#445248");
   }
   function liftShaft(ctx, g, lift) {
+    if (lift.motion === "tower") {
+      towerRig(ctx, g, lift);
+      return;
+    }
     if (lift.motion === "orbit") {
       rotorTower(ctx, g, lift);
       return;
@@ -2559,6 +2742,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
   function liftDeck(ctx, g, tile, reachable, focused, angle) {
     const { scale: s, diamond, project } = g;
     const rotary = Number.isFinite(angle);
+    const tower = Boolean(tile.tower);
     const geared = Boolean(tile.gear);
     const gear = geared ? gearColors(tile.gear) : null;
     const frame2 = (span) => {
@@ -2571,10 +2755,17 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       }));
     };
     const panel = frame2(0.49);
-    const sides = extrudedFaces(panel, 12 * s);
-    shape(ctx, sides[0], rotary ? "#735546" : "#564f3c", "#283b38", 1.4 * s);
-    shape(ctx, sides[1], "#39464a", "#273838", 1.3 * s);
-    shape(ctx, panel, gear?.face ?? (rotary ? "#977054" : "#736653"), gear?.edge ?? "#bc9b67", 1.8 * s);
+    const sides = extrudedFaces(panel, (tower ? 20 : 12) * s);
+    shape(ctx, sides[0], tower ? "#5b6162" : rotary ? "#735546" : "#564f3c", "#283b38", 1.4 * s);
+    shape(ctx, sides[1], tower ? "#374851" : "#39464a", "#273838", 1.3 * s);
+    shape(ctx, panel, gear?.face ?? (tower ? "#688782" : rotary ? "#977054" : "#736653"), gear?.edge ?? "#bc9b67", 1.8 * s);
+    if (tower) {
+      const curb = frame2(0.451);
+      const front = visibleCorners(curb).map((index) => curb[index]);
+      stroke(ctx, front.map(([x, y]) => [x, y + 8 * s]), "#94ad984c", 2.55 * s);
+      shape(ctx, frame2(0.394), "#445f6258", "#b7b59d9c", 1.5 * s);
+      shape(ctx, frame2(0.106), "#cbb08c8a", "#7c8169", 1.05 * s);
+    }
     shape(ctx, frame2(0.32), focused ? "#d7c69a48" : "#b5a07735", focused ? "#fff0ad" : "#ded1a393", 1.3 * s);
     for (const corner of frame2(0.384)) ellipse(ctx, ...corner, 2.5 * s, 1.5 * s, "#e3be81");
     if (gear) {
@@ -2761,9 +2952,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     return [px(-16, -37), px(18, -40), px(18, -10), px(-15, -10)];
   }
   function gearHub(g, fixture) {
-    const [x, y] = g.project({ ...fixture, x: fixture.x - 0.24, z: fixture.z + 0.29 });
+    const anchor = fixture.anchor ?? { ...fixture, x: fixture.x - 0.24, z: fixture.z + 0.29 };
+    const [x, y] = g.project(anchor);
     return [x, y - 34 * g.scale];
   }
+  var gearPhase = (fixture) => fixture.deckAngle ?? fixture.crankPosition * Math.PI * 0.72;
   function drawGear(ctx, g, fixture) {
     const { scale: s } = g;
     const palette = gearColors(fixture.id);
@@ -2775,7 +2968,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       centerY + (Math.sin(angle) * radius + depth * 0.42) * s
     ];
     const at = (dx, dy) => [x + dx * s, y + dy * s];
-    const phase = fixture.crankPosition * Math.PI * 0.72;
+    const phase = gearPhase(fixture);
     shape(
       ctx,
       [at(-14, 0), at(14, 4), at(15, -32), at(6, -44), at(-10, -43), at(-14, -31)],
@@ -2972,7 +3165,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       if (!covered([[x, y]], hits, after)) continue;
       const palette = gearColors(point2.id);
       const radius = 15 * g.scale;
-      const phase = point2.crankPosition * Math.PI * 0.72;
+      const phase = gearPhase(point2);
       const pivot = (i, r) => [x + Math.cos(phase + i * Math.PI / 8) * r, y + Math.sin(phase + i * Math.PI / 8) * r];
       const outline = Array.from({ length: 16 }, (_, i) => pivot(i, i % 2 ? radius * 0.86 : radius));
       shape(ctx, outline, "#2c3840", palette.accent, 1.35);
@@ -3032,6 +3225,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
   function floorOrder(a, b) {
     return a.x + a.z - b.x - b.z + ((a.y ?? 0) - (b.y ?? 0)) * 0.06;
   }
+  function liftEntries(lift) {
+    if (lift.motion === "gear") {
+      return lift.controls.map((control) => ({ type: "gear", point: { ...control, id: lift.id, crankPosition: lift.crankPosition } }));
+    }
+    if (lift.motion === "tower") return lift.towerHandles.map((point2) => ({ type: "tower", point: point2 }));
+    return [{ type: "lift", point: lift }];
+  }
   function drawScene(canvas2, {
     state: state2,
     view: view2,
@@ -3074,15 +3274,17 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       ...tile,
       actual: actualLifts[liftIndex].tiles[index],
       angle: lift.deckAngle,
-      gear: lift.motion === "gear" ? lift.id : null
+      gear: lift.motion === "gear" ? lift.id : null,
+      tower: lift.motion === "tower" ? lift.id : null
     })));
+    const stairs = [...(view2.stairs ?? []).filter((stair) => !stair.tower), ...lifts.flatMap((lift) => lift.towerStairs ?? [])];
     const entries = [
       ...sources.map((point2) => ({ type: "source", point: point2 })),
       ...receivers.map((point2) => ({ type: "receiver", point: point2 })),
       ...mirrors.map((point2) => ({ type: "mirror", point: point2 })),
       ...runs.flat().map((point2) => ({ type: "occluder", point: point2 })),
       ...hinges.map((point2) => ({ type: "hinge", point: point2 })),
-      ...lifts.flatMap((lift) => lift.motion === "gear" ? lift.controls.map((control) => ({ type: "gear", point: { ...control, id: lift.id, crankPosition: lift.crankPosition } })) : [{ type: "lift", point: lift }]),
+      ...lifts.flatMap(liftEntries),
       ...Object.entries(actors).map(([id, point2]) => ({ type: "actor", point: point2, id }))
     ].filter((entry) => entry.point).sort((a, b) => geometry2.order(a.point, b.point));
     backdrop(canvas2, ctx, district);
@@ -3100,9 +3302,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     for (const set of runs) carriage(ctx, geometry2, set);
     for (const lift of lifts) liftShaft(ctx, geometry2, lift);
     const operator = state2.actors[state2.selected];
-    function hitSurface(panel, sides, point2, solid) {
-      const result = { type: "tile", ...flatPoint(point2) };
-      for (const outline of sides) hits.push({ outline, result: geometry2.orbit ? result : null, opaque: true });
+    function hitSurface(panel, sides, point2, solid, tower) {
+      const result = { type: "tile", ...flatPoint(point2), ...tower ? { tower } : {} };
+      for (const outline of sides) hits.push({ outline, result: geometry2.orbit || tower ? result : null, opaque: true });
       hits.push({ outline: panel, result, opaque: solid });
     }
     function drawTile(tile) {
@@ -3130,9 +3332,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
         const outline = machineHandle(ctx, geometry2, point2, type, controlReady, foldPreview);
         hits.push({ outline, result: { type, id: point2.id, ...flatPoint(point2) } });
       }
-      if (type === "gear") {
+      if (type === "gear" || type === "tower") {
         const outline = drawGear(ctx, geometry2, point2);
-        const result = { type: "lift", id: point2.id, grip: "gear", ...flatPoint(point2) };
+        const result = { type: "lift", id: point2.id, grip: type, ...flatPoint(point2.actual ?? point2) };
         hits.push({ outline, result, opaque: true });
         if (point2.canUse) gearOutlines.push({ point: point2, result, after: hits.length });
       }
@@ -3153,7 +3355,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     function drawDeck(tile) {
       const key2 = tileKey(tile.actual);
       const { panel, sides } = liftDeck(ctx, geometry2, tile, reachable.has(key2), focused === key2, tile.angle);
-      hitSurface(panel, sides, tile, true);
+      hitSurface(panel, sides, tile.tower ? tile.actual : tile, true, tile.tower);
     }
     const paintExit = (exit) => exitMark(ctx, geometry2, exit, pads.some((pad) => tileKey(pad) === tileKey(exit)));
     const paintControl = ({ point: point2, fixture }) => controlMark(ctx, geometry2, point2, fixture);
@@ -3174,7 +3376,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       for (const exit of view2.exits) add(exit, () => paintExit(exit));
       for (const control of controls) add(control.point, () => paintControl(control));
       if (lastPoint) add(lastPoint, paintPath);
-      for (const stair of view2.stairs ?? []) add(between(stair.from, stair.to, 0.57), () => drawStair(ctx, geometry2, stair));
+      for (const stair of stairs) add(between(stair.from, stair.to, 0.57), () => drawStair(ctx, geometry2, stair));
       for (const set of runs) for (const screen of set) add(screen, () => rail(ctx, geometry2, screen));
       for (const pad of pads) add(pad, () => paintPad(pad));
       for (const ray of view2.rays) add(between(ray.from, ray.to, 0.5), () => drawRay(ctx, geometry2, ray), 2);
@@ -3205,7 +3407,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       for (const exit of view2.exits) if (at(exit, tier)) paintExit(exit);
       for (const control of controls) if (at(control.point, tier)) paintControl(control);
       if (lastPoint && at(lastPoint, tier)) paintPath();
-      for (const stair of view2.stairs ?? []) if (at(stair.to, tier)) drawStair(ctx, geometry2, stair);
+      for (const stair of stairs) if (at(stair.to, tier)) drawStair(ctx, geometry2, stair);
       for (const set of runs) for (const screen of set) if (at(screen, tier)) rail(ctx, geometry2, screen);
       for (const pad of pads) if (at(pad, tier)) paintPad(pad);
       for (const ray of view2.rays) if (at(ray.from, tier)) drawRay(ctx, geometry2, ray);
@@ -3274,6 +3476,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     ["lift", "lifts", "开动升降台", "KeyL", "L 升降"]
   ];
   var previewKeys = { mirror: "mirrorPreview", occluder: "shutterPreview", hinge: "foldPreview", lift: "liftPreview" };
+  var isRotary = (item) => item?.motion === "orbit" || item?.motion === "tower";
   var paused = false;
   var animation = null;
   var transform = null;
@@ -3418,16 +3621,20 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     text("hint-text", level.hint);
     const hasViews = Boolean(level.views?.length);
     const hasGears = level.lifts?.some((item) => item.motion === "gear");
+    const hasTower = level.lifts?.some((item) => item.motion === "tower");
     viewpoints.hidden = !hasViews;
     if (hasViews) {
       ["侧视", "正视"].forEach((label, index) => {
         viewButtons[index].textContent = state.levelIndex === 1 ? label : level.views[index].label;
       });
     }
-    canvas.parentElement.classList.toggle("gesture-scene", Boolean(level.mirrors?.length || level.occluders?.length || hasGears));
-    const pointerHint = hasGears ? "靠近齿轮后，点击或左右拖动。" : level.occluders?.length ? "靠近影栅后沿轨道拖动。" : level.mirrors?.length ? "靠近镜面后按住拖动，或直接点击。" : "点亮边框的机关。";
-    const keys = fixtureGroups.filter(([, group]) => level[group]?.some((item) => item.motion !== "gear" && item.motion !== "orbit")).map(([, , , , key2]) => key2);
-    if (level.lifts?.some((item) => item.motion === "orbit")) keys.push("T 回转");
+    canvas.parentElement.classList.toggle(
+      "gesture-scene",
+      Boolean(level.mirrors?.length || level.occluders?.length || hasGears || hasTower)
+    );
+    const pointerHint = hasTower ? "登塔后，按住塔身的平台或铜轮左右拖动。" : hasGears ? "靠近齿轮后，点击或左右拖动。" : level.occluders?.length ? "靠近影栅后沿轨道拖动。" : level.mirrors?.length ? "靠近镜面后按住拖动，或直接点击。" : "点亮边框的机关。";
+    const keys = fixtureGroups.filter(([, group]) => level[group]?.some((item) => item.motion !== "gear" && !isRotary(item))).map(([, , , , key2]) => key2);
+    if (level.lifts?.some(isRotary)) keys.push("T 回转");
     if (hasGears) keys.push("G 转齿轮");
     if (hasViews) keys.push("V 换视角");
     if (state.actors.bai) keys.push("C 切换角色");
@@ -3471,6 +3678,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     }
   }
   function carryActors(actors, fixture, position) {
+    if (fixture.motion === "tower") {
+      return Object.fromEntries(Object.entries(actors).map(([id, actor]) => {
+        const seat = fixture.tiles.findIndex((tile) => sameCell(tile, actor));
+        return [id, seat < 0 ? actor : towerPoint(fixture, fixture.footprint[seat], position)];
+      }));
+    }
     const from = fixture.positions[fixture.snap];
     const current = mechanismPoint(fixture, position);
     return Object.fromEntries(Object.entries(actors).map(([id, actor]) => {
@@ -3623,14 +3836,15 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     const previous = state;
     const group = fixtureGroups.find(([type]) => type === action.type)?.[1];
     const fixture = view.fixtures[group]?.find((item) => item.id === action.id);
-    const orbit = fixture?.motion === "orbit";
+    const orbit = isRotary(fixture);
+    const tower = fixture?.motion === "tower";
     const gear = fixture?.motion === "gear";
     const atGear = action.grip !== "gear" || fixture?.controls.some((control) => control.canUse && sameCell(control, action));
     const next = atGear ? perform(previous, action) : previous;
     if (next === previous) {
       if (action.type === "viewpoint" && action.position === state.viewpoint) return;
       if (action.type !== "select") {
-        message = gear ? "请先走到这枚齿轮旁。" : action.type === "lift" ? orbit ? "请先走到回转栈台上。" : "请先走到升降台上。" : group ? "请先走到机关旁。有人在受影响的桥上时，需要等对方离开。" : "这块地面目前走不到。";
+        message = tower ? "先走上塔身的平台，再拖动或转动铜轮。" : gear ? "请先走到这枚齿轮旁。" : action.type === "lift" ? orbit ? "请先走到回转栈台上。" : "请先走到升降台上。" : group ? "请先走到机关旁。有人在受影响的桥上时，需要等对方离开。" : "这块地面目前走不到。";
         text("status", message);
         chrome.play("blocked");
       }
@@ -3651,6 +3865,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     else if (action.type === "occluder") message = "影栅已移动。";
     else if (action.type === "hinge") message = next.hinges[action.id] ? "回廊已翻起，接上了高层。" : "回廊已放平。";
     else if (gear) message = fixture.positions[next.lifts[action.id]].y > fixture.positions[previous.lifts[action.id]].y ? "回廊已抬升。" : "回廊已降下。";
+    else if (tower) message = "塔身已转到 " + fixture.angles[next.lifts[action.id]] + "°，寻找接通的走廊。";
     else if (action.type === "lift") message = orbit ? "栈台已转向，接上新的楼层。" : "升降台已到站。";
     else if (action.type === "viewpoint") message = view.perspectiveLinks?.some((link) => link.active) ? "两段栈道已对齐，到了接缝就能走过去。" : "已切换观察角。";
     else message = "";
@@ -3741,11 +3956,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
   function dragTarget(event) {
     if (paused || animation || transform || isComplete(state)) return null;
     const hit = hitScene(canvas, event.clientX, event.clientY);
-    if (hit?.type !== "mirror" && hit?.type !== "occluder" && hit?.grip !== "gear") return null;
-    const group = hit.grip === "gear" ? "lifts" : hit.type === "mirror" ? "mirrors" : "occluders";
-    const fixture = view.fixtures[group].find((item) => item.id === hit.id && item.canUse);
+    if (!hit) return null;
+    const towerId = hit.tower ?? (hit.grip === "tower" ? hit.id : null);
+    const group = towerId || hit.grip === "gear" ? "lifts" : hit.type === "mirror" ? "mirrors" : hit.type === "occluder" ? "occluders" : null;
+    if (!group) return null;
+    const fixture = view.fixtures[group].find((item) => item.id === (towerId ?? hit.id) && item.canUse);
     if (hit.grip === "gear" && !fixture?.controls.some((control) => control.canUse && sameCell(control, hit))) return null;
-    return fixture ? { fixture, height: hit.y, type: hit.type, group } : null;
+    return fixture ? { fixture, height: hit.y, type: group === "lifts" ? "lift" : hit.type, group } : null;
   }
   function cancelDrag(announce = false) {
     if (!drag) return;
@@ -3793,7 +4010,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      canOrbit: !hit || hit.type === "tile",
+      canOrbit: !hit || hit.type === "tile" && !hit.tower,
       yaw: freeYaw ?? nominalYaw()
     };
     const handle = dragTarget(event);
@@ -3851,7 +4068,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     if (!drag.moved) {
       drag.moved = true;
       canvas.dataset.dragging = "true";
-      message = drag.type === "mirror" ? "松手固定镜面角度。" : drag.type === "lift" ? "松手固定回廊高度。" : "松手让影栅落入卡位。";
+      message = drag.fixture.motion === "tower" ? "松手让塔身对准停靠口。" : drag.type === "mirror" ? "松手固定镜面角度。" : drag.type === "lift" ? "松手固定回廊高度。" : "松手让影栅落入卡位。";
       renderPanel();
     }
     if (drag.rail) {
@@ -3859,7 +4076,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       drag.position = railPosition(drag.rail, start.x + dx, start.y + dy);
     } else {
       const last = drag.fixture.positions ? drag.fixture.positions.length - 1 : 1;
-      drag.position = Math.max(0, Math.min(last, drag.start + (dx - 0.3 * dy) / Math.max(38, canvas.clientWidth * 0.085)));
+      const distance2 = drag.fixture.motion === "tower" ? 0.112 : 0.085;
+      drag.position = Math.max(0, Math.min(last, drag.start + (dx - 0.3 * dy) / Math.max(38, canvas.clientWidth * distance2)));
     }
     const detent = Math.round(drag.position);
     if (detent !== drag.detent) {
@@ -3887,7 +4105,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       interact({ type, id, position: detent }, true, position);
     } else {
       startTransform(type, position, start, 180, id, { fixture, previousActors: state.actors });
-      message = type === "mirror" ? "镜面已回到原角度。" : type === "lift" ? "回廊已回到原高度。" : "影栅已回到原卡位。";
+      message = fixture.motion === "tower" ? "塔身已回到原停靠口。" : type === "mirror" ? "镜面已回到原角度。" : type === "lift" ? "回廊已回到原高度。" : "影栅已回到原卡位。";
       renderPanel();
       requestDraw();
     }
@@ -3949,7 +4167,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
     } else if (!event.repeat && event.code === "Digit0") {
       resetCamera();
     } else if (!event.repeat && event.code === "KeyT") {
-      const rotor = view.fixtures.lifts?.find((item) => item.motion === "orbit");
+      const rotor = view.fixtures.lifts?.find(isRotary);
       if (rotor) interact({ type: "lift", id: rotor.id });
     } else if (!event.repeat && event.code === "KeyG") {
       const gear = view.fixtures.lifts?.find((item) => item.motion === "gear" && item.canUse);
@@ -3960,7 +4178,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visib
       const control = fixtureGroups.find(([, , , code]) => code === event.code);
       if (!control) return;
       const [type, group] = control;
-      const fixtures = (view.fixtures[group] ?? []).filter((item) => item.motion !== "orbit" && item.motion !== "gear");
+      const fixtures = (view.fixtures[group] ?? []).filter((item) => !isRotary(item) && item.motion !== "gear");
       const fixture = fixtures.find((item) => item.canUse) ?? fixtures[0];
       if (fixture) interact({ type, id: fixture.id });
     }

@@ -63,36 +63,59 @@ test('two mirrors first send light east, then reroute the same beam west for the
   assert.equal(isComplete(play(oneExit, select('bai'), move(13, 4, 4))), true);
 });
 
-test('the four-tier vault requires the elevator, a rotating tower and two light bridges', () => {
-  const towerLift = position => ({type: 'lift', id: 'tower-lift', position});
-  const rotor = position => ({type: 'lift', id: 'tower-rotor', position});
+const towerLift = position => ({type: 'lift', id: 'tower-lift', position});
+const rotor = position => ({type: 'lift', id: 'tower-rotor', position});
+
+function rideVaultLift(start) {
+  return play(start, move(2, 4), mirror('bridge-mirror'), move(7, 6),
+    select('bai'), move(6, 6), towerLift(1));
+}
+
+test('the vault rotates its tower stairs and connects three different dock levels', () => {
   const start = createPuzzle(6);
-  assert.deepEqual([...new Set(describe(start).terrain.map(tile => tile.y))], [0, 2, 4, 6]);
+  assert.deepEqual([...new Set(describe(start).terrain.map(tile => tile.y))].sort(), [0, 2, 3, 4, 5, 6]);
   assert.equal(perform(start, move(7, 6)), start);
   assert.equal(perform(start, towerLift(1)), start);
-  const boarded = play(start, move(2, 4), mirror('bridge-mirror'), move(7, 6),
-    select('bai'), move(6, 6));
-  const middle = play(boarded, towerLift(1));
+  const middle = rideVaultLift(start);
   assert.deepEqual(middle.actors, {yan: at(7, 6, 2), bai: at(6, 6, 2)});
-  const powered = play(middle, select('yan'), move(8, 5, 2),
-    select('bai'), move(9, 6, 2), select('yan'));
+  const powered = play(middle, move(5, 5, 2), select('yan'));
   assert.equal(perform(powered, rotor(1)), powered);
-  const lowerRotor = play(powered, move(7, 5, 2));
-  const model = describe(lowerRotor).fixtures.lifts.find(item => item.id === 'tower-rotor');
-  assert.equal(model.motion, 'orbit');
-  assert.ok(model.positions.every(({x, z}) => Math.hypot(x - model.pivot.x, z - model.pivot.z) === 2));
-  const middleRotor = play(lowerRotor, rotor(1));
-  assert.deepEqual(middleRotor.path, [at(7, 5, 2), at(9, 3, 4)]);
-  const premature = play(middleRotor, rotor(2), move(12, 5, 6));
+  const core = play(powered, move(9, 5, 2));
+  const staircase = play(core, {type: 'step', dx: 0, dz: 1});
+  assert.deepEqual(staircase.actors.yan, at(9, 6, 3));
+  assert.equal(perform(staircase, move(13, 2, 4)), staircase);
+  assert.equal(perform(staircase, move(12, 5, 6)), staircase);
+  const turned = play(core, rotor(1));
+  const model = describe(turned).fixtures.lifts.find(item => item.id === 'tower-rotor');
+  assert.equal(model.motion, 'tower');
+  assert.equal(model.tiles.length, 13);
+  assert.deepEqual(model.angles, [0, 90, 180]);
+  assert.ok(describe(turned).stairs.some(link => link.active && link.direction === 'west'
+    && link.to.x === 8 && link.to.z === 5 && link.to.y === 3));
+  assert.equal(perform(turned, move(6, 5, 2)), turned);
+  const turnedStair = play(turned, {type: 'step', dx: -1, dz: 0});
+  assert.deepEqual(turnedStair.actors.yan, at(8, 5, 3));
+  assert.equal(perform(turnedStair, move(12, 5, 6)), turnedStair);
+
+  const premature = play(turnedStair, rotor(2), move(12, 5, 6));
   assert.equal(perform(premature, move(15, 5, 6)), premature);
-  const returned = play(premature, move(11, 5, 6), rotor(1), move(8, 1, 4));
+  assert.equal(perform(premature, move(13, 2, 4)), premature);
+  const returned = play(premature, move(11, 5, 6), rotor(1), move(13, 2, 4));
   assert.equal(perform(returned, rotor(2)), returned);
   const aligned = play(returned, mirror('vault-mirror'));
   assert.deepEqual(describe(aligned).activeReceivers, ['lower-passage', 'vault-passage']);
-  const summit = play(aligned, move(9, 3, 4), rotor(2));
-  assert.deepEqual(summit.path, [at(9, 3, 4), at(11, 5, 6)]);
-  assert.deepEqual(summit.actors, {yan: at(11, 5, 6), bai: at(9, 6, 2)});
+  const summit = play(aligned, move(11, 5, 4), rotor(2));
+  assert.deepEqual(summit.path, [at(11, 5, 4), at(9, 7, 4)]);
+  assert.deepEqual(summit.actors, {yan: at(9, 7, 4), bai: at(5, 5, 2)});
   assert.equal(isComplete(play(summit, move(15, 5, 6))), true);
+});
+
+test('the whole tower carries both archivists at different heights and back', () => {
+  const boarded = play(rideVaultLift(createPuzzle(6)), select('yan'), move(9, 3, 4),
+    select('bai'), move(8, 5, 2), select('yan'));
+  const turned = play(boarded, rotor(1));
+  assert.deepEqual(turned.actors, {yan: at(11, 5, 4), bai: at(9, 4, 2)});
+  assert.deepEqual(play(turned, rotor(0)).actors, boarded.actors);
 });
 
 test('fixed gear controls raise and lower complete decks while the two archivists relay', () => {
