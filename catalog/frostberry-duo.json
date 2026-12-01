@@ -1,0 +1,12 @@
+{
+  "id": "frostberry-duo",
+  "title": "霜果特攻队",
+  "subtitle": "FROSTBERRY DUO",
+  "description": "踩雪球登高，借反弹打出连击。单人或带上搭档，闯过五章五十关，挑战五位原创首领。",
+  "genre": "arcade",
+  "tags": ["本地双人", "雪球连击", "像素风"],
+  "players": "单人 / 双人同屏",
+  "cover": "assets/frostberry-cover.webp",
+  "launch": "play.html",
+  "controls": ["1P · A / D 移动，W 跳跃，S 下落，F 攻击", "2P · ← / → 移动，↑ 跳跃，↓ 下落，/ 攻击", "Esc 暂停，M 切换声音"]
+}

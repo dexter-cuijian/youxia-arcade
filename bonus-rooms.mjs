@@ -1,0 +1,56 @@
+const floor = { x1: 28, x2: 932, y: 550, thick: true };
+
+export const bonusRooms = {
+  2: {
+    name: '霜枝宝窖',
+    theme: 1,
+    entry: { x: 847, y: 237 },
+    platforms: [
+      floor,
+      { x1: 109, x2: 322, y: 465 },
+      { x1: 637, x2: 851, y: 463 },
+      { x1: 255, x2: 430, y: 389 },
+      { x1: 527, x2: 711, y: 383 },
+      { x1: 374, x2: 584, y: 311 },
+      { x1: 545, x2: 758, y: 232 },
+    ],
+    players: [{ x: 416, y: 550 }, { x: 544, y: 550 }],
+    items: [
+      { x: 343, y: 550, kind: 'bonus' },
+      { x: 618, y: 550, kind: 'bonus' },
+      { x: 152, y: 465, kind: 'mark' },
+      { x: 353, y: 389, kind: 'bonus' },
+      { x: 788, y: 463, kind: 'bonus' },
+      { x: 666, y: 383, kind: 'bonus' },
+      { x: 473, y: 311, kind: 'guard' },
+      { x: 687, y: 232, kind: 'mark' },
+    ],
+  },
+  26: {
+    name: '逆光盐藏',
+    theme: 3,
+    entry: { x: 818, y: 286 },
+    platforms: [
+      floor,
+      { x1: 104, x2: 305, y: 464 },
+      { x1: 656, x2: 855, y: 469 },
+      { x1: 218, x2: 424, y: 387 },
+      { x1: 545, x2: 746, y: 391 },
+      { x1: 373, x2: 598, y: 309 },
+      { x1: 183, x2: 427, y: 235 },
+      { x1: 550, x2: 786, y: 230 },
+      { x1: 416, x2: 561, y: 156 },
+    ],
+    players: [{ x: 295, y: 550 }, { x: 665, y: 550 }],
+    items: [
+      { x: 481, y: 550, kind: 'bonus' },
+      { x: 151, y: 464, kind: 'bonus' },
+      { x: 809, y: 469, kind: 'bonus' },
+      { x: 343, y: 387, kind: 'bonus' },
+      { x: 630, y: 391, kind: 'bonus' },
+      { x: 270, y: 235, kind: 'mark' },
+      { x: 713, y: 230, kind: 'mark' },
+      { x: 486, y: 156, kind: 'guard' },
+    ],
+  },
+};

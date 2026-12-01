@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a20">
+<title>灯塔回路 · LANTERN LOOP</title>
+<style>
+#page-chrome, #page-details {
+  --arcade-ink: var(--page-ink, var(--ink, #f2e8d5));
+  --arcade-muted: var(--page-muted, var(--muted, #bcb1a1));
+  --arcade-line: var(--page-line, var(--line, #504437));
+  --arcade-amber: var(--page-accent, var(--gold, var(--amber, #e6bc79)));
+  --arcade-panel: var(--page-panel, var(--panel, #211d21));
+  --arcade-ground: var(--page-bg, var(--ground, #151419));
+  color: var(--arcade-ink);
+}
+
+#page-chrome {
+  position: relative;
+  border-bottom: 1px solid var(--arcade-line);
+}
+
+.arcade-topline, .arcade-brand, .arcade-toolbar, .arcade-related-head, .arcade-achievements-head {
+  display: flex;
+  align-items: center;
+}
+
+.arcade-topline {
+  min-height: 69px;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.arcade-brand {
+  flex: none;
+  gap: 12px;
+}
+
+.arcade-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 37px;
+  block-size: 37px;
+  border: 1px solid var(--arcade-line);
+  color: var(--arcade-amber);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.arcade-name, .arcade-subtitle { display: block; }
+.arcade-name { font-size: clamp(16px, 2.5vw, 21px); line-height: 1.25; }
+.arcade-subtitle {
+  margin-block-start: 3px;
+  color: var(--arcade-muted);
+  font: 630 10px/1.3 var(--mono, ui-monospace, monospace);
+  letter-spacing: .09em;
+}
+
+.arcade-toolbar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.arcade-toolbar button, .arcade-back, .arcade-achievements button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 37px;
+  padding: 4px 9px;
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-ground);
+  color: var(--arcade-ink);
+  font-family: inherit;
+  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.arcade-toolbar button:enabled:hover, .arcade-back:hover, .arcade-achievements button:hover {
+  border-color: var(--arcade-amber);
+  color: var(--arcade-amber);
+}
+
+.arcade-toolbar button:disabled { opacity: .5; cursor: default; }
+.arcade-toolbar [hidden] { display: none; }
+.arcade-back { color: var(--arcade-muted); }
+#page-chrome :is(button, a):focus-visible, #page-details a:focus-visible {
+  outline: 2px solid var(--arcade-amber);
+  outline-offset: 3px;
+}
+
+.arcade-achievements {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  inline-size: min(610px, calc(100% - 28px));
+  max-block-size: calc(100dvh - 28px);
+  margin: auto;
+  padding: clamp(16px, 3vw, 25px);
+  overflow: auto;
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-panel);
+  color: var(--arcade-ink);
+}
+
+.arcade-achievements::backdrop { background: #080b12c4; }
+.arcade-achievements-head { justify-content: space-between; gap: 12px; }
+.arcade-achievements-head form { margin: 0; }
+.arcade-achievements h2, #page-details h2 { margin: 0; font-size: clamp(19px, 2.8vw, 25px); }
+.arcade-achievements [data-page-status] { margin: 4px 0 0; color: var(--arcade-amber); font-size: 13px; }
+
+.arcade-unlocks {
+  display: grid;
+  gap: 8px;
+  margin: 17px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arcade-unlock {
+  padding: 10px 12px;
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-ground);
+}
+.arcade-unlock h3, .arcade-unlock p { margin: 0; }
+.arcade-unlock h3 { font-size: 15px; }
+.arcade-unlock p { margin-block: 3px; color: var(--arcade-muted); font-size: 13px; }
+.arcade-unlock small { color: var(--arcade-muted); }
+.arcade-unlock[data-unlocked="true"] { border-inline-start-color: var(--arcade-amber); }
+.arcade-unlock[data-unlocked="true"] small { color: var(--arcade-amber); }
+
+.arcade-toast {
+  position: absolute;
+  inset: auto 0 0 auto;
+  z-index: 5;
+  transform: translateY(calc(100% + 9px));
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--arcade-amber);
+  background: var(--arcade-ground);
+  color: var(--arcade-amber);
+  font-size: 13px;
+  pointer-events: none;
+}
+.arcade-toast:empty { opacity: 0; }
+
+.arcade-fullscreen-target:fullscreen {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding: 0 clamp(14px, 3vw, 42px);
+  overflow: auto;
+  background: var(--page-bg, var(--ground, #151419));
+}
+.arcade-fullscreen-target:fullscreen #page-details { display: none; }
+
+#page-details { display: grid; gap: 25px; margin-block: 5px 36px; }
+.arcade-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: clamp(15px, 3.5vw, 27px);
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-panel);
+}
+
+.arcade-story p { max-width: 49ch; margin: 8px 0 0; font-size: 14px; line-height: 1.8; }
+.arcade-facts {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 17px;
+  border-inline-start: 1px solid var(--arcade-line);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.arcade-facts > div { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px; }
+.arcade-facts dt { color: var(--arcade-muted); }
+.arcade-facts dd { margin: 0; }
+
+.arcade-related-head { justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-block-end: 11px; }
+.arcade-library { color: var(--arcade-amber); font-size: 13px; text-underline-offset: .23em; }
+.arcade-library:hover { text-decoration: underline; }
+.arcade-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arcade-card {
+  display: grid;
+  min-block-size: 100%;
+  align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--arcade-line);
+  background: var(--arcade-panel);
+  color: var(--arcade-ink);
+  text-decoration: none;
+}
+.arcade-card:hover { border-color: var(--arcade-amber); color: var(--arcade-amber); }
+.arcade-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.arcade-card-copy { display: grid; gap: 3px; padding: 9px 11px; }
+.arcade-card-copy strong { font-size: 15px; overflow-wrap: anywhere; }
+.arcade-card-copy small, .arcade-empty { color: var(--arcade-muted); font-size: 13px; }
+.arcade-empty { margin: 0; padding: 12px; border: 1px solid var(--arcade-line); }
+
+@media (max-width: 660px) {
+  .arcade-topline { flex-wrap: wrap; padding-block: 10px; }
+  .arcade-toolbar { justify-content: flex-start; }
+  .arcade-story { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .arcade-facts { padding: 10px 0 0; border: 0; border-block-start: 1px solid var(--arcade-line); }
+  .arcade-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .arcade-toolbar { gap: 5px; }
+  .arcade-toolbar button, .arcade-back { padding-inline: 7px; }
+}
+</style>
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #edf1ed;
+  --muted: #a2b5b7;
+  --ground: #101a20;
+  --panel: #16232b;
+  --socket: #0d151a;
+  --tile: #21323a;
+  --tile-hover: #2b4048;
+  --line: #334650;
+  --wire: #87a2a4;
+  --gold: #edc889;
+  --current: #ffdfa2;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 300px; color: var(--ink); background: var(--ground); }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; font: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--current); outline-offset: 3px; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--current); }
+.shell { width: min(1040px, calc(100% - 48px)); margin: auto; }
+main { padding: 26px 0 36px; }
+.lantern-console:fullscreen > * { width: min(1040px, 100%); margin-inline: auto; }
+.lantern-stage { position: relative; }
+.lantern-paused {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  background: #101a20de; color: var(--current); font-size: clamp(20px, 5vw, 29px); font-weight: 700;
+}
+.stage-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 0 0 14px; }
+.stage-header h1 { margin: 0; font-size: clamp(23px, 3vw, 32px); line-height: 1.25; font-weight: 670; }
+.stage-counter { flex: none; padding-bottom: 3px; color: var(--muted); font: 600 13px/1.5 var(--mono); }
+.workbench { display: grid; grid-template-columns: minmax(0, 590px) minmax(250px, 1fr); gap: 24px; align-items: start; }
+.instrument { min-width: 0; }
+.board-shell { padding: clamp(8px, 1.45vw, 14px); border: 1px solid var(--line); background: var(--panel); }
+.board {
+  display: grid; grid-template-columns: repeat(var(--size), 1fr);
+  grid-auto-rows: 1fr; gap: clamp(3px, .65vw, 7px);
+  aspect-ratio: 1; background: var(--socket); border: 1px solid var(--line); padding: clamp(5px, 1.15vw, 11px);
+}
+.cell { position: relative; min-width: 0; min-height: 0; }
+.reef {
+  border: 1px solid #263640;
+  background: #111e25;
+  overflow: hidden;
+}
+.reef::before, .reef::after { content: ""; position: absolute; left: 50%; top: 50%; }
+.reef::before { width: 144%; height: 1px; background: #223037; transform: translate(-50%,-50%) rotate(-45deg); box-shadow: 0 -12px #223037, 0 12px #223037, 0 -24px #223037, 0 24px #223037, 0 -36px #223037, 0 36px #223037; }
+.reef::after { width: 7%; aspect-ratio: 1; border-radius: 50%; background: #3b4c51; transform: translate(-50%,-50%); }
+.tile { --conductor: var(--wire); border: 1px solid #40555d; background: var(--tile); padding: 0; touch-action: manipulation; }
+.tile:hover { background: var(--tile-hover); }
+.tile:focus-visible { z-index: 2; outline-offset: 0; }
+.tile[data-hot="true"] { --conductor: var(--current); border-color: #7f6d4b; }
+.tile[data-fixed="true"] { cursor: default; background: #192930; }
+.tile[data-fixed="true"]::after { content: ""; position: absolute; right: 9%; bottom: 9%; width: 5%; aspect-ratio: 1; background: #8ca0a0; }
+.tile .plug { position: absolute; z-index: 1; left: 43%; top: 43%; width: 14%; height: 14%; background: var(--conductor); }
+.tile .wire { position: absolute; background: var(--conductor); border-radius: 1px; }
+.wire[data-port="北"] { left: 46%; width: 8%; top: 0; height: 52%; }
+.wire[data-port="东"] { left: 49%; width: 51%; top: 46%; height: 8%; }
+.wire[data-port="南"] { left: 46%; width: 8%; top: 49%; height: 51%; }
+.wire[data-port="西"] { left: 0; width: 52%; top: 46%; height: 8%; }
+.tile[data-hot="true"] .wire::after { content: ""; position: absolute; inset: 1px; background: #fff1cb80; }
+.tile .device {
+  position: absolute; z-index: 1; left: 29%; top: 29%; width: 42%; height: 42%;
+  display: grid; place-items: center; border: 2px solid var(--conductor); background: #1b2b32; color: var(--conductor);
+}
+.tile[data-role="source"] .device { border-radius: 50%; background: #4d402f; }
+.tile[data-role="source"] .device::after { content: ""; width: 41%; height: 56%; background: currentColor; clip-path: polygon(49% 0, 97% 0, 62% 35%, 95% 35%, 27% 100%, 43% 55%, 9% 55%); }
+.tile[data-role="lamp"] .device { border-radius: 50% 50% 32% 32%; }
+.tile[data-role="lamp"] .device::after { content: ""; width: 42%; height: 42%; border-radius: 50%; background: currentColor; }
+.tile[data-hot="true"][data-role="lamp"] .device { color: #fff2ca; background: #655036; }
+.board-note { margin: 12px 0 0; min-height: 1.55em; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.board-note[data-complete="true"] { color: var(--current); font-weight: 670; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.control { min-height: 39px; padding: 4px 12px; border: 1px solid #52636a; background: transparent; }
+.control:hover:not(:disabled) { background: #2a3b42; border-color: #a7b5ad; }
+.control:disabled { color: #9aa8aa; border-color: #34464b; }
+.control.primary { color: #181d1c; background: var(--gold); border-color: var(--gold); font-weight: 700; }
+.control.primary:hover { background: #ffe1a7; border-color: #ffe1a7; }
+.side { min-width: 0; border-top: 1px solid var(--line); }
+.coast { display: block; width: 100%; height: auto; aspect-ratio: 2.17; image-rendering: pixelated; background: #132c36; border-bottom: 1px solid var(--line); }
+.dispatch { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.dispatch p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.dispatch-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 7px; }
+.dispatch-heading h3 { margin: 0; font-size: 15px; font-weight: 720; }
+.readings { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0; padding-top: 12px; }
+.readings div { padding: 0 4px 0 0; min-width: 0; }
+.readings dt { color: var(--muted); font-size: 13px; margin-bottom: 5px; }
+.readings dd { margin: 0; white-space: nowrap; font: 650 clamp(17px, 2vw, 23px)/1.2 var(--mono); color: var(--ink); }
+.readings dd[data-lit="true"] { color: var(--current); }
+.solved-count { flex: none; color: var(--muted); font: 600 13px/1.2 var(--mono); }
+.stage-counter, .readings dd, .solved-count, .level-number { font-variant-numeric: tabular-nums; }
+.levels { display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 6px 13px; }
+.level {
+  min-height: 37px; min-width: 0; padding: 6px 4px; display: flex; gap: 7px; align-items: center;
+  border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left;
+  white-space: nowrap; font-size: 13px; color: var(--muted);
+}
+.level:hover { color: var(--ink); background: var(--panel); }
+.level[aria-current="step"] { color: var(--ink); border-color: var(--gold); }
+.level .level-number { color: var(--muted); font: 650 13px/1 var(--mono); }
+.level .is-done { margin-left: auto; }
+.level .is-done[data-complete="true"] { width: 6px; height: 10px; margin-right: 3px; border: solid var(--gold); border-width: 0 1px 1px 0; transform: rotate(42deg) translate(-2px,-1px); }
+.legend { display: flex; flex-wrap: wrap; gap: 9px 16px; align-items: center; font-size: 13px; color: var(--muted); }
+.legend span[data-icon]::before { content: attr(data-icon); padding-right: 4px; color: var(--gold); }
+.help { font-size: 13px; color: var(--muted); margin: 12px 0 0; line-height: 1.6; }
+@media (max-width: 740px) {
+  .shell { width: min(530px, calc(100% - 32px)); }
+  main { padding-top: 19px; }
+  .workbench { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .side { border-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tile { transition: background-color .12s ease, border-color .12s ease; }
+}
+</style>
+<div class="shell lantern-console" id="lantern-console">
+  <header id="page-chrome"></header>
+  <main class="lantern-stage" aria-label="灯塔回路">
+    <div id="lantern-content">
+      <div class="stage-header">
+        <h1 id="stage-name">微光栈桥</h1>
+        <span id="stage-counter" class="stage-counter"></span>
+      </div>
+      <div class="workbench">
+        <section class="instrument" aria-label="回路操作台">
+          <div class="board-shell">
+            <div class="board" id="board" role="group" aria-describedby="controls" aria-label="回路棋盘"></div>
+          </div>
+          <p class="board-note" id="status" role="status"></p>
+          <div class="actions">
+            <button class="control" type="button" id="undo">撤销</button>
+            <button class="control" type="button" id="restart">重开本关</button>
+            <button class="control primary" type="button" id="next" hidden>下一关 →</button>
+          </div>
+        </section>
+        <aside class="side" aria-label="航站信息">
+          <canvas class="coast" id="coast" width="384" height="176" aria-hidden="true"></canvas>
+          <section class="dispatch">
+            <div class="dispatch-heading"><h3>接线目标</h3></div>
+            <p id="objective"></p>
+            <dl class="readings">
+              <div><dt>信标</dt><dd id="lamps"></dd></div>
+              <div><dt>未对齐端口</dt><dd id="faults"></dd></div>
+              <div><dt>旋转次数</dt><dd id="moves"></dd></div>
+            </dl>
+          </section>
+          <section class="dispatch">
+            <div class="dispatch-heading"><h3>关卡</h3><span class="solved-count" id="solved-count"></span></div>
+            <nav class="levels" id="levels" aria-label="选择关卡"></nav>
+          </section>
+          <section class="dispatch">
+            <div class="legend" aria-label="棋盘图例">
+              <span data-icon="ϟ">电源</span><span data-icon="○">信标</span><span data-icon="▪">固定螺栓</span>
+            </div>
+            <p class="help" id="controls">点击或触碰旋转。键盘用方向键选格，空格或回车旋转，Z 撤销。</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+    <div id="lantern-paused" class="lantern-paused" role="status" hidden>游戏暂停</div>
+  </main>
+</div>
+<section class="shell" id="page-details" aria-label="游戏介绍与推荐"></section>
+<script>
+'use strict';
+
+const directions = [
+  {label:'北', row:-1, col:0, bit:1, back:4},
+  {label:'东', row:0, col:1, bit:2, back:8},
+  {label:'南', row:1, col:0, bit:4, back:1},
+  {label:'西', row:0, col:-1, bit:8, back:2},
+];
+
+const charts = [
+  {
+    name:'微光栈桥', size:4, seed:23, lamps:[3,14], fixed:[4],
+    instruction:'把栈桥的两座信标接到电源上。',
+    routes:[[4,5,6,2,3],[5,9,10,14]],
+  },
+  {
+    name:'雾中岬角', size:4, seed:38, lamps:[3,14,15], fixed:[0],
+    instruction:'借三通把信号分给岬角的三座信标。',
+    routes:[[0,1,5,4,8,12,13,9,10,11,15],[5,6,7,3],[10,14]],
+  },
+  {
+    name:'回风坡', size:5, seed:49, lamps:[1,12,18,24], fixed:[10,16],
+    instruction:'沿山坡接通支路。带角点标记的导线不可旋转。',
+    routes:[[10,11,6,7,2,3,8,13,14,19,24],[11,16,21,22,17,18],[6,5,0,1],[13,12]],
+  },
+  {
+    name:'暗礁信标', size:5, seed:56, lamps:[0,3,16,24], fixed:[21,8],
+    instruction:'这座礁岛有闭环，导线两端对齐后才能点亮全部信标。',
+    routes:[[21,20,15,10,11,6,7,8,13,12,11],[7,2,1,0],[8,9,4,3],[13,18,19,24],[12,17,16]],
+  },
+  {
+    name:'潮门深井', size:6, seed:71, lamps:[17,29,32,35], fixed:[30,25,9],
+    instruction:'从潮门底部接线，让光绕过井壁并分向四座信标。',
+    routes:[[30,31,25,19,13,14,8,9,10,16,15,21,22,28,34,35],[13,12,6,0,1,2,3,4,5,11,17],
+      [19,20,26,25],[9,3],[21,27,33,32],[22,23,29],[14,20]],
+  },
+  {
+    name:'主灯天台', size:6, seed:86, lamps:[17,23,35], fixed:[18,7,28],
+    instruction:'接上主灯的所有支路与闭环，让群岛重新通航。',
+    routes:[[18,19,13,7,6,0,1,2,8,9,3,4,5,11,17],[19,25,24,30,31,32,26,20,21,15,16,10,11],
+      [13,14,8],[21,27,33,34,28,29,35],[27,28],[14,20],[28,22,23]],
+  },
+];
+
+function nextCell(index, direction, size) {
+  const row = Math.floor(index / size) + direction.row;
+  const col = index % size + direction.col;
+  if (row < 0 || row >= size || col < 0 || col >= size) return -1;
+  return row * size + col;
+}
+
+function makeLevel(chart) {
+  const masks = Array(chart.size ** 2).fill(0);
+  for (const route of chart.routes) {
+    for (let i = 1; i < route.length; i++) {
+      const first = route[i - 1];
+      const last = route[i];
+      const direction = directions.find(turn => nextCell(first, turn, chart.size) === last);
+      if (!direction) throw new Error('Non-adjacent route tiles in ' + chart.name);
+      masks[first] |= direction.bit;
+      masks[last] |= direction.back;
+    }
+  }
+  const source = chart.routes[0][0];
+  const fixed = new Set(chart.fixed);
+  const lamps = new Set([...chart.lamps].sort((a,b) => a - b));
+  const start = masks.map((mask,index) => {
+    if (!mask || fixed.has(index)) return 0;
+    let value = Math.imul(index + chart.seed, 0x45d9f3b);
+    value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+    return (value ^ (value >>> 16)) & 3;
+  });
+  return {...chart, masks, start, source, fixed, lamps};
+}
+
+const levels = charts.map(makeLevel);
+const STORAGE = 'lantern-loop:v1';
+const byId = id => document.getElementById(id);
+const board = byId('board');
+const stageButtons = [];
+
+function readGame() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE));
+    if (saved?.version === 1 && Array.isArray(saved.sessions)) return saved;
+  } catch {}
+  return {version:1, stage:0, sessions:[]};
+}
+
+const saved = readGame();
+const sessions = levels.map((level,index) => {
+  const stored = saved.sessions[index];
+  const turns = stored?.turns;
+  const usable = Array.isArray(turns) && turns.length === level.masks.length &&
+    turns.every((value,i) => Number.isInteger(value) && value >= 0 && value < 4 &&
+      ((level.masks[i] && !level.fixed.has(i)) || value === 0));
+  const moves = Number.isSafeInteger(stored?.moves) && stored.moves >= 0 ? stored.moves : 0;
+  const best = Number.isSafeInteger(stored?.best) && stored.best > 0 ? stored.best : null;
+  return {turns: usable ? turns.slice() : level.start.slice(), moves: usable ? moves : 0, best, history:[]};
+});
+let stage = Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage < levels.length ? saved.stage : 0;
+let active = 0;
+let tileButtons = [];
+let harborState = '';
+let paused = false;
+let previousFocus;
+let onState = () => {};
+
+function report(cue) {
+  onState({
+    paused, cue,
+    solved: board.dataset.complete === 'true',
+    completed: sessions.filter(session => session.best !== null).length,
+  });
+}
+
+window.lanternLoop = {
+  connect(listener) {
+    onState = listener;
+    report();
+  },
+  togglePause() {
+    const content = byId('lantern-content');
+    paused = !paused;
+    if (paused && content.contains(document.activeElement)) {
+      previousFocus = document.activeElement;
+      document.querySelector('[data-page-action="pause"]')?.focus();
+    }
+    content.inert = paused;
+    byId('lantern-paused').hidden = !paused;
+    report();
+    if (!paused) {
+      previousFocus?.focus({preventScroll: true});
+      previousFocus = undefined;
+    }
+  },
+};
+
+function save() {
+  try {
+    const data = sessions.map(({turns,moves,best}) => ({turns,moves,best}));
+    localStorage.setItem(STORAGE, JSON.stringify({version:1, stage, sessions:data}));
+  } catch {}
+}
+
+function rotateMask(mask, count) {
+  return ((mask << count) | (mask >> (4 - count))) & 15;
+}
+
+function trace(level, turns) {
+  const masks = level.masks.map((mask,i) => rotateMask(mask, turns[i]));
+  const connected = new Set([level.source]);
+  const queue = [level.source];
+  for (let i = 0; i < queue.length; i++) {
+    const cell = queue[i];
+    for (const direction of directions) {
+      if (!(masks[cell] & direction.bit)) continue;
+      const neighbor = nextCell(cell, direction, level.size);
+      if (neighbor !== -1 && (masks[neighbor] & direction.back) && !connected.has(neighbor)) {
+        connected.add(neighbor);
+        queue.push(neighbor);
+      }
+    }
+  }
+  let faults = 0;
+  let cells = 0;
+  masks.forEach((mask,cell) => {
+    if (!mask) return;
+    cells++;
+    for (const direction of directions) {
+      if (!(mask & direction.bit)) continue;
+      const neighbor = nextCell(cell, direction, level.size);
+      if (neighbor === -1 || !(masks[neighbor] & direction.back)) faults++;
+    }
+  });
+  const lit = [...level.lamps].filter(cell => connected.has(cell)).length;
+  return {masks, connected, faults, lit, complete:faults === 0 && connected.size === cells && lit === level.lamps.size};
+}
+
+function text(id, value) {
+  const node = byId(id);
+  if (node.textContent !== value) node.textContent = value;
+}
+
+function syncButtons() {
+  const solved = sessions.filter(session => session.best !== null).length;
+  text('solved-count', '已完成 ' + solved + ' / ' + levels.length);
+  stageButtons.forEach((button,index) => {
+    if (index === stage) button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+    button.lastElementChild.dataset.complete = String(sessions[index].best !== null);
+    button.setAttribute('aria-label', '第 ' + (index + 1) + ' 关，' + levels[index].name +
+      (sessions[index].best === null ? '' : '，已完成'));
+  });
+}
+
+function paint(cue) {
+  const wasComplete = board.dataset.complete === 'true';
+  const level = levels[stage];
+  const session = sessions[stage];
+  const result = trace(level, session.turns);
+  const poweredBeacons = [...level.lamps].map(cell => result.connected.has(cell));
+  const scene = poweredBeacons.map(Number).join('');
+  if (scene !== harborState) {
+    drawHarbor(byId('coast'), false, poweredBeacons);
+    harborState = scene;
+  }
+  if (result.complete && session.moves > 0 && (session.best === null || session.moves < session.best)) {
+    session.best = session.moves;
+  }
+  board.dataset.complete = String(result.complete);
+  tileButtons.forEach((tile,index) => {
+    if (!tile) return;
+    const mask = result.masks[index];
+    const hot = result.connected.has(index);
+    const fixed = level.fixed.has(index);
+    const role = index === level.source ? '电源' : level.lamps.has(index) ? '信标' : '导线';
+    tile.dataset.hot = String(hot);
+    tile.tabIndex = index === active ? 0 : -1;
+    if (tile.dataset.mask !== String(mask)) {
+      tile.dataset.mask = String(mask);
+      for (const wire of tile.querySelectorAll('.wire')) {
+        wire.hidden = !(mask & Number(wire.dataset.bit));
+      }
+    }
+    const coord = '第 ' + (Math.floor(index / level.size) + 1) + ' 行，第 ' + (index % level.size + 1) + ' 列';
+    const ports = directions.filter(direction => mask & direction.bit).map(direction => direction.label).join('、');
+    tile.setAttribute('aria-label', coord + '，' + role + '，接' + ports +
+      (fixed ? '，固定' : '') + (hot ? '，已接通' : ''));
+  });
+  text('lamps', result.lit + ' / ' + level.lamps.size);
+  byId('lamps').dataset.lit = String(result.lit === level.lamps.size);
+  text('faults', String(result.faults));
+  text('moves', String(session.moves));
+  const status = byId('status');
+  status.dataset.complete = String(result.complete);
+  const next = byId('next');
+  next.hidden = !result.complete || sessions.every(item => item.best !== null);
+  if (result.complete) {
+    text('status', (next.hidden ? '六座航站全部点亮。' : '回路接通，本关完成。') + ' 用了 ' + session.moves + ' 次旋转。');
+  } else if (result.faults === 0) {
+    text('status', '所有端口已对齐。还有支路需要接到电源。');
+  } else {
+    text('status', '转动导线，让每个端口接上相邻的一格。');
+  }
+  byId('undo').disabled = session.history.length === 0;
+  syncButtons();
+  report(cue && result.complete && !wasComplete ? 'solved' : cue);
+}
+
+function focusTile(index, focus) {
+  if (tileButtons[active]) tileButtons[active].tabIndex = -1;
+  active = index;
+  tileButtons[index].tabIndex = 0;
+  if (focus) tileButtons[index].focus({preventScroll:true});
+}
+
+function rotate(index) {
+  if (paused) return;
+  const level = levels[stage];
+  if (level.fixed.has(index)) {
+    report('blocked');
+    return;
+  }
+  const session = sessions[stage];
+  session.history.push(index);
+  session.turns[index] = (session.turns[index] + 1) & 3;
+  session.moves++;
+  paint('shift');
+  save();
+}
+
+function changeStage(index, focus = false) {
+  if (paused) return;
+  stage = index;
+  const level = levels[index];
+  board.style.setProperty('--size', level.size);
+  text('stage-name', level.name);
+  text('stage-counter', (index + 1) + ' / ' + levels.length);
+  text('objective', level.instruction);
+  const cells = level.masks.map((mask,cell) => {
+    if (!mask) {
+      const reef = document.createElement('span');
+      reef.className = 'cell reef';
+      reef.setAttribute('aria-hidden','true');
+      return reef;
+    }
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'cell tile';
+    tile.dataset.index = String(cell);
+    tile.dataset.fixed = String(level.fixed.has(cell));
+    if (cell === level.source) tile.dataset.role = 'source';
+    else if (level.lamps.has(cell)) tile.dataset.role = 'lamp';
+    for (const direction of directions) {
+      const wire = document.createElement('span');
+      wire.className = 'wire';
+      wire.dataset.port = direction.label;
+      wire.dataset.bit = String(direction.bit);
+      tile.append(wire);
+    }
+    const plug = document.createElement('span');
+    plug.className = tile.dataset.role ? 'device' : 'plug';
+    tile.append(plug);
+    return tile;
+  });
+  tileButtons = cells.map((cell,index) => level.masks[index] ? cell : null);
+  board.replaceChildren(...cells);
+  active = level.masks.findIndex((mask,i) => mask && !level.fixed.has(i));
+  paint();
+  if (focus) focusTile(active,true);
+  save();
+}
+
+function undo() {
+  if (paused) return;
+  const session = sessions[stage];
+  const index = session.history.pop();
+  if (index === undefined) return;
+  session.turns[index] = (session.turns[index] + 3) & 3;
+  session.moves--;
+  paint('move');
+  save();
+}
+
+function restart() {
+  if (paused) return;
+  const session = sessions[stage];
+  session.turns = levels[stage].start.slice();
+  session.moves = 0;
+  session.history = [];
+  paint('move');
+  save();
+}
+
+function showNext() {
+  for (let offset = 1; offset <= levels.length; offset++) {
+    const index = (stage + offset) % levels.length;
+    if (sessions[index].best === null) {
+      changeStage(index,true);
+      return;
+    }
+  }
+}
+
+for (const [index,level] of levels.entries()) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'level';
+  const number = document.createElement('span');
+  number.className = 'level-number';
+  number.textContent = String(index + 1);
+  const check = document.createElement('span');
+  check.className = 'is-done';
+  check.setAttribute('aria-hidden','true');
+  button.append(number,level.name,check);
+  button.addEventListener('click',() => changeStage(index));
+  byId('levels').append(button);
+  stageButtons.push(button);
+}
+
+board.addEventListener('click', event => {
+  const button = event.target.closest('.tile');
+  if (!button || paused) return;
+  const index = Number(button.dataset.index);
+  focusTile(index,false);
+  rotate(index);
+});
+board.addEventListener('focusin', event => {
+  if (event.target.matches('.tile')) focusTile(Number(event.target.dataset.index),false);
+});
+board.addEventListener('keydown', event => {
+  if (paused) return;
+  const index = ['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(event.key);
+  if (index !== -1) {
+    event.preventDefault();
+    const level = levels[stage];
+    let next = nextCell(active,directions[index],level.size);
+    while (next !== -1 && !tileButtons[next]) next = nextCell(next,directions[index],level.size);
+    if (next !== -1) focusTile(next,true);
+  } else if (event.key.toLowerCase() === 'z' && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    undo();
+  }
+});
+byId('undo').addEventListener('click',undo);
+byId('restart').addEventListener('click',restart);
+byId('next').addEventListener('click',showNext);
+changeStage(stage);
+
+function drawHarbor(canvas, poster = false, beacons = []) {
+  const view = document.createElement('canvas');
+  view.width = 384;
+  view.height = 192;
+  const ctx = view.getContext('2d');
+  const pixel = (color,x,y,w=1,h=1) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+  };
+  function land(color, coords) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(...coords[0]);
+    for (const coord of coords.slice(1)) ctx.lineTo(...coord);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const strength = poster ? 1 : beacons.filter(Boolean).length / Math.max(1, beacons.length);
+  const showBeam = strength > 0;
+  const lantern = strength === 1 ? '#fff0b0' : '#e5b873';
+  const sample = value => ((Math.imul(value + 37, 1597334677) ^ Math.imul(value + 91, 2654435761)) >>> 0) / 4294967296;
+  pixel('#152832',0,0,384,192);
+  const sky = ['#14232c','#152630','#182c35','#1b313a','#1f3942','#24424a','#2a4c52','#34575b'];
+  sky.forEach((color,i)=>pixel(color,0,i*13,384,13));
+  for (let i=0;i<75;i++) {
+    const x = Math.floor(sample(i * 35) * 384);
+    const y = Math.floor(sample(i * 29 + 4) * 100);
+    pixel(i%6===0 ? '#9aa49c' : '#58777a', x,y,i%13===0 ? 2 : 1);
+  }
+  for (let y=-18;y<=18;y++) {
+    const reach = Math.round(Math.sqrt(18*18-y*y));
+    pixel('#e3c58f',313-reach,52+y,reach*2,1);
+  }
+  pixel('#bdab86',309,45,10,2);
+  pixel('#bdab86',315,56,8,2);
+  pixel('#bdab86',304,58,7,2);
+  const hills = [[0,99],[38,90],[72,103],[123,85],[151,102],[184,91],[222,106],[246,94],[284,109],[311,97],[351,104],[384,92]];
+  land('#274149',[...hills,[384,134],[0,134]]);
+  land('#20363e',[[0,119],[37,118],[68,108],[108,122],[158,105],[201,127],[236,113],[287,129],[330,112],[384,124],[384,150],[0,150]]);
+  pixel('#172e37',0,129,384,63);
+  pixel('#1e3940',0,129,384,4);
+  for(let i=0;i<111;i++) {
+    const x = 3 + sample(i*75) * 378;
+    const y = 131 + sample(i*39+4) * 60;
+    pixel(i%8===0 ? '#486463' : '#345159',x,y,2+sample(i*31+11)*14,1);
+  }
+
+  const lighthouseX = 280;
+  if (showBeam) {
+    ctx.globalAlpha = poster ? .32 : .12 + .29 * strength;
+    land('#e6b675',[[lighthouseX+1,80],[384,67-16*strength],[384,75],[lighthouseX+1,87]]);
+    land('#f0bc7e',[[lighthouseX-1,81],[lighthouseX-96*strength,77-8*strength],
+      [lighthouseX-122*strength,78-4*strength],[lighthouseX-1,86]]);
+    ctx.globalAlpha = 1;
+  }
+
+  const island = [[172,174],[192,160],[216,162],[237,147],[260,143],[272,134],[297,132],[316,135],[338,148],[360,150],[384,142],[384,192],[172,192]];
+  land('#162830',island);
+  land('#31464b',[[186,175],[217,166],[244,151],[277,137],[296,137],[319,142],[351,157],[384,150],[384,156],[353,167],[315,158],[265,158],[225,177]]);
+  land('#20363c',[[227,192],[244,169],[276,162],[314,158],[333,173],[353,181],[384,169],[384,192]]);
+  for(let i=0;i<36;i++) {
+    const x=204+sample(i*24)*182;
+    const y=151+sample(i*55)*41;
+    if(y>149+Math.abs(x-287)*.16) pixel(i%5===0?'#72796a':'#435950',x,y,1+sample(i*83)*7,1);
+  }
+  for (let y=86;y<142;y++) {
+    const half=6+Math.floor((y-86)/9);
+    const band=y>=101&&y<111 || y>=126&&y<134;
+    pixel('#152630',lighthouseX-half-1,y,half*2+3);
+    pixel(band?'#7b574b':'#b8b09a',lighthouseX-half,y,half*2+1);
+    pixel(band?'#aa7256':'#e1d0a3',lighthouseX-half+1,y,half-1);
+  }
+  pixel('#243a40',lighthouseX-12,137,25,5);
+  pixel('#6b7c6b',lighthouseX-10,137,21,2);
+  pixel('#2d3738',lighthouseX-13,83,27,6);
+  pixel('#927b61',lighthouseX-13,88,27,2);
+  pixel('#182b35',lighthouseX-10,74,21,12);
+  pixel(showBeam ? '#d0935d' : '#34484b',lighthouseX-8,76,17,8);
+  if (showBeam) {
+    pixel('#e4b875',lighthouseX-7,77,14,6);
+    const core = strength === 1 ? 7 : 1 + 4 * strength;
+    pixel(lantern,lighthouseX-core/2,78,core,4);
+  }
+  for(const x of [lighthouseX-7,lighthouseX+7]) pixel(showBeam ? '#6a483c' : '#263b44',x,76,1,9);
+  for(let step=0;step<6;step++) pixel(step<2?'#a5725a':'#63504d',lighthouseX-(step*2+2),68+step,step*4+5);
+  pixel('#b7a079',lighthouseX,62,1,6);
+  pixel('#57615c',lighthouseX-2,113,4,8);
+  pixel('#3b5350',lighthouseX-3,132,6,7);
+  pixel(showBeam ? lantern : '#41575a',lighthouseX-1,114,2,5);
+  pixel('#83a096',lighthouseX-2,134,1,5);
+  for(let i=0;i<22;i++) {
+    const x=221+sample(i*19)*117;
+    const y=144+Math.abs(x-277)*.27;
+    pixel('#121f25',x,y-5,2,5);
+    pixel('#517266',x-2,y-4,5,2);
+  }
+
+  if (!poster) {
+    ctx.globalAlpha = (1 - strength) * .25;
+    pixel('#07121a',0,0,384,192);
+    ctx.globalAlpha = 1;
+    const stations = [
+      {x:53,y:151,color:'#f0b686',roof:4,mast:10},
+      {x:107,y:145,color:'#ffe2a3',roof:7,mast:13},
+      {x:164,y:153,color:'#b4ebd3',roof:5,mast:9},
+      {x:222,y:156,color:'#f1c2a3',roof:7,mast:13},
+    ];
+    const stationSlots = beacons.length === 2 ? [1,3] : beacons.length === 3 ? [0,2,3] : [0,1,2,3];
+    beacons.forEach((lit,index) => {
+      const {x,y,color,roof,mast} = stations[stationSlots[index]];
+      pixel('#192f36',x-12,y,24,3);
+      pixel('#3e5758',x-8,y-1,16,2);
+      pixel('#243b42',x-2,y-mast,5,mast);
+      pixel('#395358',x-roof/2-1,y-mast-1,roof+2,3);
+      pixel('#192a33',x-roof/2-1,y-mast-6,roof+2,6);
+      pixel('#526866',x-roof/2,y-mast-7,roof,2);
+      if (lit) {
+        ctx.globalAlpha = .38;
+        land(color,[[x-2,y-mast-4],[x-16,y-mast-8],[x-17,y-mast-4],[x-2,y-mast-2]]);
+        land(color,[[x+2,y-mast-4],[x+16,y-mast-8],[x+17,y-mast-4],[x+2,y-mast-2]]);
+        pixel(color,x-6,y+4,13,1);
+        pixel(color,x-3,y+7,7,1);
+        ctx.globalAlpha = 1;
+        pixel(color,x-roof/2,y-mast-5,roof,4);
+        pixel('#fff2c4',x-1,y-mast-4,2,2);
+      } else {
+        pixel('#425c62',x-roof/2,y-mast-4,roof,2);
+      }
+    });
+  }
+  if(poster) {
+    const trace = [[203,175],[203,160],[219,160],[219,173],[243,173],[243,154],[261,154],[261,165],[280,165],[280,145]];
+    for(let i=1;i<trace.length;i++) {
+      const [x,y]=trace[i-1], [nx,ny]=trace[i];
+      pixel('#2a3738',Math.min(x,nx)-2,Math.min(y,ny)-2,Math.abs(nx-x)+5,Math.abs(ny-y)+5);
+    }
+    for(let i=1;i<trace.length;i++) {
+      const [x,y]=trace[i-1], [nx,ny]=trace[i];
+      pixel('#b98b62',Math.min(x,nx)-1,Math.min(y,ny)-1,Math.abs(nx-x)+3,Math.abs(ny-y)+3);
+      pixel('#f1c785',Math.min(x,nx),Math.min(y,ny),Math.abs(nx-x)+1,Math.abs(ny-y)+1);
+    }
+    for(const [x,y] of [[203,175],[219,160],[243,173],[261,154],[280,145]]) {
+      pixel('#3c4242',x-3,y-3,7,7);
+      pixel('#f3c483',x-2,y-2,5,5);
+      pixel('#ffe2a5',x-1,y-1,3,3);
+    }
+    for(let x=0;x<194;x+=2) {
+      ctx.globalAlpha=(194-x)/194*.67;
+      pixel('#0d1720',x,0,2,192);
+    }
+    ctx.globalAlpha=1;
+  }
+  const target = canvas.getContext('2d');
+  target.imageSmoothingEnabled = false;
+  target.drawImage(view,0,0,canvas.width,canvas.height);
+}
+
+</script>
+<script id="catalog-data" type="application/json">[{"id":"frostberry-duo","title":"霜果特攻队","subtitle":"FROSTBERRY DUO","description":"踩雪球登高，借反弹打出连击。单人或带上搭档，闯过五章五十关，挑战五位原创首领。","genre":"arcade","tags":["本地双人","雪球连击","像素风"],"players":"单人 / 双人同屏","cover":"assets/frostberry-cover.webp","launch":"play.html","controls":["1P · A / D 移动，W 跳跃，S 下落，F 攻击","2P · ← / → 移动，↑ 跳跃，↓ 下落，/ 攻击","Esc 暂停，M 切换声音"]},{"id":"lantern-loop","title":"灯塔回路","subtitle":"LANTERN LOOP","description":"转动导线，把光送过雾中岬角和暗礁。六个手工关卡，从栈桥支路一路接到群岛主灯。","genre":"puzzle","tags":["接线解谜","六个手工关卡","触屏支持"],"players":"单人","cover":"games/lantern-loop/cover.webp","launch":"games/lantern-loop/index.html","controls":["点击或轻触格子旋转导线","方向键选格，空格或回车旋转","Z 撤销，也可随时重开本关"]},{"id":"refraction-archive","title":"折光档案馆","subtitle":"REFRACTION ARCHIVE","description":"把光接成桥，翻折回廊，用齿轮升降栈道。与纸鸟白栖接力，重新接通八间原创档案室。","genre":"puzzle","tags":["空间解谜","八间谜题室","双角色协作"],"players":"单人","cover":"games/refraction-archive/cover.webp","launch":"games/refraction-archive/index.html","controls":["点格子移动，拖动地面或空白处自由旋转","R 转镜，E 调影栅，V 对位，H 翻折，L 升降，T 回转，G 转齿轮","[ / ] 旋转视角，0 复位，方向键行走，C 切换角色，Z 撤销"]}]</script>
+<script>
+(() => {
+  // library-history.mjs
+  var libraryProgressKey = "arcade-catalog-v1";
+  var launchPrefix = libraryProgressKey + ":recent:";
+  function readGameLaunch(id) {
+    try {
+      const saved = localStorage.getItem(launchPrefix + id);
+      if (!saved?.trim()) return void 0;
+      const at = Number(saved);
+      if (Number.isFinite(new Date(at).getTime())) return at;
+    } catch {
+    }
+    return void 0;
+  }
+  function recordGameLaunch(id) {
+    const at = Math.max(Date.now(), readGameLaunch(id) ?? -Infinity);
+    try {
+      localStorage.setItem(launchPrefix + id, String(at));
+    } catch {
+    }
+    return at;
+  }
+  function isGameLaunchClick(event) {
+    const link = event.currentTarget;
+    return !event.defaultPrevented && !event.altKey && link.hasAttribute("href") && !link.hasAttribute("download") && (event.type === "auxclick" ? event.button === 1 : event.button === 0);
+  }
+
+  // arcade-page.mjs
+  var genreNames = /* @__PURE__ */ new Map([
+    ["arcade", "街机"],
+    ["puzzle", "益智"],
+    ["strategy", "策略"],
+    ["action", "动作"],
+    ["multiplayer", "多人"]
+  ]);
+  var notes = {
+    move: [[0, 415, 0.13, 0.075]],
+    shift: [[0, 349, 0.15, 0.07], [0.035, 523, 0.17, 0.045]],
+    blocked: [[0, 196, 0.13, 0.06]],
+    solved: [[0, 392, 0.28, 0.065], [0.095, 523, 0.29, 0.07], [0.18, 659, 0.31, 0.062], [0.26, 784, 0.4, 0.052]]
+  };
+  function defaultStorage() {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+  function element(tag, className, label) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (label !== void 0) node.textContent = label;
+    return node;
+  }
+  function catalogUrl(value, base, image = false) {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value.trim(), base);
+      if (url.username || url.password) return "";
+      if (base.protocol === "file:" && url.protocol === "file:" && url.host === base.host) return url.href;
+      if (url.protocol === "https:" || url.protocol === "http:" && url.origin === base.origin) return url.href;
+      if (image && /^data:image\/(?:avif|gif|jpeg|png|webp);base64,/i.test(value.trim())) return url.href;
+    } catch {
+    }
+    return "";
+  }
+  function relatedGames(game, base, catalog) {
+    const seen = /* @__PURE__ */ new Set([game.id]);
+    const related = [];
+    for (const entry of catalog) {
+      if (typeof entry?.id !== "string" || !entry.id || seen.has(entry.id)) continue;
+      const title = typeof entry.title === "string" ? entry.title.trim() : "";
+      const launch = catalogUrl(entry.launch, base);
+      if (!title || !launch || launch.split("#", 1)[0] === document.baseURI.split("#", 1)[0]) continue;
+      seen.add(entry.id);
+      related.push({ ...entry, title, launch, cover: catalogUrl(entry.cover, base, true) });
+    }
+    return related.sort((a, b) => Number(b.genre === game.genre) - Number(a.genre === game.genre)).slice(0, 3);
+  }
+  function readCatalog() {
+    try {
+      const value = JSON.parse(document.getElementById("catalog-data")?.textContent ?? "[]");
+      if (Array.isArray(value)) return value;
+    } catch {
+    }
+    return [];
+  }
+  function recommendation(game) {
+    const item = element("li");
+    const link = element("a", "arcade-card");
+    link.href = game.launch;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const record = (event) => {
+      if (isGameLaunchClick(event)) recordGameLaunch(game.id);
+    };
+    link.addEventListener("click", record);
+    link.addEventListener("auxclick", record);
+    if (game.cover) {
+      const cover = element("img", "arcade-cover");
+      cover.alt = "";
+      cover.loading = "lazy";
+      cover.decoding = "async";
+      cover.src = game.cover;
+      link.append(cover);
+    }
+    const caption = element("div", "arcade-card-copy");
+    caption.append(element("strong", "", game.title));
+    const meta = [genreNames.get(game.genre) ?? game.genre, game.players].filter((value) => typeof value === "string" && value).join(" · ");
+    if (meta) caption.append(element("small", "", meta));
+    link.append(caption);
+    item.append(link);
+    return item;
+  }
+  function mountDetails(section, game, homeHref, catalogBase) {
+    if (!section) return;
+    const story = element("section", "arcade-story");
+    story.setAttribute("aria-labelledby", "arcade-story-title");
+    const copy = element("div");
+    const title = element("h2", "", "故事背景");
+    title.id = "arcade-story-title";
+    copy.append(title, element("p", "", game.story));
+    const facts = element("dl", "arcade-facts");
+    for (const [label, value] of game.facts ?? []) {
+      const row = element("div");
+      row.append(element("dt", "", label), element("dd", "", value));
+      facts.append(row);
+    }
+    story.append(copy, facts);
+    const related = element("section", "arcade-related");
+    related.setAttribute("aria-labelledby", "arcade-related-title");
+    const top = element("div", "arcade-related-head");
+    const heading = element("h2", "", "推荐游戏");
+    heading.id = "arcade-related-title";
+    top.append(heading);
+    if (homeHref) {
+      const library = element("a", "arcade-library", "打开游戏库");
+      library.href = homeHref;
+      top.append(library);
+    }
+    related.append(top);
+    const base = catalogBase ? new URL(catalogBase, document.baseURI) : new URL(".", new URL(homeHref ?? ".", document.baseURI));
+    const entries = relatedGames(game, base, readCatalog());
+    if (entries.length) {
+      const grid = element("ul", "arcade-card-grid");
+      grid.setAttribute("role", "list");
+      grid.append(...entries.map(recommendation));
+      related.append(grid);
+    } else {
+      related.append(element("p", "arcade-empty", "游戏库暂时没有其他游戏。"));
+    }
+    section.replaceChildren(story, related);
+  }
+  function createCues(initiallyMuted) {
+    let context;
+    let output;
+    let muted = initiallyMuted;
+    function play(cue) {
+      const Audio = window.AudioContext ?? window.webkitAudioContext;
+      if (muted || !Object.hasOwn(notes, cue) || !Audio) return;
+      try {
+        if (!context) {
+          context = new Audio();
+          output = context.createGain();
+          output.connect(context.destination);
+        }
+        if (context.state === "suspended") context.resume().catch(() => {
+        });
+        const now = context.currentTime;
+        for (const [delay, frequency, duration, volume] of notes[cue]) {
+          const time = now + delay;
+          const voice = context.createOscillator();
+          const envelope = context.createGain();
+          voice.type = cue === "blocked" ? "triangle" : "sine";
+          voice.frequency.value = frequency;
+          envelope.gain.setValueAtTime(1e-4, time);
+          envelope.gain.exponentialRampToValueAtTime(volume, time + 0.012);
+          envelope.gain.exponentialRampToValueAtTime(1e-4, time + duration);
+          voice.connect(envelope);
+          envelope.connect(output);
+          voice.start(time);
+          voice.stop(time + duration);
+        }
+      } catch {
+      }
+    }
+    function setMuted(value) {
+      muted = value;
+      if (output) output.gain.value = muted ? 0 : 1;
+    }
+    return { play, setMuted };
+  }
+  function mountPageChrome({
+    game,
+    onPause,
+    achievements: achievements2 = [],
+    fullscreenTarget,
+    storage = defaultStorage(),
+    homeHref,
+    catalogBase
+  }) {
+    const header = document.getElementById("page-chrome");
+    if (!header) throw new Error("Missing #page-chrome");
+    header.innerHTML = `
+    <div class="arcade-topline">
+      <div class="arcade-brand">
+        <span class="arcade-mark" aria-hidden="true"></span>
+        <div><strong class="arcade-name"></strong><span class="arcade-subtitle"></span></div>
+      </div>
+      <div class="arcade-toolbar" role="group" aria-label="游戏工具">
+        <button type="button" data-page-action="sound" aria-label="声音" aria-keyshortcuts="M"></button>
+        <button type="button" data-page-action="pause" aria-keyshortcuts="Escape">暂停</button>
+        <button type="button" data-page-action="achievements" aria-haspopup="dialog" aria-controls="arcade-achievements">成就</button>
+        <button type="button" data-page-action="fullscreen">全屏</button>
+      </div>
+    </div>
+    <dialog id="arcade-achievements" class="arcade-achievements" aria-labelledby="arcade-achievements-title">
+      <div class="arcade-achievements-head">
+        <div><h2 id="arcade-achievements-title">成就</h2><p data-page-status="achievements"></p></div>
+        <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+      </div>
+      <ul class="arcade-unlocks" role="list"></ul>
+    </dialog>
+    <p class="arcade-toast" role="status"></p>`;
+    header.querySelector(".arcade-mark").textContent = game.icon ?? "◇";
+    header.querySelector(".arcade-name").textContent = game.title;
+    header.querySelector(".arcade-subtitle").textContent = game.subtitle;
+    if (homeHref) {
+      const home = element("a", "arcade-back", "← 游匣");
+      home.href = homeHref;
+      home.setAttribute("aria-label", "返回游匣游戏库");
+      header.querySelector(".arcade-toolbar").append(home);
+    }
+    mountDetails(document.getElementById("page-details"), game, homeHref, catalogBase);
+    const button = (name) => header.querySelector('[data-page-action="' + name + '"]');
+    const sound = button("sound");
+    const pause = button("pause");
+    const full = button("fullscreen");
+    const dialog = header.querySelector("dialog");
+    const progress = header.querySelector('[data-page-status="achievements"]');
+    const list = header.querySelector(".arcade-unlocks");
+    const toast = header.querySelector(".arcade-toast");
+    const prefix = game.id + ":arcade:v1:";
+    const muteKey = prefix + "muted";
+    const achievementKey = (id) => prefix + "achievement:" + id;
+    const read = (key) => {
+      try {
+        return storage?.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+    const save = (key, value) => {
+      try {
+        storage?.setItem(key, value);
+      } catch {
+      }
+    };
+    const achievementById = new Map(achievements2.map((item) => [item.id, item]));
+    const unlocked = new Set(achievements2.filter((item) => read(achievementKey(item.id)) === "1").map((item) => item.id));
+    let muted = read(muteKey) === "1";
+    let paused = false;
+    let solved = false;
+    let toastTimer;
+    const audio = createCues(muted);
+    function renderSound() {
+      sound.textContent = muted ? "声音关" : "声音开";
+      sound.title = (muted ? "打开声音" : "关闭声音") + "（M）";
+      sound.setAttribute("aria-pressed", String(!muted));
+    }
+    function toggleSound() {
+      muted = !muted;
+      save(muteKey, muted ? "1" : "0");
+      audio.setMuted(muted);
+      renderSound();
+      if (!muted) audio.play("move");
+    }
+    function renderAchievements() {
+      progress.textContent = "已解锁 " + unlocked.size + " / " + achievements2.length;
+      list.replaceChildren(...achievements2.map((item) => {
+        const card = element("li", "arcade-unlock");
+        const earned = unlocked.has(item.id);
+        card.dataset.unlocked = String(earned);
+        card.append(
+          element("h3", "", item.title ?? item.name),
+          element("p", "", item.description ?? item.condition),
+          element("small", "", earned ? "已解锁" : "未解锁")
+        );
+        return card;
+      }));
+    }
+    function trackUnlocks(ids, announce = false) {
+      let newest;
+      for (const id of ids) {
+        const item = achievementById.get(id);
+        if (!item || unlocked.has(id)) continue;
+        unlocked.add(id);
+        save(achievementKey(id), "1");
+        newest = item;
+      }
+      if (!newest) return;
+      renderAchievements();
+      if (announce) {
+        toast.textContent = "成就解锁 · " + (newest.title ?? newest.name);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.textContent = "";
+        }, 3200);
+      }
+    }
+    function update(state = {}) {
+      if (typeof state.paused === "boolean") paused = state.paused;
+      if (typeof state.solved === "boolean") solved = state.solved;
+      pause.textContent = paused ? "继续" : "暂停";
+      pause.title = paused ? "继续游戏（Esc）" : "暂停游戏（Esc）";
+      pause.disabled = !onPause || solved && !paused;
+      if (state.unlocked) trackUnlocks(state.unlocked);
+    }
+    function requestPause() {
+      if (!pause.disabled) onPause();
+    }
+    const syncFullscreen = () => {
+      const active = document.fullscreenElement === fullscreenTarget;
+      full.textContent = active ? "退出全屏" : "全屏";
+      full.setAttribute("aria-pressed", String(active));
+    };
+    full.hidden = !document.fullscreenEnabled || !fullscreenTarget?.requestFullscreen;
+    fullscreenTarget?.classList.add("arcade-fullscreen-target");
+    full.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement === fullscreenTarget) await document.exitFullscreen();
+        else await fullscreenTarget.requestFullscreen();
+      } catch {
+      }
+    });
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    sound.addEventListener("click", toggleSound);
+    pause.addEventListener("click", requestPause);
+    button("achievements").addEventListener("click", () => {
+      if (!dialog.open) dialog.showModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (dialog.open || target.closest?.("dialog,input,select,textarea") || target.isContentEditable) return;
+      if (event.code === "KeyM" || event.key?.toLowerCase() === "m") {
+        event.preventDefault();
+        toggleSound();
+      }
+      if (event.key === "Escape" && !document.fullscreenElement && !pause.disabled) {
+        event.preventDefault();
+        requestPause();
+      }
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.storageArea !== storage || event.newValue !== "1" || !event.key?.startsWith(prefix + "achievement:")) return;
+      const id = event.key.slice((prefix + "achievement:").length);
+      if (achievementById.has(id) && !unlocked.has(id)) {
+        unlocked.add(id);
+        renderAchievements();
+      }
+    });
+    renderSound();
+    renderAchievements();
+    syncFullscreen();
+    update();
+    recordGameLaunch(game.id);
+    return { play: audio.play, update, unlockAchievement: (id) => trackUnlocks([id], true) };
+  }
+
+  // games/lantern-loop/lantern-chrome.mjs
+  var achievements = [
+    { id: "first-light", after: 1, title: "第一盏灯", description: "点亮任意一座航站的全部信标。" },
+    { id: "half-route", after: 3, title: "半程灯火", description: "完成六关中的任意三关。" },
+    { id: "full-route", after: 6, title: "群岛复航", description: "完成全部六关。" }
+  ];
+  var lantern = window.lanternLoop;
+  var chrome = mountPageChrome({
+    game: {
+      id: "lantern-loop",
+      title: "灯塔回路",
+      subtitle: "LANTERN LOOP",
+      icon: "◇",
+      genre: "puzzle",
+      story: "海雾切断了群岛六座航站之间的信号。你从微光栈桥出发，转动导线，让电流绕过断开的支路与礁石，逐一恢复信标。主灯天台亮起后，船只才能沿着灯火重新通航。",
+      facts: [
+        ["关卡", "6 个手工关卡"],
+        ["游玩方式", "单人 · 支持鼠标、触控和键盘"],
+        ["解谜规则", "旋转导线，对齐端口并点亮全部信标"]
+      ]
+    },
+    onPause: lantern.togglePause,
+    achievements,
+    fullscreenTarget: document.getElementById("lantern-console"),
+    homeHref: "../../platform.html"
+  });
+  var connected = false;
+  lantern.connect(({ paused, solved, completed, cue }) => {
+    const unlocked = achievements.filter((item) => completed >= item.after).map((item) => item.id);
+    if (connected) {
+      chrome.update({ paused, solved });
+      for (const id of unlocked) chrome.unlockAchievement(id);
+      if (cue) chrome.play(cue);
+    } else {
+      chrome.update({ paused, solved, unlocked });
+      connected = true;
+    }
+  });
+})();
+</script>
+</html>

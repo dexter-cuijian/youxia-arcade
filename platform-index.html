@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12131a">
+  <meta name="description" content="游匣是你的原创游戏库。收录、收藏和启动你的游戏。">
+  <title>游匣 · 游戏库</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="platform.css">
+</head>
+<body>
+  <div class="shelf">
+    <aside class="rail">
+      <div class="identity">
+        <span class="shelf-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>游匣</strong><small>GAME SHELF</small></span>
+      </div>
+      <nav class="nav" aria-label="游戏库">
+        <button type="button" data-view="all" aria-pressed="true"><span aria-hidden="true" class="nav-icon">▦</span><span>全部游戏</span><small id="game-total"></small></button>
+        <button type="button" data-view="favorites" aria-pressed="false"><span aria-hidden="true" class="nav-icon">♡</span><span>我的收藏</span><small id="favorite-count"></small></button>
+        <button type="button" data-view="recent" aria-pressed="false"><span aria-hidden="true" class="nav-icon">◷</span><span>最近玩过</span><small id="recent-count"></small></button>
+      </nav>
+      <button id="catalog-help" type="button"><span aria-hidden="true">＋</span> 接入新游戏</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1>游戏库</h1>
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="sr-only">搜索游戏</span>
+          <input id="library-search" type="search" placeholder="搜索游戏" autocomplete="off" spellcheck="false">
+        </label>
+      </header>
+
+      <section class="feature" aria-labelledby="featured-title">
+        <div class="cover" id="cover" aria-hidden="true"></div>
+        <div class="cover-shade" aria-hidden="true"></div>
+        <div class="feature-copy">
+          <div class="feature-meta" id="featured-tags"></div>
+          <p id="featured-subtitle" class="feature-subtitle"></p>
+          <h2 id="featured-title"></h2>
+          <p id="featured-description" class="feature-description"></p>
+          <div class="feature-actions">
+            <a id="play-game" class="play" target="_blank" rel="noopener"><span aria-hidden="true" class="play-icon"></span>开始游戏</a>
+            <button id="favorite-game" class="favorite" type="button" aria-pressed="false">收藏游戏</button>
+          </div>
+        </div>
+        <div class="feature-caption">
+          <span id="selected-genre"></span><i aria-hidden="true"></i><span id="selected-players"></span>
+        </div>
+      </section>
+
+      <div class="library">
+        <section class="entries" aria-labelledby="list-title">
+          <header class="entries-header">
+            <div class="entries-heading"><h2 id="list-title">全部游戏</h2><span id="list-count" aria-live="polite"></span></div>
+            <div class="filter" role="group" aria-label="筛选游戏">
+              <button type="button" data-filter="all" aria-pressed="true">全部</button>
+              <button type="button" data-filter="arcade" aria-pressed="false">街机</button>
+              <button type="button" data-filter="multiplayer" aria-pressed="false">多人</button>
+            </div>
+          </header>
+          <div id="game-list" class="game-list"></div>
+          <div id="empty-games" class="empty" hidden>
+            <p data-empty-message></p>
+            <button id="empty-reset" type="button">查看全部游戏</button>
+          </div>
+        </section>
+        <aside class="game-info" aria-labelledby="controls-title">
+          <h2 id="controls-title">操作说明</h2>
+          <div id="featured-controls"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="catalog-guide" aria-labelledby="catalog-guide-title">
+    <form method="dialog">
+      <header><h2 id="catalog-guide-title">接入新游戏</h2><button value="close" aria-label="关闭">×</button></header>
+      <p>把游戏文件放进游戏平台目录，在 <code>catalog</code> 中新增一份 JSON 清单，再运行 <code>npm run build</code> 更新游戏库。</p>
+      <p>可以参考 <code>catalog/frostberry-duo.json</code>，把启动页面、封面和键位改成新游戏的内容。</p>
+      <button class="dialog-done" value="done">知道了</button>
+    </form>
+  </dialog>
+  <script id="catalog-data" type="application/json">[]</script>
+  <script type="module" src="platform.mjs"></script>
+</body>
+</html>

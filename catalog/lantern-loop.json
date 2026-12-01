@@ -1,0 +1,12 @@
+{
+  "id": "lantern-loop",
+  "title": "灯塔回路",
+  "subtitle": "LANTERN LOOP",
+  "description": "转动导线，把光送过雾中岬角和暗礁。六个手工关卡，从栈桥支路一路接到群岛主灯。",
+  "genre": "puzzle",
+  "tags": ["接线解谜", "六个手工关卡", "触屏支持"],
+  "players": "单人",
+  "cover": "games/lantern-loop/cover.webp",
+  "launch": "games/lantern-loop/index.html",
+  "controls": ["点击或轻触格子旋转导线", "方向键选格，空格或回车旋转", "Z 撤销，也可随时重开本关"]
+}

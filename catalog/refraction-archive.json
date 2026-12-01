@@ -1,0 +1,12 @@
+{
+  "id": "refraction-archive",
+  "title": "折光档案馆",
+  "subtitle": "REFRACTION ARCHIVE",
+  "description": "把光接成桥，翻折回廊，用齿轮升降栈道。与纸鸟白栖接力，重新接通八间原创档案室。",
+  "genre": "puzzle",
+  "tags": ["空间解谜", "八间谜题室", "双角色协作"],
+  "players": "单人",
+  "cover": "games/refraction-archive/cover.webp",
+  "launch": "games/refraction-archive/index.html",
+  "controls": ["点格子移动，拖动地面或空白处自由旋转", "R 转镜，E 调影栅，V 对位，H 翻折，L 升降，T 回转，G 转齿轮", "[ / ] 旋转视角，0 复位，方向键行走，C 切换角色，Z 撤销"]
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0a18">
+  <title>霜果特攻队 · FROSTBERRY DUO</title>
+  <meta name="description" content="原创双人同屏街机游戏。冻住敌人，踢出雪球，撞出连击。">
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAZUlEQVR4nGOQFjWkKWIA4qigWhohhAW0cPsItGD7rwdwNGrBqAVkWIBsOpF2kGABpunE2EGsBbhMJ2gHdgvwG0cMGrWAUgtoHskDkExx2UFQyyArKkYtGBkWkIqGmQW0bfzSFAEAq5ZxToThhAYAAAAASUVORK5CYII=">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="game-details.css">
+  <link rel="stylesheet" href="achievements.css">
+</head>
+<body>
+  <main class="cabinet" id="cabinet" aria-label="霜果特攻队街机">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div><strong>霜果特攻队</strong><span>FROSTBERRY DUO</span></div>
+      </div>
+      <div class="toolbar">
+        <button id="sound" type="button" aria-pressed="false"><span aria-hidden="true">♪</span> <b>声音</b></button>
+        <button id="pause" type="button" disabled><span aria-hidden="true">Ⅱ</span> <b>暂停</b></button>
+        <button id="achievements-button" type="button" aria-haspopup="dialog"><span aria-hidden="true">✧</span> <b>成就</b></button>
+        <button id="fullscreen" type="button"><span aria-hidden="true">⛶</span> <b>全屏</b></button>
+      </div>
+    </header>
+
+    <div class="machine" id="machine">
+      <div class="hud">
+        <div class="player-stat coral">
+          <span class="player-tag">1P</span>
+          <div class="player-meta"><span id="lives-first" class="lives" aria-label="玩家一，3 条生命">♥♥♥</span><div id="effects-first" class="effects" hidden></div></div>
+        </div>
+        <div class="progress">
+          <div class="stage-name"><span id="stage-number">1-1</span><span id="stage-name">雪枝果园</span></div>
+          <div id="stage-track" class="stage-track" aria-hidden="true"></div>
+          <span class="mark-progress">奖励印记 <strong id="bonus-marks">0/4</strong></span>
+        </div>
+        <div class="player-stat mint">
+          <div class="player-meta"><span id="lives-second" class="lives" aria-label="玩家二，3 条生命">♥♥♥</span><div id="effects-second" class="effects" hidden></div></div>
+          <span class="player-tag">2P</span>
+        </div>
+      </div>
+      <div class="screen" id="screen">
+        <canvas id="arena" width="960" height="600" role="img" aria-label="霜果特攻队游戏场地"></canvas>
+        <div class="boss-meter" id="boss-meter" hidden>
+          <span id="boss-name"></span>
+          <div class="boss-health" id="boss-health" role="progressbar" aria-label="首领生命" aria-valuemin="0" aria-valuenow="0"></div>
+          <span>用滚雪球破甲</span>
+        </div>
+        <div id="announcement" class="announcement" aria-live="polite" hidden></div>
+        <div class="achievement-toast" id="achievement-toast" aria-live="polite" hidden></div>
+        <div class="stage-hint" id="stage-hint" aria-live="polite" hidden></div>
+        <div class="loot-status" id="loot-status" hidden>
+          <strong id="loot-title">清场完成</strong><span id="loot-action">拾取道具</span><b id="loot-countdown">5</b>
+        </div>
+        <section class="settlement" id="settlement" aria-labelledby="settlement-title" hidden>
+          <p id="settlement-stage"></p>
+          <h2 id="settlement-title">关卡结算</h2>
+          <dl>
+            <div><dt>击倒积分</dt><dd id="settlement-combat">0</dd></div>
+            <div><dt>拾取积分</dt><dd id="settlement-pickups">0</dd></div>
+            <div><dt>过关奖励</dt><dd id="settlement-clear">0</dd></div>
+          </dl>
+          <p class="settlement-combo" id="settlement-combo"></p>
+        </section>
+        <div class="veil" id="overlay">
+          <canvas id="mascots" width="960" height="600" aria-hidden="true"></canvas>
+          <div class="overlay-content" id="title-panel">
+            <div class="title-kicker"><i></i> FROSTBERRY DUO <i></i></div>
+            <h1>霜果特攻队</h1>
+            <p><span id="campaign-summary">50 关 · 5 章 · 5 场首领战</span></p>
+            <div class="actions">
+              <button type="button" id="duo" class="action primary">双人开局<span aria-hidden="true">2P</span></button>
+              <button type="button" id="solo" class="action">单人开局<span aria-hidden="true">1P</span></button>
+            </div>
+            <div class="actions campaign-actions" id="campaign-continue" role="group" aria-label="继续战役" hidden>
+              <button type="button" id="campaign-duo" class="action" hidden>双人续玩<span></span></button>
+              <button type="button" id="campaign-solo" class="action" hidden>单人续玩<span></span></button>
+            </div>
+          </div>
+          <div class="overlay-content result-content" id="result-panel" hidden>
+            <div class="title-kicker"><i></i> <span id="result-kicker"></span> <i></i></div>
+            <h2 id="result-title"></h2>
+            <p id="result-text"></p>
+            <div class="actions">
+              <button type="button" id="retry" class="action primary">再玩一次</button>
+              <button type="button" id="continue" class="action" title="保留本局进度，每位玩家恢复 3 条生命" aria-label="接关，从本关继续并恢复生命" hidden>接关</button>
+              <button type="button" id="home" class="action">回到标题</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scoreboard">
+        <div class="score"><span>分数</span><strong id="score">000000</strong></div>
+        <div class="combo" id="combo" aria-live="off"><span>最高连击</span><strong id="max-combo">—</strong></div>
+        <div class="score best"><span>最高分</span><strong id="best">000000</strong></div>
+      </div>
+    </div>
+
+    <footer class="control-strip" aria-label="键盘控制">
+      <div class="control-group coral"><span class="device">1P</span><span><kbd data-key="0-left">A</kbd><kbd data-key="0-right">D</kbd> 移动</span><span><kbd data-key="0-jump">W</kbd> 跳跃</span><span><kbd data-key="0-down">S</kbd> 下落</span><span><kbd data-key="0-attack">F</kbd> 发射／踢球</span></div>
+      <div class="control-group mint"><span class="device">2P</span><span><kbd data-key="1-left">←</kbd><kbd data-key="1-right">→</kbd> 移动</span><span><kbd data-key="1-jump">↑</kbd> 跳跃</span><span><kbd data-key="1-down">↓</kbd> 下落</span><span><kbd data-key="1-attack">/</kbd> 发射／踢球</span></div>
+    </footer>
+    <p class="keyboard-note"><button type="button" id="keyboard-button" aria-haspopup="dialog">测试键盘与改键</button> <kbd>Esc</kbd> 暂停，<kbd>M</kbd> 切换声音。下次加命 <strong id="next-life-score">5,000</strong> 分。</p>
+    <div id="game-details"></div>
+    <dialog class="achievements-dialog" id="achievements-dialog" aria-labelledby="achievements-title">
+      <header>
+        <div><h2 id="achievements-title">成就</h2><p id="achievements-progress"></p></div>
+        <form method="dialog"><button type="submit" aria-label="关闭成就">关闭</button></form>
+      </header>
+      <ul id="achievements-list"></ul>
+    </dialog>
+    <dialog class="achievements-dialog" id="keyboard-dialog" aria-labelledby="keyboard-title">
+      <header>
+        <h2 id="keyboard-title">测试键盘与改键</h2>
+        <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+      </header>
+      <p id="keyboard-status" aria-live="polite"></p>
+      <div class="keyboard-players">
+        <fieldset><legend>1P</legend></fieldset>
+        <fieldset><legend>2P</legend></fieldset>
+      </div>
+      <footer><span>点击任一键位即可修改。</span><button type="button" id="keyboard-reset">恢复默认</button></footer>
+    </dialog>
+  </main>
+  <script id="catalog-data" type="application/json">[]</script>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

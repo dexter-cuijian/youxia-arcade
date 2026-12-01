@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <meta name="description" content="拖镜接光，翻折回廊，转动齿轮升降整段廊道。和抄录员砚青、纸鸟白栖一起解开八间档案室。">
+  <title>折光档案馆 · Refraction Archive</title>
+  <link rel="stylesheet" href="../../arcade-page.css">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <div class="archive-shell" id="cabinet">
+    <header id="page-chrome"></header>
+    <main class="archive-main" aria-label="折光档案馆">
+      <div class="room-heading">
+        <h1 id="room-title">校准室</h1>
+        <span id="room-step"></span>
+      </div>
+      <div class="workbench">
+        <section class="scene-column" aria-labelledby="room-title">
+          <div class="scene-frame">
+            <canvas id="scene" width="1152" height="680" tabindex="0" aria-label="空间谜题棋盘" aria-describedby="controls status"></canvas>
+            <div id="viewpoints" class="viewpoints" role="group" aria-label="观察角度" hidden>
+              <button type="button" data-angle="0" aria-pressed="true">侧视</button>
+              <button type="button" data-angle="1" aria-pressed="false">正视</button>
+            </div>
+            <div class="orbit-tools" role="group" aria-label="旋转视角">
+              <button type="button" id="orbit-left" aria-label="向左转四十五度" title="向左转（[）">↶</button>
+              <output id="orbit-angle" aria-label="当前角度" aria-live="off">45°</output>
+              <button type="button" id="orbit-right" aria-label="向右转四十五度" title="向右转（]）">↷</button>
+              <button type="button" id="orbit-reset" title="复位视角（0）">复位</button>
+            </div>
+            <div id="pause-layer" class="scene-overlay" hidden>
+              <div><h2>游戏暂停</h2><button class="action primary" id="resume" type="button">继续解谜</button></div>
+            </div>
+            <div id="complete-layer" class="scene-overlay complete" hidden>
+              <div><h2 id="complete-title">本关已归档</h2><button class="action primary" id="advance" type="button">下一关</button></div>
+            </div>
+          </div>
+          <p class="status" id="status" role="status"></p>
+          <div class="floor-reading" id="floor-reading" role="group" aria-label="角色当前楼层" hidden></div>
+          <div class="actions">
+            <button class="action" id="undo" type="button">撤销</button>
+            <button class="action" id="reset" type="button">重开本关</button>
+            <p id="controls">点格子移动，点带标记的机关操作。也可用方向键行走，R 转镜，E 移影栅，C 切换角色，Z 撤销。</p>
+          </div>
+        </section>
+        <aside class="room-dossier" aria-label="关卡信息">
+          <section class="dossier-block">
+            <h2>归档目标</h2>
+            <p id="goal"></p>
+            <div class="actors" id="actors" role="group" aria-label="选择角色"></div>
+            <details class="hint" id="hint">
+              <summary>查看提示</summary>
+              <p id="hint-text"></p>
+            </details>
+          </section>
+          <section class="dossier-block" id="fixtures-block">
+            <h2>机关</h2>
+            <div id="fixtures" class="fixture-list"></div>
+          </section>
+          <section class="dossier-block">
+            <h2>关卡</h2>
+            <nav id="rooms" aria-label="选择关卡"></nav>
+          </section>
+          <div class="scene-legend" aria-label="棋盘图例"><span><i class="gold"></i>光桥</span><span><i class="jade"></i>影桥</span><span><i class="door"></i>出口</span></div>
+        </aside>
+      </div>
+    </main>
+    <section id="page-details" aria-label="游戏介绍与推荐"></section>
+  </div>
+  <script id="catalog-data" type="application/json">[]</script>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
