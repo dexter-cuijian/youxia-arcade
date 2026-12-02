@@ -153,6 +153,46 @@ test('players can collect their finishing combo rewards before the next stage', 
   assert.equal(world.players[0].lives, 4);
 });
 
+test('heart pickups add lives above the usual five-life limit without converting to score', () => {
+  const game = createGame(2);
+  const {world} = game;
+  const [collector, partner] = world.players;
+  collector.lives = 5;
+  for (const remaining of [6, 7]) {
+    world.pickups.push({x: collector.x, y: collector.y, vy: 0, kind: 'heart', life: 6});
+    tick(game, 1);
+    assert.equal(collector.lives, remaining);
+    assert.equal(world.score, 0);
+    assert.equal(partner.lives, 3);
+  }
+});
+
+test('an extra life carries across a stage checkpoint and can be spent after resuming', () => {
+  const game = createGame(2);
+  const {world} = game;
+  const [player] = world.players;
+  player.lives = 5;
+  world.pickups.push({x: player.x, y: player.y, vy: 0, kind: 'heart', life: 6});
+  tick(game, 1);
+  assert.equal(player.lives, 6);
+
+  world.enemies.length = 0;
+  tick(game, 835);
+  assert.equal(world.levelIndex, 1);
+  assert.equal(world.players[0].lives, 6);
+  assert.deepEqual(world.checkpoint.lives, [6, 3]);
+  assert.deepEqual(world.checkpoint.playerScores, [150, 150]);
+  assert.equal(world.checkpoint.score, 300);
+
+  const resumed = createGame(2, {checkpoint: world.checkpoint});
+  const [restored] = resumed.world.players;
+  restored.invuln = 0;
+  Object.assign(resumed.world.enemies[0], {x: restored.x, y: restored.y, stun: 1});
+  tick(resumed, 1);
+  assert.equal(restored.lives, 5);
+  assert.equal(resumed.world.players[1].lives, 3);
+});
+
 test('potions may drop on rolling defeats and benefit only the collector', () => {
   const game = createGame(2, {random: () => 0});
   const {world} = game;
@@ -263,28 +303,102 @@ test('ordinary foes stop at the first frost layer and move again once fully thaw
   assert.equal(Math.abs(foe.vx), foe.speed);
 });
 
-test('the team earns an extra life at score milestones and can revive its downed player', () => {
+test('personal score milestones only award a life to the scoring player', () => {
   const game = createGame(2);
   const {world} = game;
   const [first, second] = world.players;
   second.lives = 0;
+  first.score = 4900;
   world.score = 4900;
   Object.assign(first, {x: 419, face: 1});
   Object.assign(world.enemies[0], {x: 461, y: 550, frozen: 4, chill: 3});
   tick(game, 1, [{attack: true}]);
   assert.equal(world.score, 5000);
   assert.equal(world.nextLifeScore, 15000);
-  assert.equal(first.lives, 3);
-  assert.equal(second.lives, 1);
-  assert.ok(second.invuln > 0);
+  assert.equal(first.score, 5000);
+  assert.equal(first.nextLifeScore, 15000);
+  assert.equal(first.lives, 4);
+  assert.equal(second.score, 0);
+  assert.equal(second.nextLifeScore, 5000);
+  assert.equal(second.lives, 0);
   assert.ok(world.labels.some(popup => popup.text.includes('+1 ♥')));
 
+  first.lives = 5;
+  first.score = 14750;
   world.score = 14750;
-  world.pickups.push({x: second.x, y: second.y, vy: 0, kind: 'berry', life: 2});
+  world.pickups.push({x: first.x, y: first.y, vy: 0, kind: 'berry', life: 2});
   tick(game, 1);
   assert.equal(world.score, 15000);
   assert.equal(world.nextLifeScore, 25000);
-  assert.equal(second.lives, 2);
+  assert.equal(first.score, 15000);
+  assert.equal(first.nextLifeScore, 25000);
+  assert.equal(first.lives, 5);
+});
+
+test('combat scores go to the ball owner and ordinary pickups go to the collector', () => {
+  const game = createGame(2, {random: () => .99});
+  const {world} = game;
+  const [first, second] = world.players;
+  const [target] = world.enemies;
+  Object.assign(second, {x: 418, face: 1});
+  Object.assign(target, {x: 460, y: 550, frozen: 4, chill: 3});
+  tick(game, 1, [{}, {attack: true}]);
+  assert.deepEqual([first.score, second.score], [0, 100]);
+  world.pickups.push({x: first.x, y: first.y, vy: 0, kind: 'berry', life: 1});
+  tick(game, 1);
+  assert.deepEqual([first.score, second.score], [250, 100]);
+  assert.equal(world.score, 350);
+  assert.deepEqual(world.stageStats.players, [
+    {combat: 0, pickups: 250, clear: 0, bonus: 0},
+    {combat: 100, pickups: 0, clear: 0, bonus: 0},
+  ]);
+});
+
+test('a partner’s real freeze shots replace one rolling-hit berry with a shared crystal', () => {
+  const game = createGame(2, {random: () => .99});
+  const {world} = game;
+  const [kicker, helper] = world.players;
+  const [target, next] = world.enemies;
+  for (const enemy of world.enemies) enemy.stun = 20;
+  Object.assign(kicker, {x: 418, face: 1});
+  Object.assign(helper, {x: 370, face: 1});
+  Object.assign(target, {x: 460, y: 550});
+  Object.assign(next, {x: 540, y: 550});
+  tick(game, 62, [{}, {attack: true}]);
+  assert.ok(target.frozen > 0);
+  tick(game, 24, [{attack: true}]);
+  assert.deepEqual(world.pickups.map(pickup => pickup.kind), ['coop-crystal']);
+  assert.deepEqual([kicker.score, helper.score], [300, 0]);
+  helper.x = 540;
+  tick(game, 23);
+  assert.deepEqual([kicker.score, helper.score], [425, 125]);
+  assert.equal(world.stageStats.pickups, 250);
+  assert.equal(world.score, 550);
+});
+
+test('an assist heart occupies one combo reward slot and revives the partner or acts as a normal heart', () => {
+  for (const alreadyRevived of [false, true]) {
+    const game = createGame(2, {startAt: 1, random: () => .99});
+    const {world} = game;
+    const [collector, partner] = world.players;
+    Object.assign(collector, {x: 418, face: 1, lives: 5});
+    partner.lives = 0;
+    for (const [index, enemy] of world.enemies.entries()) Object.assign(enemy, {
+      x: 460 + 80 * index, y: 550, stun: 20,
+    });
+    Object.assign(world.enemies[0], {frozen: 4, chill: 3});
+    tick(game, 1, [{attack: true}]);
+    tick(game, 40);
+    assert.deepEqual(world.pickups.map(pickup => pickup.kind), ['berry', 'assist-heart']);
+    tick(game, 6);
+    if (alreadyRevived) Object.assign(partner, {lives: 2, x: 350});
+    collector.x = 620;
+    tick(game, 1);
+    assert.equal(partner.lives, alreadyRevived ? 2 : 1);
+    assert.equal(collector.lives, alreadyRevived ? 6 : 5);
+    if (!alreadyRevived) assert.ok(partner.invuln > 0);
+    assert.equal(world.stageStats.pickups, 0);
+  }
 });
 
 test('shots refresh a full snowball, and a melting snowball can be frozen again', () => {
@@ -403,6 +517,57 @@ test('a full single-ball sweep awards pickup rain and holds five seconds before 
   tick(game, 220);
   assert.equal(world.levelIndex, 1);
   assert.equal(world.status, 'playing');
+});
+
+test('a swept stage offers one fixed-pool prize without changing its timer', () => {
+  const game = createGame(2);
+  const {world} = game;
+  assert.equal(game.canClaimBonus(), false);
+  assert.equal(game.claimBonus(600), false);
+  world.enemies.length = 0;
+  tick(game, 1);
+  assert.equal(game.canClaimBonus(), false);
+  world.stageStats.sweep = true;
+  const clock = world.statusTimer;
+  assert.equal(game.canClaimBonus(), true);
+  assert.equal(game.claimBonus(700), false);
+  assert.equal(game.claimBonus(600), true);
+  assert.equal(world.statusTimer, clock);
+  assert.equal(game.canClaimBonus(), false);
+  assert.equal(game.claimBonus(150), false);
+  assert.equal(world.stageStats.bonus, 600);
+  assert.deepEqual(world.players.map(player => player.score), [300, 300]);
+  assert.equal(world.score, 600);
+  tick(game, 601);
+  assert.equal(game.claimBonus(300), false);
+  assert.deepEqual(world.players.map(player => player.score), [450, 450]);
+  assert.equal(world.score, 900);
+});
+
+test('a boss finisher belongs to the ball owner and offers the machine without a sweep', () => {
+  const game = createGame(2, {startAt: 9});
+  const {world} = game;
+  const boss = world.enemies.find(enemy => enemy.kind === 'boss');
+  world.players[0].lives = 0;
+  Object.assign(boss, {hp: 1, stun: 10});
+  world.balls.push({x: boss.x - 18, y: boss.y, r: 24, vx: 560, vy: 0, owner: 2, hits: 1});
+  tick(game, 1);
+  assert.equal(world.stageStats.sweep, false);
+  assert.equal(game.canClaimBonus(), true);
+  assert.deepEqual(world.players.map(player => player.score), [0, boss.points]);
+
+  tick(game, 601);
+  assert.equal(world.status, 'settlement');
+  assert.equal(game.claimBonus(300), true);
+  assert.deepEqual(world.stageStats.players, [
+    {combat: 0, pickups: 0, clear: 0, bonus: 0},
+    {combat: boss.points, pickups: 0, clear: 1000, bonus: 300},
+  ]);
+  assert.equal(world.score, boss.points + 1300);
+  tick(game, 220);
+  assert.equal(world.levelIndex, 10);
+  assert.equal(game.canClaimBonus(), false);
+  assert.equal(world.stageStats.bonus, 0);
 });
 
 test('an upper snowball rebounds three times, while a floor snowball shatters on impact', () => {
@@ -576,6 +741,8 @@ test('chapter settlement captures the campaign and resumes at the next chapter',
   world.nextLifeScore = 15000;
   world.maxCombo = 4;
   world.marks = 2;
+  Object.assign(world.players[0], {score: 8300, nextLifeScore: 15000});
+  world.players[1].score = 4500;
   world.players[0].lives = 4;
   world.players[0].effects.reach = 11;
   world.players[1].lives = 0;
@@ -584,6 +751,8 @@ test('chapter settlement captures the campaign and resumes at the next chapter',
   const checkpoint = world.checkpoint;
   assert.equal(checkpoint.nextLevel, 10);
   assert.deepEqual(checkpoint.lives, [4, 0]);
+  assert.deepEqual(checkpoint.playerScores, [9300, 4500]);
+  assert.deepEqual(checkpoint.playerNextLifeScores, [15000, 5000]);
   const resumed = createGame(2, {checkpoint}).world;
   assert.equal(resumed.levelIndex, 10);
   assert.equal(resumed.score, 13800);
@@ -591,6 +760,8 @@ test('chapter settlement captures the campaign and resumes at the next chapter',
   assert.equal(resumed.maxCombo, 4);
   assert.equal(resumed.marks, 2);
   assert.deepEqual(resumed.players.map(player => player.lives), [4, 0]);
+  assert.deepEqual(resumed.players.map(player => player.score), [9300, 4500]);
+  assert.deepEqual(resumed.players.map(player => player.nextLifeScore), [15000, 5000]);
   assert.equal(resumed.players[0].effects.reach, checkpoint.effects[0].reach);
   assert.ok(checkpoint.effects[0].reach > 5.9 && checkpoint.effects[0].reach < 6);
 });
@@ -606,6 +777,18 @@ test('every cleared regular stage checkpoints the next stage after loot and scor
   assert.equal(world.levelIndex, 27);
   assert.equal(world.checkpoint?.nextLevel, 27);
   assert.equal(world.checkpoint.score, 300);
+  assert.deepEqual(world.checkpoint.playerScores, [300]);
+});
+
+test('a legacy team score splits evenly on resume without granting prior life milestones again', () => {
+  const legacy = {mode: 2, nextLevel: 10, score: 35001, nextLifeScore: 45000,
+    maxCombo: 4, marks: 2, lives: [5, 2], effects: [{}, {}]};
+  const {world} = createGame(2, {checkpoint: legacy});
+  assert.equal(world.score, 35001);
+  assert.equal(world.nextLifeScore, 45000);
+  assert.deepEqual(world.players.map(player => player.score), [17501, 17500]);
+  assert.deepEqual(world.players.map(player => player.nextLifeScore), [25000, 25000]);
+  assert.deepEqual(world.players.map(player => player.lives), [5, 2]);
 });
 
 test('the fourth reward mark can revive a downed teammate', () => {

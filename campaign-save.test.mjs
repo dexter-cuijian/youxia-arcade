@@ -57,10 +57,54 @@ test('autosave accepts stages between the opening and final completion', () => {
   assert.deepEqual(readCampaignCheckpoint(2, storage), last);
 });
 
+test('checkpoints preserve life counts above five for each player', () => {
+  const storage = memoryStorage();
+  const solo = {...checkpoint(1, 10), lives: [6]};
+  const duo = {...checkpoint(2, 10), lives: [12, 7]};
+  assert.equal(saveCampaignCheckpoint(solo, storage), true);
+  assert.equal(saveCampaignCheckpoint(duo, storage), true);
+  assert.deepEqual(readCampaignCheckpoint(1, storage), solo);
+  assert.deepEqual(readCampaignCheckpoint(2, storage), duo);
+});
+
+test('checkpoints round-trip independent player scores and milestones', () => {
+  const storage = memoryStorage();
+  const duo = {...checkpoint(2, 14), playerScores: [5100, 2300], playerNextLifeScores: [15000, 5000]};
+  const solo = {...checkpoint(1, 14), playerScores: [7400], playerNextLifeScores: [15000]};
+  assert.equal(saveCampaignCheckpoint(duo, storage), true);
+  assert.equal(saveCampaignCheckpoint(solo, storage), true);
+  assert.deepEqual(readCampaignCheckpoint(2, storage), duo);
+  assert.deepEqual(readCampaignCheckpoint(1, storage), solo);
+});
+
+test('invalid personal scores leave the previous legacy checkpoint playable', () => {
+  const storage = memoryStorage();
+  const legacy = checkpoint(2, 14);
+  saveCampaignCheckpoint(legacy, storage);
+  const next = checkpoint(2, 15);
+  const milestones = [15000, 5000];
+  const invalid = [
+    {playerScores: [5100, 2300]},
+    {playerNextLifeScores: milestones},
+    {playerScores: [7400], playerNextLifeScores: milestones},
+    {playerScores: [5500, 2000], playerNextLifeScores: milestones},
+    {playerScores: [5100, 2300], playerNextLifeScores: [15000, 2300]},
+    {playerScores: [-1, 7401], playerNextLifeScores: [5000, 15000]},
+    {playerScores: [5100.5, 2299.5], playerNextLifeScores: milestones},
+    {playerScores: [5100, 2300], playerNextLifeScores: [15000, Number.MAX_SAFE_INTEGER + 1]},
+  ];
+  for (const scores of invalid) {
+    assert.equal(saveCampaignCheckpoint({...next, ...scores}, storage), false);
+    storage.setItem('frostberry-checkpoint:v1:2:15', JSON.stringify({...next, ...scores}));
+    assert.deepEqual(readCampaignCheckpoint(2, storage), legacy);
+  }
+});
+
 test('invalid checkpoints and unavailable storage leave the game launchable', () => {
   const storage = memoryStorage();
-  const bad = {...checkpoint(2, 10), lives: [30000, 0]};
-  saveCampaignCheckpoint(bad, storage);
+  for (const invalidLives of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.equal(saveCampaignCheckpoint({...checkpoint(2, 10), lives: [invalidLives, 1]}, storage), false);
+  }
   const badThreshold = {...checkpoint(2, 10), nextLifeScore: 0};
   saveCampaignCheckpoint(badThreshold, storage);
   const allDown = {...checkpoint(2, 10), lives: [0, 0]};

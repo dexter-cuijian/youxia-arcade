@@ -33,7 +33,9 @@ const WARNING_AT = 36;
 const PURSUIT_AT = 44;
 const FIRST_EXTRA_LIFE = 5000;
 const EXTRA_LIFE_INTERVAL = 10000;
-const MAX_LIVES = 5;
+const REWARD_LIFE_CAP = 5;
+const BERRY_POINTS = 250;
+const BONUS_PRIZES = [150, 300, 600];
 const kinds = {
   moss: {w: 34, h: 34, speed: 41, points: 100},
   bat: {w: 38, h: 30, speed: 60, points: 160},
@@ -56,6 +58,10 @@ const toward = (n, destination, max) => n + clamp(destination - n, -max, max);
 const close = (a, ah, b, bh, width) =>
   Math.abs(a.x - b.x) < width && a.y > b.y - bh && a.y - ah < b.y;
 const stationarySnowball = enemy => enemy.frozen > 0 && !enemy.dead && !enemy.frozenFall;
+const scoreTotals = () => ({combat: 0, pickups: 0, clear: 0, bonus: 0});
+const share = (points, index, count) => Math.floor(points / count) + Number(index < points % count);
+const nextMilestone = (score, threshold = FIRST_EXTRA_LIFE) => score < threshold ? threshold
+  : threshold + (Math.floor((score - threshold) / EXTRA_LIFE_INTERVAL) + 1) * EXTRA_LIFE_INTERVAL;
 
 function surfaceAt(level, x, y) {
   return level.platforms.find(surface => surface.y === y && x >= surface.x1 && x <= surface.x2)
@@ -92,7 +98,7 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
     const phase = random() * Math.PI * 2;
     world.enemies.push({
       ...type, ...spawn, homeX: spawn.x, homeY: spawn.y, surface, face: spawn.face ?? -1,
-      vx: 0, chill: 0, chillTimer: 0, frozen: 0, flash: 0, stun: 0, windup: 0,
+      vx: 0, chill: 0, chillTimer: 0, frozen: 0, flash: 0, stun: 0, windup: 0, contributors: 0,
       maxChill: spawn.kind === 'boss' ? 6 : 3,
       maxHp: type.hp, chargeIn, charge: 0, phase, airborne: false,
       shield: spawn.kind === 'shell' && phase % 2.8 < 1.6, shieldFlash: 0,
@@ -103,6 +109,7 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
   function resetPlayerPositions() {
     world.players = world.level.players.slice(0, mode).map((spot, i) => ({
       ...spot, id: i + 1, lives: world.players[i]?.lives ?? 3, vx: 0, vy: 0,
+      score: world.players[i]?.score ?? 0, nextLifeScore: world.players[i]?.nextLifeScore ?? FIRST_EXTRA_LIFE,
       face: i === 0 ? 1 : -1, grounded: true, onSnowball: false, coyote: 0, jumpBuffer: 0,
       support: surfaceAt(world.level, spot.x, spot.y), dropFromY: null, attackCooldown: 0,
       ride: null, rideGrace: 0,
@@ -120,7 +127,7 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
       combo: 0, comboTime: 0, addTimer: 0, climbTimer: 0, enemies: [], shots: [], balls: [],
       pickups: [], particles: [], labels: [], hazards: [], chasePhase: 'quiet', pursuer: null,
       bonusEntry: false, bonusClock: 0,
-      stageStats: {combat: 0, pickups: 0, clear: 0, combo: 0, sweep: false},
+      stageStats: {...scoreTotals(), combo: 0, sweep: false, players: Array.from({length: mode}, scoreTotals)},
       bossStage: world.level.spawns.some(spawn => spawn.kind === 'boss'),
     });
     resetPlayerPositions();
@@ -164,22 +171,28 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
       coyote: 0, jumpBuffer: 0, ride: null, rideGrace: 0});
   }
 
-  function awardLife(reason) {
-    const recipient = world.players.reduce((weakest, player) =>
-      player.lives < weakest.lives ? player : weakest);
-    if (recipient.lives >= MAX_LIVES) return;
+  function awardLife(reason, recipient) {
+    if (recipient.lives >= REWARD_LIFE_CAP) return;
     if (!recipient.lives) respawnPlayer(recipient);
     recipient.lives++;
     label(recipient.x, recipient.y - 54, reason + ' +1 ♥', '#ffccc0');
     play('pickup');
   }
 
-  function addScore(points) {
+  function addScore(player, points, category) {
+    player.score += points;
     world.score += points;
-    while (world.score >= world.nextLifeScore) {
-      world.nextLifeScore += EXTRA_LIFE_INTERVAL;
-      awardLife('分数奖励');
+    world.stageStats[category] += points;
+    world.stageStats.players[player.id - 1][category] += points;
+    world.nextLifeScore = nextMilestone(world.score, world.nextLifeScore);
+    while (player.score >= player.nextLifeScore) {
+      player.nextLifeScore += EXTRA_LIFE_INTERVAL;
+      awardLife('分数奖励', player);
     }
+  }
+
+  function shareScore(players, points, category) {
+    players.forEach((player, index) => addScore(player, share(points, index, players.length), category));
   }
 
   function recordHit(enemy, ball) {
@@ -193,18 +206,23 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
     ball.stageHits = (ball.stageHits ?? 0) + 1;
     if (ball.stageHits === world.level.spawns.length) world.stageStats.sweep = true;
     const points = enemy.points + (ball.hits - 1) * 100;
-    addScore(points);
-    world.stageStats.combat += points;
+    addScore(world.players[ball.owner - 1], points, 'combat');
     label(enemy.x, enemy.y - enemy.h - 10, '+' + points, playerColors[ball.owner - 1]);
   }
 
-  function rollPickup(enemy, hits) {
+  function rollPickup(enemy, ball) {
     if (enemy.renewed) return;
     const roll = random();
-    let kind = hits === 3 && world.levelIndex >= 1 ? 'heart' : 'berry';
+    let kind = ball.hits === 3 && world.levelIndex >= 1 ? 'heart' : 'berry';
     if (roll < POTION_CHANCE) kind = commonPotions[Math.floor(random() * commonPotions.length)];
     else if (roll < POTION_CHANCE + GUARD_CHANCE) kind = 'guard';
     else if (roll < POTION_CHANCE + GUARD_CHANCE + MARK_CHANCE) kind = 'mark';
+    else if (mode === 2) {
+      const partner = world.players.find(player => player.id !== ball.owner);
+      const contributions = ball.contributors | enemy.contributors;
+      if (kind === 'heart' && world.players.some(player => !player.lives)) kind = 'assist-heart';
+      else if (kind === 'berry' && (contributions & (1 << partner.id))) kind = 'coop-crystal';
+    }
     world.pickups.push({x: enemy.x, y: enemy.y - 12, vy: -115,
       kind, life: potions[kind] || kind === 'mark' ? 10 : 6, collectAfter: 0.17});
   }
@@ -216,6 +234,7 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
       x: clamp(enemy.x, LEFT + radius, RIGHT - radius), y: enemy.y, r: radius,
       vx: player.face * 565, vy: 0,
       owner: player.id, hits: 1, bounces: 0, catchDelay: 0.12, struck: new Set(),
+      contributors: enemy.contributors,
     };
     world.balls.push(ball);
     world.rolled = true;
@@ -287,6 +306,7 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
     }
 
     const shift = Math.max(0, Math.min(travel, PUSH_GAP + travel - distance, available));
+    if (shift > 0) snowball.contributors |= 1 << player.id;
     snowball.x += direction * shift;
     snowball.homeX = snowball.x;
     if (snowball.x < snowball.surface.x1 || snowball.x > snowball.surface.x2) {
@@ -415,6 +435,7 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
     if (!enemy.chillTimer && enemy.chill) {
       enemy.chill = enemy.kind === 'boss' ? 0 : enemy.chill - 1;
       enemy.chillTimer = enemy.chill ? CHILL_LAYER_SECONDS : 0;
+      if (!enemy.chill) enemy.contributors = 0;
     }
     enemy.stun = Math.max(0, enemy.stun - dt);
     if (enemy.stun) {
@@ -495,15 +516,16 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
         continue;
       }
       shot.dead = true;
-      if (enemy.frozen) {
-        enemy.frozen = FROZEN_SECONDS;
-        burst(shot.x, shot.y, '#ecfbff', 4, 64);
-        continue;
-      }
-      if (enemy.shield && shot.vx * enemy.face < 0) {
+      if (!enemy.frozen && enemy.shield && shot.vx * enemy.face < 0) {
         enemy.shieldFlash = 0.15;
         burst(shot.x, shot.y, '#fbdfad', 5, 73);
         play('block');
+        continue;
+      }
+      enemy.contributors |= 1 << shot.owner;
+      if (enemy.frozen) {
+        enemy.frozen = FROZEN_SECONDS;
+        burst(shot.x, shot.y, '#ecfbff', 4, 64);
         continue;
       }
       enemy.chill = Math.min(enemy.maxChill, enemy.chill + (shot.power ?? 1));
@@ -569,8 +591,7 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
           if (damage === 2) label(enemy.x, enemy.y - enemy.h, '破绽 ×2', '#9df3da');
           if (enemy.hp === 0) {
             for (const target of world.enemies) target.dead = true;
-            addScore(enemy.points);
-            world.stageStats.combat += enemy.points;
+            addScore(world.players[ball.owner - 1], enemy.points, 'combat');
             burst(enemy.x, enemy.y - 48, '#d8f5ff', 40, 230);
           }
           burst(enemy.x, enemy.y - 34, '#bef5ff', 24, 180);
@@ -582,7 +603,7 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
         ball.r = Math.min(30, ball.r + 2);
         recordHit(enemy, ball);
         world.shake = ball.hits > 2 ? 0.13 : 0.08;
-        rollPickup(enemy, ball.hits);
+        rollPickup(enemy, ball);
         burst(enemy.x, enemy.y - enemy.h / 2, '#d1f8ff', 13, 150);
         play('hit', ball.hits);
       }
@@ -685,15 +706,26 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
         label(player.x, player.y - 49, '发现雪藏小径', '#a6f1dc');
       } else if (item.kind === 'mark') {
         world.marks = (world.marks + 1) % MARKS_FOR_LIFE;
-        if (world.marks === 0) awardLife('印记奖励');
-        else label(player.x, player.y - 49, '奖励印记 ' + world.marks + '/' + MARKS_FOR_LIFE, '#ffdea0');
-      } else if (item.kind === 'heart' && player.lives < MAX_LIVES) {
+        if (world.marks === 0) {
+          const weakest = world.players.reduce((best, candidate) => candidate.lives < best.lives ? candidate : best);
+          awardLife('印记奖励', weakest);
+        } else label(player.x, player.y - 49, '奖励印记 ' + world.marks + '/' + MARKS_FOR_LIFE, '#ffdea0');
+      } else if (item.kind === 'heart' || item.kind === 'assist-heart') {
+        if (item.kind === 'assist-heart') {
+          const partner = world.players.find(candidate => candidate !== player && !candidate.lives);
+          if (partner) {
+            awardLife('援护爱心', partner);
+            continue;
+          }
+        }
         player.lives++;
         label(player.x, player.y - 49, '+1 ♥', '#ffaeaa');
+      } else if (item.kind === 'coop-crystal') {
+        shareScore(world.players, BERRY_POINTS, 'pickups');
+        label(player.x, player.y - 49, '接力果晶 各+' + BERRY_POINTS / world.players.length, '#e2c6ff');
       } else {
-        const points = item.kind === 'bonus' ? 650 : 250;
-        addScore(points);
-        world.stageStats.pickups += points;
+        const points = item.kind === 'bonus' ? 650 : BERRY_POINTS;
+        addScore(player, points, 'pickups');
         label(player.x, player.y - 49, '+' + points, '#ffd394');
       }
       play('pickup');
@@ -730,9 +762,20 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
   }
 
   function settleStage() {
-    world.stageStats.clear = world.bossStage ? 1000 : 300;
-    addScore(world.stageStats.clear);
+    shareScore(world.players.filter(player => player.lives), world.bossStage ? 1000 : 300, 'clear');
     Object.assign(world, {status: 'settlement', statusTimer: SETTLEMENT_SECONDS});
+  }
+
+  function canClaimBonus() {
+    return (world.status === 'clear' || world.status === 'settlement') &&
+      (world.stageStats.sweep || world.bossStage) && !world.stageStats.bonus &&
+      world.players.some(player => player.lives);
+  }
+
+  function claimBonus(points) {
+    if (!BONUS_PRIZES.includes(points) || !canClaimBonus()) return false;
+    shareScore(world.players.filter(player => player.lives), points, 'bonus');
+    return true;
   }
 
   function finishLevel() {
@@ -742,6 +785,8 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
         mode, nextLevel, score: world.score, nextLifeScore: world.nextLifeScore,
         maxCombo: world.maxCombo, marks: world.marks,
         lives: world.players.map(player => player.lives),
+        playerScores: world.players.map(player => player.score),
+        playerNextLifeScores: world.players.map(player => player.nextLifeScore),
         effects: world.players.map(player => ({...player.effects})),
       };
       startLevel(nextLevel);
@@ -828,10 +873,13 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
       nextLifeScore: resume.nextLifeScore});
     world.players.forEach((player, index) => {
       player.lives = resume.lives[index];
+      player.score = resume.playerScores?.[index] ?? share(resume.score, index, mode);
+      player.nextLifeScore = resume.playerNextLifeScores?.[index] ??
+        (mode === 1 ? resume.nextLifeScore : nextMilestone(player.score));
       for (const kind of potionKeys) player.effects[kind] = resume.effects[index][kind] ?? 0;
     });
   }
-  return {world, step};
+  return {world, step, canClaimBonus, claimBonus};
 }
 
 export {STEP};

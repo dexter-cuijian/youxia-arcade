@@ -96,7 +96,7 @@ export function mountDetails() {
       <dl class="details-facts">
         <div><dt>冒险规模</dt><dd>${chapters.length} 章 · ${levels.length} 层 · ${bosses} 场首领战</dd></div>
         <div><dt>游玩方式</dt><dd>单人闯关或本地双人同屏</dd></div>
-        <div><dt>双人规则</dt><dd>共享进度和分数，各有生命</dd></div>
+        <div><dt>双人规则</dt><dd>共享关卡进度，各算分数和生命</dd></div>
       </dl>
     </section>
     <section class="details-related" aria-labelledby="details-related-title">

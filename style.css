@@ -78,7 +78,6 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   font: 800 13px/1 var(--number);
 }
 .lives { font: 700 clamp(12px, 1.6vw, 19px)/1 var(--number); letter-spacing: .12em; white-space: nowrap; }
-.lives .empty { color: #746989; }
 .progress { display: grid; justify-items: center; gap: 5px; }
 .stage-name { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
 #stage-number { color: var(--mint); font: 800 13px/1 var(--number); }
@@ -176,6 +175,10 @@ h2 { font-size: clamp(24px, 7cqw, 72px); }
 .settlement dl div { background: #2c2348; padding: .36em .2em; min-width: 0; }
 .settlement dt { color: #dcd3ed; font-size: clamp(9px, 1.4cqw, 14px); white-space: nowrap; }
 .settlement dd { color: #fff2b9; font: 850 clamp(13px, 2.75cqw, 26px)/1.2 var(--number); margin: .18em 0 0; }
+.settlement-duo { width: 100%; border-spacing: 1px; margin: 0 0 .55em; font-size: clamp(9px, 1.5cqw, 14px); }
+.settlement-duo th, .settlement-duo td { padding: .28em .3em; background: #2c2348; }
+.settlement-duo th { color: var(--player, #dcd3ed); }
+.settlement-duo td { color: var(--player); font: 850 clamp(11px, 2.3cqw, 22px)/1.15 var(--number); }
 .settlement .settlement-combo { color: var(--mint); }
 .boss-meter {
   display: grid; grid-template-columns: auto minmax(65px, 23cqw) auto; align-items: center; gap: 8px;
@@ -195,6 +198,12 @@ h2 { font-size: clamp(24px, 7cqw, 72px); }
 .score span, .combo span { color: var(--muted); font-weight: 700; font-size: 12px; }
 .score strong, .combo strong { font: 800 clamp(12px, 2vw, 19px)/1 var(--number); letter-spacing: .11em; }
 .score strong { color: #ffd5a7; }
+.duo-scores { display: flex; flex: 1; justify-content: space-between; gap: clamp(10px, 3vw, 40px); }
+.duo-scores > div { min-width: 0; }
+.duo-scores .score { gap: 6px; }
+.duo-scores .score strong { color: var(--player); }
+.duo-scores small { color: var(--muted); font-size: 11px; }
+.scoreboard.duo { min-height: 48px; }
 .best strong { color: #bfc1df; }
 .combo strong { color: var(--mint); }
 .combo.hot strong { color: #fff0b0; text-shadow: 0 0 12px #f7b965a0; }
@@ -219,6 +228,8 @@ kbd {
   .toolbar span { font-size: 12px; }
   .hud { min-height: 42px; padding-inline: 8px; gap: 5px; }
   .scoreboard { min-height: 35px; padding-inline: 8px; }
+  .scoreboard.duo { flex-wrap: wrap; justify-content: center; gap: 7px; padding-block: 7px; }
+  .duo-scores { flex-basis: 100%; }
   .player-stat { gap: 4px; }
   .effects { gap: 3px; }
   .effects span { font-size: 8px; }
@@ -234,6 +245,9 @@ kbd {
   .toolbar { gap: 3px; }
   .toolbar button { padding-inline: 4px; gap: 2px; }
   .brand { gap: 6px; }
+  .machine:has(.scoreboard.duo) .hud { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .machine:has(.scoreboard.duo) .player-stat { flex-direction: column; align-items: flex-start; gap: 3px; padding-block: 3px; }
+  .machine:has(.scoreboard.duo) .player-stat:last-child { flex-direction: column-reverse; align-items: flex-end; }
   .control-group { min-width: 0; flex-wrap: wrap; gap: 4px 6px; }
   .control-group kbd { min-width: 18px; height: 20px; }
 }

@@ -7,7 +7,7 @@ const project = new URL('./', import.meta.url);
 const projectPath = fileURLToPath(project);
 const read = (file) => readFile(new URL(file, project), 'utf8');
 const pages = [
-  {template: 'index.html', stylesheets: ['style.css', 'game-details.css', 'achievements.css'],
+  {template: 'index.html', stylesheets: ['style.css', 'game-details.css', 'achievements.css', 'bonus-machine.css'],
     entry: 'app.mjs', output: 'play.html'},
   {template: 'platform-index.html', stylesheets: ['platform.css'],
     entry: 'platform.mjs', output: 'platform.html'},

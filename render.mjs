@@ -273,6 +273,32 @@ const POTIONS = {
   }
 };
 
+const DUO_REWARDS = {
+  'coop-crystal': {
+    palette: { o: INK, l: '#aaf7d1', m: '#57d1b4', d: '#47969b',
+      a: '#fff1b1', p: '#ffad76', c: '#ffca93', s: '#c57278', t: '#d4a989', f: '#fff6dc' },
+    art: [
+      '...oo..........', '..olmo....oo...', '.ollmdo..oapo..',
+      '.olmmdo.oapcso.', 'olmmddoooappso.', '.ommdotfopppso.',
+      '.oddotfooppsso.', '..oootfo.opso..', '.....oo..osso..',
+      '..........oo...'
+    ],
+    width: 30, height: 20, gleam: '#d9ffeb'
+  },
+  'assist-heart': {
+    palette: { o: INK, h: '#ff8aa0', l: '#ffd4bc', c: '#e46380',
+      s: '#b75079', n: '#2e8888', g: '#5ce4c7', f: '#effff5' },
+    art: [
+      '..........ooooo.', '..ooo..ooongggno', '.olhhoohhongfgno',
+      'ohllhhchhonfffno', 'ohhhhhcshongfgno', 'ohhhhcshhongggno',
+      '.ohhhcshhhooooo.', '..ohhhhhsso.....',
+      '...ohhhcso......', '....ohcso.......', '.....ohso.......',
+      '......oo........'
+    ],
+    width: 32, height: 24, gleam: '#effff5'
+  }
+};
+
 const sceneCache = new WeakMap();
 const spriteCache = new WeakMap();
 
@@ -1107,6 +1133,15 @@ function pickup(ctx, item, time) {
   }
   if (item.kind === 'guard') {
     guardPickup(ctx, x, y, time);
+    return;
+  }
+  const reward = DUO_REWARDS[item.kind];
+  if (reward) {
+    ctx.save();
+    ctx.translate(x - reward.width / 2, y - reward.height);
+    sprite(ctx, reward.art, reward.palette, reward.width, reward.height);
+    ctx.restore();
+    if (Math.floor(time * 7 + x) % 4 < 2) glint(ctx, x + 14, y - reward.height, reward.gleam);
     return;
   }
   const potion = POTIONS[item.kind];

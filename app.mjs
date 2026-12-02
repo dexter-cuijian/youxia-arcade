@@ -7,6 +7,7 @@ import { mountAchievements } from './achievements.mjs';
 import { recordGameLaunch } from './library-history.mjs';
 import { isCampaignCheckpointKey, readCampaignCheckpoint, saveCampaignCheckpoint } from './campaign-save.mjs';
 import { defaultBindings, mountKeyboard } from './keyboard.mjs';
+import { mountBonusMachine } from './bonus-machine.mjs';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -23,6 +24,14 @@ const [overlay, titlePanel, resultPanel] = ['overlay', 'title-panel', 'result-pa
 const [announcement, bossMeter, bossHealth] = ['announcement', 'boss-meter', 'boss-health'].map(byId);
 const [stageHint, lootStatus, settlement] = ['stage-hint', 'loot-status', 'settlement'].map(byId);
 const [firstLives, secondLives, score, best, comboDisplay] = ['lives-first', 'lives-second', 'score', 'best', 'max-combo'].map(byId);
+const [scoreboard, soloScore, duoScores, soloLifeTarget] = ['scoreboard', 'solo-score', 'duo-scores', 'solo-life-target'].map(byId);
+const playerScores = ['score-first', 'score-second'].map(byId);
+const playerLifeTargets = ['next-life-first', 'next-life-second'].map(byId);
+const settlementCategories = ['combat', 'pickups', 'clear', 'bonus'];
+const settlementBoards = ['settlement-solo', 'settlement-duo'].map(byId);
+const settlementScores = ['', 'first-', 'second-'].map(prefix => settlementCategories.map(kind => byId('settlement-' + prefix + kind)));
+const settlementBonusCells = settlement.querySelectorAll('[data-settlement-bonus]');
+const bonusTrigger = byId('bonus-trigger');
 const playerEffects = ['effects-first', 'effects-second'].map(byId);
 const potionEntries = Object.entries(potions);
 const [soundButton, pauseButton, fullscreenButton] = ['sound', 'pause', 'fullscreen'].map(byId);
@@ -32,6 +41,7 @@ const hudName = byId('stage-name');
 const nextLifeScore = byId('next-life-score');
 const bonusMarks = byId('bonus-marks');
 const numberFormat = new Intl.NumberFormat('zh-CN');
+const compactLifeFormat = new Intl.NumberFormat('zh-CN', {notation: 'compact'});
 const continueButton = byId('continue');
 const campaignActions = byId('campaign-continue');
 const campaignButtons = [[2, byId('campaign-duo')], [1, byId('campaign-solo')]];
@@ -65,11 +75,31 @@ let sceneTime = 0;
 let attemptedCheckpoint = null;
 const titleScene = {...game.world, players: [], enemies: []};
 const achievements = mountAchievements({onOpen: pause});
+const bonusMachine = mountBonusMachine({
+  trigger: bonusTrigger,
+  dialog: byId('bonus-dialog'),
+  canOpen: () => panel === 'game' && game.canClaimBonus(),
+  roundKey: () => game.world.stageStats,
+  award: points => game.claimBonus(points),
+  play: audio.play,
+  onOpen: () => {
+    clearInputs();
+    accumulator = 0;
+  },
+  onClose: () => {
+    clearInputs();
+    if (bonusTrigger.hidden) screen.focus({preventScroll: true});
+  },
+  reducedMotion,
+});
 
 const floorsPerChapter = levels.length / chapters.length;
 const chapterFloor = world => world.levelIndex % floorsPerChapter;
 const stageCode = world => (world.level.chapter + 1) + '-' + (chapterFloor(world) + 1);
 const stageTitle = world => stageCode(world) + ' ' + world.level.name;
+const resultScore = (world, label) => world.mode === 2
+  ? world.players.map((player, index) => (index + 1) + 'P ' + label + ' ' + scoreText(player.score)).join('　｜　')
+  : label + ' ' + scoreText(world.score);
 for (let i = 0; i < floorsPerChapter; i++) {
   const mark = document.createElement('i');
   if (i === floorsPerChapter - 1) mark.className = 'boss-stop';
@@ -131,8 +161,8 @@ function setPanel(next) {
   }
   const content = {
     paused: ['PAUSED', '游戏暂停', '准备好后按 Esc 或继续游戏。', '继续游戏'],
-    won: ['ALL STAGES CLEAR', '五章全部通关', '通关分数 ' + scoreText(game.world.score) + '　｜　最高连击 ×' + game.world.maxCombo, '再玩一次'],
-    lost: ['GAME OVER', '冒险结束', stageTitle(game.world) + '　｜　本局分数 ' + scoreText(game.world.score), '再玩一次'],
+    won: ['ALL STAGES CLEAR', '五章全部通关', resultScore(game.world, '通关分数') + '　｜　最高连击 ×' + game.world.maxCombo, '再玩一次'],
+    lost: ['GAME OVER', '冒险结束', stageTitle(game.world) + '　｜　' + resultScore(game.world, '本局分数'), '再玩一次'],
   }[next];
   ['result-kicker', 'result-title', 'result-text', 'retry'].forEach((id, i) => {
     byId(id).textContent = content[i];
@@ -161,11 +191,13 @@ function continueAfterLoss() {
     mode, nextLevel: levelIndex, score, nextLifeScore, maxCombo, marks,
     lives: players.map(() => 3),
     effects: players.map(player => ({...player.effects})),
+    playerScores: players.map(player => player.score),
+    playerNextLifeScores: players.map(player => player.nextLifeScore),
   }});
 }
 
 function pause() {
-  if (panel !== 'game') return;
+  if (panel !== 'game' || bonusMachine.open) return;
   clearInputs();
   accumulator = 0;
   paused = true;
@@ -195,21 +227,16 @@ function healthText(element, player, number) {
   const value = remaining ?? 'off';
   if (element.dataset.value === String(value)) return;
   element.dataset.value = value;
-  element.replaceChildren();
+  element.setAttribute('role', 'img');
   if (!player) {
     element.textContent = '—';
     element.setAttribute('aria-label', '玩家 ' + number + ' 未加入');
     return;
   }
-  const count = Math.max(3, remaining);
   element.setAttribute('aria-label', '玩家 ' + number + '，' + remaining + ' 条生命');
-  for (let i = 0; i < count; i++) {
-    const heart = document.createElement('span');
-    heart.textContent = i < remaining ? '♥' : '♡';
-    heart.className = i < remaining ? '' : 'empty';
-    heart.setAttribute('aria-hidden', 'true');
-    element.append(heart);
-  }
+  element.textContent = remaining === 0 || remaining > 5
+    ? '♥ ×' + compactLifeFormat.format(remaining)
+    : '♥'.repeat(remaining);
 }
 
 function setText(element, value) {
@@ -256,6 +283,7 @@ function updateEffects(element, player) {
 function updateHud(world) {
   const bonus = world.status === 'bonus';
   const players = world.players.length ? world.players : [{lives: 3}, {lives: 3}];
+  const duo = world.players.length === 2;
   healthText(firstLives, players[0], 1);
   healthText(secondLives, players[1], 2);
   playerEffects.forEach((element, index) => updateEffects(element, players[index]));
@@ -266,17 +294,33 @@ function updateHud(world) {
     mark.classList.toggle('active', !bonus && index === floorInChapter && world.status !== 'won');
     mark.classList.toggle('complete', index < floorInChapter || world.status === 'won');
   }
-  if (world.score > bestScore) {
+  if (!duo && world.score > bestScore) {
     bestScore = world.score;
     persistBestScore();
   }
-  setText(score, scoreText(world.score));
+  scoreboard.classList.toggle('duo', duo);
+  soloScore.hidden = duo;
+  duoScores.hidden = !duo;
+  soloLifeTarget.hidden = duo;
+  if (duo) {
+    world.players.forEach((player, index) => {
+      setText(playerScores[index], scoreText(player.score));
+      setText(playerLifeTargets[index], numberFormat.format(player.nextLifeScore));
+    });
+  } else {
+    setText(score, scoreText(world.score));
+    setText(nextLifeScore, numberFormat.format(world.nextLifeScore));
+  }
+  best.parentElement.hidden = duo;
   setText(best, scoreText(bestScore));
-  setText(nextLifeScore, numberFormat.format(world.nextLifeScore));
   setText(bonusMarks, (world.marks ?? 0) + '/4');
   const hot = world.comboTime > 0 && world.combo > 1;
-  byId('combo').classList.toggle('hot', hot);
-  setText(byId('combo').querySelector('span'), hot ? '雪球连击' : '最高连击');
+  const combo = comboDisplay.parentElement;
+  const offerBonus = panel === 'game' && game.canClaimBonus();
+  bonusTrigger.hidden = !offerBonus;
+  combo.hidden = offerBonus;
+  combo.classList.toggle('hot', hot);
+  setText(combo.querySelector('span'), hot ? '雪球连击' : '最高连击');
   setText(comboDisplay, hot ? '×' + world.combo : world.maxCombo ? '×' + world.maxCombo : '—');
 
   const boss = world.enemies.find(enemy => enemy.kind === 'boss');
@@ -324,10 +368,18 @@ function updateHud(world) {
   settlement.hidden = panel !== 'game' || world.status !== 'settlement';
   if (!settlement.hidden) {
     const stats = world.stageStats;
+    settlementBoards[0].classList.toggle('with-bonus', stats.bonus > 0);
+    settlementBonusCells.forEach(cell => { cell.hidden = stats.bonus === 0; });
     setText(byId('settlement-stage'), stageTitle(world));
-    setText(byId('settlement-combat'), '+' + stats.combat);
-    setText(byId('settlement-pickups'), '+' + stats.pickups);
-    setText(byId('settlement-clear'), '+' + stats.clear);
+    settlementBoards[0].hidden = duo;
+    settlementBoards[1].hidden = !duo;
+    if (duo) {
+      stats.players.forEach((player, index) => {
+        settlementCategories.forEach((kind, column) => setText(settlementScores[index + 1][column], '+' + player[kind]));
+      });
+    } else {
+      settlementCategories.forEach((kind, column) => setText(settlementScores[0][column], '+' + stats[kind]));
+    }
     setText(byId('settlement-combo'), stats.sweep ? '一球全清　连击 ×' + stats.combo : stats.combo ? '本关最高连击 ×' + stats.combo : '即将进入下一关');
   }
   achievements.observe(world);
@@ -361,9 +413,9 @@ const matchControl = mountKeyboard(storage, pause, clearInputs);
 function frame(now) {
   const elapsed = previousTime ? Math.min((now - previousTime) / 1000, 0.05) : 0;
   previousTime = now;
-  if (panel === 'title' || !paused) sceneTime += elapsed;
+  if (!paused && !bonusMachine.open) sceneTime += elapsed;
   if (panel === 'game') {
-    accumulator += elapsed;
+    if (!bonusMachine.open) accumulator += elapsed;
     while (accumulator >= STEP) {
       game.step(readInputs());
       accumulator -= STEP;
@@ -402,6 +454,7 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     toggleMuted();
   }
+  if (bonusMachine.open) return;
   if (event.code === 'Escape' && !event.repeat) {
     if (panel === 'game') pause();
     else if (panel === 'paused') resume();

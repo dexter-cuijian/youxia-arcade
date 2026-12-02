@@ -7,13 +7,24 @@ const isNatural = value => Number.isSafeInteger(value) && value >= 0;
 const isEffectSet = value => value && typeof value === 'object' && !Array.isArray(value) &&
   Object.values(value).every(seconds => Number.isFinite(seconds) && seconds >= 0);
 
+function hasValidPlayerScores(snapshot, mode) {
+  if (!Object.hasOwn(snapshot, 'playerScores') && !Object.hasOwn(snapshot, 'playerNextLifeScores')) return true;
+  const {playerScores, playerNextLifeScores} = snapshot;
+  return Array.isArray(playerScores) && playerScores.length === mode &&
+    Array.isArray(playerNextLifeScores) && playerNextLifeScores.length === mode &&
+    Array.from(playerScores).every((score, index) => isNatural(score) &&
+      isNatural(playerNextLifeScores[index]) && playerNextLifeScores[index] > score) &&
+    playerScores.reduce((total, score) => total + score, 0) === snapshot.score;
+}
+
 function isCheckpoint(snapshot, mode, nextLevel) {
   return snapshot && isMode(mode) && snapshot.mode === mode &&
     Number.isInteger(nextLevel) && nextLevel > 0 && nextLevel < levels.length && snapshot.nextLevel === nextLevel &&
     isNatural(snapshot.score) && isNatural(snapshot.nextLifeScore) && snapshot.nextLifeScore > snapshot.score &&
+    hasValidPlayerScores(snapshot, mode) &&
     isNatural(snapshot.maxCombo) && isNatural(snapshot.marks) && snapshot.marks <= 3 &&
     Array.isArray(snapshot.lives) && snapshot.lives.length === mode && snapshot.lives.some(Boolean) &&
-    snapshot.lives.every(lives => isNatural(lives) && lives <= 5) &&
+    snapshot.lives.every(isNatural) &&
     Array.isArray(snapshot.effects) && snapshot.effects.length === mode && snapshot.effects.every(isEffectSet);
 }
 
