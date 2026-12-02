@@ -80,7 +80,7 @@ const bonusMachine = mountBonusMachine({
   dialog: byId('bonus-dialog'),
   canOpen: () => panel === 'game' && game.canClaimBonus(),
   roundKey: () => game.world.stageStats,
-  award: points => game.claimBonus(points),
+  award: points => game.claimBonus(points) ? {lifePlayer: game.world.stageStats.jackpotLifePlayer ?? null} : null,
   play: audio.play,
   onOpen: () => {
     clearInputs();

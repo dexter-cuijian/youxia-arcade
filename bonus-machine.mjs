@@ -76,7 +76,7 @@ export function mountBonusMachine({trigger, dialog, canOpen, roundKey, award, pl
       delete dialog.dataset.result;
       locked = 0;
       reels.forEach((reel, index) => paintReel(reel, index, 'ready'));
-      status.textContent = '拉杆启动，再依次停下三格。777 奖 600 分，有重复符号奖 300 分，其余奖 150 分。';
+      status.textContent = '拉杆启动，再依次停下三格。777 奖 600 分和 1 条备命，有重复符号奖 300 分，其余奖 150 分。';
       setAction('启动果台', '拉动摇杆启动果台');
       dismiss.hidden = false;
       lever.disabled = false;
@@ -127,8 +127,11 @@ export function mountBonusMachine({trigger, dialog, canOpen, roundKey, award, pl
     if (credited) {
       dialog.dataset.result = points === 600 ? 'jackpot' : 'prize';
       play(points === 600 ? 'clear' : 'pickup');
+      const extraLife = credited.lifePlayer ? '，' + credited.lifePlayer + 'P 备命 +1' : '';
+      status.textContent = (points === 600 ? '七星连线！' : '') + '获得 ' + points + ' 分' + extraLife + '。';
+    } else {
+      status.textContent = '本关奖励已结束。';
     }
-    status.textContent = credited ? (points === 600 ? '七星连线！' : '') + '获得 ' + points + ' 分。' : '本关奖励已结束。';
     setAction('返回游戏');
     dismiss.hidden = true;
     lever.disabled = true;

@@ -537,11 +537,50 @@ test('a swept stage offers one fixed-pool prize without changing its timer', () 
   assert.equal(game.claimBonus(150), false);
   assert.equal(world.stageStats.bonus, 600);
   assert.deepEqual(world.players.map(player => player.score), [300, 300]);
+  assert.deepEqual(world.players.map(player => player.lives), [4, 3]);
+  assert.equal(world.stageStats.jackpotLifePlayer, 1);
   assert.equal(world.score, 600);
   tick(game, 601);
   assert.equal(game.claimBonus(300), false);
   assert.deepEqual(world.players.map(player => player.score), [450, 450]);
   assert.equal(world.score, 900);
+});
+
+test('the jackpot grants one spare above five to the player with fewer lives and saves it', () => {
+  const game = createGame(2, {startAt: 9});
+  const {world} = game;
+  world.players[0].lives = 7;
+  world.players[1].lives = 5;
+  world.enemies.length = 0;
+  tick(game, 1);
+  assert.equal(game.claimBonus(600), true);
+  assert.deepEqual(world.players.map(player => player.lives), [7, 6]);
+  assert.deepEqual(world.players.map(player => player.score), [300, 300]);
+  assert.equal(world.stageStats.jackpotLifePlayer, 2);
+  assert.equal(game.claimBonus(600), false);
+  tick(game, 830);
+  assert.equal(world.levelIndex, 10);
+  assert.deepEqual(world.checkpoint.lives, [7, 6]);
+  const resumed = createGame(2, {checkpoint: world.checkpoint});
+  assert.deepEqual(resumed.world.players.map(player => player.lives), [7, 6]);
+});
+
+test('the jackpot revives the downed teammate and also adds a spare in solo', () => {
+  const duo = createGame(2, {startAt: 9});
+  const solo = createGame(1, {startAt: 9});
+  const teammate = duo.world.players[1];
+  Object.assign(teammate, {lives: 0, x: 480});
+  solo.world.players[0].lives = 5;
+  for (const game of [duo, solo]) {
+    game.world.enemies.length = 0;
+    tick(game, 1);
+    assert.equal(game.claimBonus(600), true);
+  }
+  assert.equal(teammate.lives, 1);
+  assert.equal(teammate.x, duo.world.level.players[1].x);
+  assert.deepEqual(duo.world.players.map(player => player.score), [600, 0]);
+  assert.equal(solo.world.players[0].lives, 6);
+  assert.equal(solo.world.players[0].score, 600);
 });
 
 test('a boss finisher belongs to the ball owner and offers the machine without a sweep', () => {
@@ -559,6 +598,7 @@ test('a boss finisher belongs to the ball owner and offers the machine without a
   tick(game, 601);
   assert.equal(world.status, 'settlement');
   assert.equal(game.claimBonus(300), true);
+  assert.deepEqual(world.players.map(player => player.lives), [0, 3]);
   assert.deepEqual(world.stageStats.players, [
     {combat: 0, pickups: 0, clear: 0, bonus: 0},
     {combat: boss.points, pickups: 0, clear: 1000, bonus: 300},

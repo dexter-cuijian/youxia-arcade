@@ -35,7 +35,8 @@ const FIRST_EXTRA_LIFE = 5000;
 const EXTRA_LIFE_INTERVAL = 10000;
 const REWARD_LIFE_CAP = 5;
 const BERRY_POINTS = 250;
-const BONUS_PRIZES = [150, 300, 600];
+const BONUS_JACKPOT = 600;
+const BONUS_PRIZES = [150, 300, BONUS_JACKPOT];
 const kinds = {
   moss: {w: 34, h: 34, speed: 41, points: 100},
   bat: {w: 38, h: 30, speed: 60, points: 160},
@@ -171,8 +172,12 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
       coyote: 0, jumpBuffer: 0, ride: null, rideGrace: 0});
   }
 
-  function awardLife(reason, recipient) {
-    if (recipient.lives >= REWARD_LIFE_CAP) return;
+  function fewestLivesPlayer() {
+    return world.players.reduce((fewest, player) => player.lives < fewest.lives ? player : fewest);
+  }
+
+  function awardLife(reason, recipient, limit = REWARD_LIFE_CAP) {
+    if (recipient.lives >= limit) return;
     if (!recipient.lives) respawnPlayer(recipient);
     recipient.lives++;
     label(recipient.x, recipient.y - 54, reason + ' +1 ♥', '#ffccc0');
@@ -706,10 +711,8 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
         label(player.x, player.y - 49, '发现雪藏小径', '#a6f1dc');
       } else if (item.kind === 'mark') {
         world.marks = (world.marks + 1) % MARKS_FOR_LIFE;
-        if (world.marks === 0) {
-          const weakest = world.players.reduce((best, candidate) => candidate.lives < best.lives ? candidate : best);
-          awardLife('印记奖励', weakest);
-        } else label(player.x, player.y - 49, '奖励印记 ' + world.marks + '/' + MARKS_FOR_LIFE, '#ffdea0');
+        if (world.marks === 0) awardLife('印记奖励', fewestLivesPlayer());
+        else label(player.x, player.y - 49, '奖励印记 ' + world.marks + '/' + MARKS_FOR_LIFE, '#ffdea0');
       } else if (item.kind === 'heart' || item.kind === 'assist-heart') {
         if (item.kind === 'assist-heart') {
           const partner = world.players.find(candidate => candidate !== player && !candidate.lives);
@@ -774,7 +777,12 @@ export function createGame(mode = 2, {play = () => {}, random = Math.random, sta
 
   function claimBonus(points) {
     if (!BONUS_PRIZES.includes(points) || !canClaimBonus()) return false;
+    const lifeRecipient = points === BONUS_JACKPOT ? fewestLivesPlayer() : null;
     shareScore(world.players.filter(player => player.lives), points, 'bonus');
+    if (lifeRecipient) {
+      awardLife('七星果台', lifeRecipient, Infinity);
+      world.stageStats.jackpotLifePlayer = lifeRecipient.id;
+    }
     return true;
   }
 
