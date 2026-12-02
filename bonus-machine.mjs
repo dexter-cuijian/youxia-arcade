@@ -5,6 +5,14 @@ const symbols = [
 ];
 const reelSpeeds = [128, 159, 190];
 const pullDistance = 24;
+const jackpotPercent = 2;
+
+export function drawBonusReels(random = Math.random) {
+  if (random() < jackpotPercent / 100) return [0, 0, 0];
+  const base = symbols.length;
+  const combination = 1 + Math.floor(random() * (base ** 3 - 1));
+  return [Math.floor(combination / (base * base)), Math.floor(combination / base) % base, combination % base];
+}
 
 function bonusPoints(indices) {
   if (indices.every(index => index === 0)) return 600;
@@ -18,7 +26,8 @@ export function mountBonusMachine({trigger, dialog, canOpen, roundKey, award, pl
   const lever = dialog.querySelector('#bonus-lever');
   const dismiss = dialog.querySelector('#bonus-dismiss');
   let round;
-  let indices = [];
+  let outcome = [];
+  let reelOffsets = [];
   let locked = 0;
   let phase = 'ready';
   let startedAt = 0;
@@ -42,7 +51,7 @@ export function mountBonusMachine({trigger, dialog, canOpen, roundKey, award, pl
     const elapsed = now - startedAt;
     for (let i = locked; i < reels.length; i++) {
       const offset = Math.floor(elapsed / reelSpeeds[i]);
-      const next = (indices[i] + offset) % symbols.length;
+      const next = (reelOffsets[i] + offset) % symbols.length;
       if (String(next) !== reels[i].dataset.symbol) paintReel(reels[i], next, 'rolling');
     }
     animation = requestAnimationFrame(rotate);
@@ -76,7 +85,7 @@ export function mountBonusMachine({trigger, dialog, canOpen, roundKey, award, pl
       delete dialog.dataset.result;
       locked = 0;
       reels.forEach((reel, index) => paintReel(reel, index, 'ready'));
-      status.textContent = '拉杆启动，再依次停下三格。777 奖 600 分和 1 条备命，有重复符号奖 300 分，其余奖 150 分。';
+      status.textContent = '拉杆启动，逐格开奖。777 概率 ' + jackpotPercent + '%，奖 600 分和 1 条备命。重复符号奖 300 分，其余奖 150 分。';
       setAction('启动果台', '拉动摇杆启动果台');
       dismiss.hidden = false;
       lever.disabled = false;
@@ -98,9 +107,10 @@ export function mountBonusMachine({trigger, dialog, canOpen, roundKey, award, pl
       phase = 'rolling';
       dialog.dataset.phase = phase;
       startedAt = performance.now();
-      indices = reels.map(() => Math.floor(Math.random() * symbols.length));
+      outcome = drawBonusReels();
       animateReels = !reducedMotion.matches;
-      reels.forEach((reel, index) => paintReel(reel, animateReels ? indices[index] : null, 'rolling'));
+      reelOffsets = animateReels ? reels.map(() => Math.floor(Math.random() * symbols.length)) : [];
+      reels.forEach((reel, index) => paintReel(reel, reelOffsets[index] ?? null, 'rolling'));
       if (animateReels) rotate(startedAt);
       play('roll');
       status.textContent = '果轮转动中。';
@@ -108,8 +118,7 @@ export function mountBonusMachine({trigger, dialog, canOpen, roundKey, award, pl
       return;
     }
 
-    const index = animateReels ? Number(reels[locked].dataset.symbol) : indices[locked];
-    indices[locked] = index;
+    const index = outcome[locked];
     paintReel(reels[locked], index, 'locked');
     locked++;
     if (locked < reels.length) {
@@ -122,7 +131,7 @@ export function mountBonusMachine({trigger, dialog, canOpen, roundKey, award, pl
     cancelAnimationFrame(animation);
     phase = 'done';
     dialog.dataset.phase = phase;
-    const points = bonusPoints(indices);
+    const points = bonusPoints(outcome);
     const credited = award(points);
     if (credited) {
       dialog.dataset.result = points === 600 ? 'jackpot' : 'prize';
