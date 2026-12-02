@@ -88,7 +88,6 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   font: 800 13px/1 var(--number);
 }
 .lives { font: 700 clamp(12px, 1.6vw, 19px)/1 var(--number); letter-spacing: .12em; white-space: nowrap; }
-.lives .empty { color: #746989; }
 .progress { display: grid; justify-items: center; gap: 5px; }
 .stage-name { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
 #stage-number { color: var(--mint); font: 800 13px/1 var(--number); }
@@ -186,6 +185,10 @@ h2 { font-size: clamp(24px, 7cqw, 72px); }
 .settlement dl div { background: #2c2348; padding: .36em .2em; min-width: 0; }
 .settlement dt { color: #dcd3ed; font-size: clamp(9px, 1.4cqw, 14px); white-space: nowrap; }
 .settlement dd { color: #fff2b9; font: 850 clamp(13px, 2.75cqw, 26px)/1.2 var(--number); margin: .18em 0 0; }
+.settlement-duo { width: 100%; border-spacing: 1px; margin: 0 0 .55em; font-size: clamp(9px, 1.5cqw, 14px); }
+.settlement-duo th, .settlement-duo td { padding: .28em .3em; background: #2c2348; }
+.settlement-duo th { color: var(--player, #dcd3ed); }
+.settlement-duo td { color: var(--player); font: 850 clamp(11px, 2.3cqw, 22px)/1.15 var(--number); }
 .settlement .settlement-combo { color: var(--mint); }
 .boss-meter {
   display: grid; grid-template-columns: auto minmax(65px, 23cqw) auto; align-items: center; gap: 8px;
@@ -205,6 +208,12 @@ h2 { font-size: clamp(24px, 7cqw, 72px); }
 .score span, .combo span { color: var(--muted); font-weight: 700; font-size: 12px; }
 .score strong, .combo strong { font: 800 clamp(12px, 2vw, 19px)/1 var(--number); letter-spacing: .11em; }
 .score strong { color: #ffd5a7; }
+.duo-scores { display: flex; flex: 1; justify-content: space-between; gap: clamp(10px, 3vw, 40px); }
+.duo-scores > div { min-width: 0; }
+.duo-scores .score { gap: 6px; }
+.duo-scores .score strong { color: var(--player); }
+.duo-scores small { color: var(--muted); font-size: 11px; }
+.scoreboard.duo { min-height: 48px; }
 .best strong { color: #bfc1df; }
 .combo strong { color: var(--mint); }
 .combo.hot strong { color: #fff0b0; text-shadow: 0 0 12px #f7b965a0; }
@@ -229,6 +238,8 @@ kbd {
   .toolbar span { font-size: 12px; }
   .hud { min-height: 42px; padding-inline: 8px; gap: 5px; }
   .scoreboard { min-height: 35px; padding-inline: 8px; }
+  .scoreboard.duo { flex-wrap: wrap; justify-content: center; gap: 7px; padding-block: 7px; }
+  .duo-scores { flex-basis: 100%; }
   .player-stat { gap: 4px; }
   .effects { gap: 3px; }
   .effects span { font-size: 8px; }
@@ -244,6 +255,9 @@ kbd {
   .toolbar { gap: 3px; }
   .toolbar button { padding-inline: 4px; gap: 2px; }
   .brand { gap: 6px; }
+  .machine:has(.scoreboard.duo) .hud { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .machine:has(.scoreboard.duo) .player-stat { flex-direction: column; align-items: flex-start; gap: 3px; padding-block: 3px; }
+  .machine:has(.scoreboard.duo) .player-stat:last-child { flex-direction: column-reverse; align-items: flex-end; }
   .control-group { min-width: 0; flex-wrap: wrap; gap: 4px 6px; }
   .control-group kbd { min-width: 18px; height: 20px; }
 }
@@ -515,6 +529,174 @@ kbd {
   #achievement-toast { transition: none; }
 }
 </style>
+  <style>
+.bonus-trigger {
+  display: inline-flex; align-items: center; gap: .45em;
+  min-height: 36px; padding: .35em .65em;
+  border: 1px solid #a6e7d3; background: #172d34; color: #eefff3;
+  box-shadow: 0 3px #0c1b27; font-weight: 800;
+  font-size: clamp(12px, 2cqw, 16px); white-space: nowrap;
+}
+.bonus-trigger:hover { background: #244956; }
+.bonus-trigger span { color: #ffe09b; font-family: var(--number); }
+.settlement dl.with-bonus { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+#bonus-dialog {
+  --cabinet-lamp: #b4ffe0;
+  width: min(488px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
+  padding: clamp(12px, 4vw, 23px);
+  border: 2px solid #628084; border-top-color: #a6d9cb; border-bottom-color: #303d52;
+  border-radius: 13px 13px 10px 10px;
+  background:
+    repeating-linear-gradient(0deg, #8aded404 0 1px, transparent 1px 4px),
+    linear-gradient(156deg, #31434f 0%, #25283c 34%, #1a1b30 77%);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 0 0 3px #101325, 0 7px 0 #0c1020, inset 0 0 0 3px #1c2636, 0 18px 60px #070a15;
+  overscroll-behavior: contain;
+}
+#bonus-dialog::backdrop { background: #090a18c7; }
+.bonus-marquee {
+  display: grid; justify-items: center; align-content: center; gap: 6px;
+  position: relative; min-height: 86px; margin-bottom: 12px; padding: 11px 20px 13px;
+  border: 1px solid #536975; border-bottom: 3px solid #161b2d; border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(175deg, #447572, #264a55 45%, #202b43 75%);
+  box-shadow: inset 0 1px #bbe8ce69, inset 0 0 0 3px #05142041, 0 2px 0 #39444f;
+}
+.bonus-marquee::before, .bonus-marquee::after {
+  content: ""; position: absolute; top: 10px; bottom: 10px; width: 5px;
+  background: radial-gradient(circle, #cbb693 9%, #936f58 37%, #233343 55%) center top / 5px 5px no-repeat,
+    radial-gradient(circle, #cbb693 9%, #936f58 37%, #233343 55%) center bottom / 5px 5px no-repeat;
+}
+.bonus-marquee::before { left: 8px; }
+.bonus-marquee::after { right: 8px; }
+.bonus-lights {
+  display: block; width: 97px; height: 8px; color: transparent; font-size: 0;
+  background: radial-gradient(circle, var(--cabinet-lamp) 0 1px, #7dcab69e 1.4px 2.4px, #122a43 2.7px 3.5px, transparent 3.7px)
+    center / 14px 8px repeat-x;
+  filter: drop-shadow(0 0 3px #8effd981);
+}
+#bonus-dialog h2 {
+  margin: 0; font-size: clamp(25px, 7.2vw, 36px); font-weight: 900; line-height: 1.15; letter-spacing: .1em;
+  color: #fff2c4; text-shadow: 0 2px #866049, 0 3px #14233a, 0 0 15px #edbd733f;
+}
+.bonus-console {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(43px, 16%, 65px);
+  align-items: stretch; gap: clamp(5px, 1.65vw, 11px); padding: clamp(6px, 2.2vw, 12px);
+  border: 1px solid #6d9391; border-bottom: 3px solid #101e2b; border-radius: 6px;
+  background: linear-gradient(150deg, #45646d, #203845 48%, #192a3b);
+  box-shadow: inset 0 1px #d3f0cd37, inset 0 -1px #789c9d35, 0 4px 0 #121829;
+}
+.bonus-reels {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 1.7vw, 10px);
+  min-width: 0; padding: clamp(5px, 1.6vw, 10px);
+  border: 1px solid #83908b; border-radius: 5px;
+  background: #141d2b; box-shadow: inset 0 2px 6px #0a111d, 0 2px 0 #263846;
+}
+.bonus-reels > [data-reel] {
+  display: grid; place-items: center; min-width: 0; aspect-ratio: 4 / 4.8;
+  position: relative; isolation: isolate; overflow: hidden;
+  border: 1px solid #667e79; border-radius: 3px;
+  background: linear-gradient(#788e90, #b8c9bd 12%, #f1f0d8 39%, #fff1d2 57%, #c6c8b5 83%, #627a7b);
+  color: #a62c47; font: 900 clamp(26px, 8.2vw, 56px)/1 var(--number);
+  text-shadow: 0 2px #fff1bd;
+  box-shadow: inset 2px 0 #22334435, inset -2px 0 #22334441;
+}
+.bonus-reels > [data-reel]::after {
+  content: ""; z-index: 1; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(#13243c50, transparent 17% 83%, #10233b46),
+    linear-gradient(transparent 49%, #263a4726 49% 50%, #fff7dc83 50% 51%, transparent 51%);
+}
+.bonus-reels > [data-reel][data-symbol="1"] { color: #16685f; }
+.bonus-reels > [data-reel][data-symbol="2"] { color: #96315a; }
+.bonus-reels > [data-reel][data-state="locked"] { border-color: #caffeb; box-shadow: 0 0 7px #8ae4bb69; }
+.bonus-symbol { display: block; transform-origin: center; }
+.bonus-reels > [data-reel][data-state="rolling"] .bonus-symbol { animation: bonus-reel-run 155ms linear infinite; }
+.bonus-reels > [data-reel][data-state="rolling"]:nth-child(2) .bonus-symbol {
+  animation-duration: 182ms; animation-delay: -43ms;
+}
+.bonus-reels > [data-reel][data-state="rolling"]:nth-child(3) .bonus-symbol {
+  animation-duration: 213ms; animation-delay: -84ms;
+}
+.bonus-reels > [data-reel][data-state="locked"] .bonus-symbol {
+  animation: bonus-reel-stop 220ms cubic-bezier(.18, .82, .24, 1);
+}
+
+.bonus-lever {
+  --pull: clamp(0, var(--lever-pull, 0), 1);
+  position: relative; min-height: 72px; width: 100%; padding: 0;
+  border: 1px solid #55777a; border-radius: 6px;
+  background: linear-gradient(123deg, #527b7d, #2a4354 52%, #1d2b3e 90%);
+  box-shadow: inset 0 1px #a9c2aa4d, inset 0 -2px #19293c, 0 2px 0 #152533;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.bonus-lever:active, .bonus-lever.is-dragging { cursor: grabbing; }
+.bonus-lever:focus-visible { outline: 2px solid #e9ffc9; outline-offset: 2px; }
+.bonus-lever:disabled, .bonus-lever[aria-disabled="true"] { cursor: default; opacity: .72; }
+.bonus-lever-slot, .bonus-lever-arm, .bonus-lever-knob {
+  position: absolute; left: 50%; display: block; transform: translateX(-50%); pointer-events: none;
+}
+.bonus-lever-slot {
+  top: 18%; bottom: 11%; width: clamp(12px, 4vw, 18px);
+  border: 1px solid #879586; border-radius: 8px;
+  background: linear-gradient(90deg, #111b2a, #0a1421 48%, #304651);
+  box-shadow: 0 1px #d2ba7575, inset 0 1px 3px #09101a;
+}
+.bonus-lever-arm {
+  top: calc(25% + var(--pull) * 43%); bottom: 18%; width: clamp(6px, 2vw, 9px);
+  border: 1px solid #3d4e57; border-radius: 4px;
+  background: linear-gradient(90deg, #354c5c, #e2ead3 40%, #a9beac 65%, #536777);
+  box-shadow: 1px 2px 4px #081323b8;
+}
+.bonus-lever-knob {
+  top: calc(25% + var(--pull) * 43%); width: clamp(25px, 8vw, 40px); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #f49c7f; border-bottom-color: #6f2f48; border-radius: 50%;
+  background: radial-gradient(circle at 33% 22%, #ffe4b8 0, #ffa582 21%, #e76271 53%, #852d51 78%);
+  box-shadow: 0 2px 4px #10172a, inset 0 -2px #5a223b66;
+}
+.bonus-lever-arm, .bonus-lever-knob { transition: top 155ms cubic-bezier(.25, .82, .34, 1); }
+.bonus-lever:is(:active, .is-dragging, [data-dragging="true"]) :is(.bonus-lever-arm, .bonus-lever-knob) { transition: none; }
+.bonus-lever.is-pulled :is(.bonus-lever-arm, .bonus-lever-knob) { animation: bonus-lever-stroke 270ms ease-out; }
+.bonus-lever:hover:not(:disabled) .bonus-lever-knob { filter: brightness(1.15); }
+
+#bonus-status { min-height: 2.9em; margin: 16px 0 12px; color: #e0ece0; font-size: 14px; line-height: 1.45; }
+#bonus-dialog .actions { padding: 9px 0 2px; border-top: 1px solid #5c737783; }
+#bonus-dialog .action { min-width: 87px; min-height: 40px; font-size: 14px; }
+#bonus-dialog[data-result="jackpot"] { --cabinet-lamp: #fff0b0; }
+#bonus-dialog[data-result="jackpot"] .bonus-marquee { border-color: #ad8662; }
+#bonus-dialog[data-result="jackpot"] .bonus-lights { animation: bonus-jackpot-lights 570ms ease-in-out 3; }
+
+@keyframes bonus-reel-run {
+  0% { transform: translateY(-60%) scaleY(.84); opacity: .52; filter: blur(.6px); }
+  49% { transform: translateY(0); opacity: 1; filter: none; }
+  100% { transform: translateY(60%) scaleY(.84); opacity: .52; filter: blur(.6px); }
+}
+@keyframes bonus-reel-stop {
+  0% { transform: translateY(-26%); opacity: .78; }
+  62% { transform: translateY(7%); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes bonus-lever-stroke {
+  0%, 100% { top: 25%; }
+  36% { top: 68%; }
+  75% { top: 21%; }
+}
+@keyframes bonus-jackpot-lights {
+  0%, 100% { filter: drop-shadow(0 0 3px #ffde6199); }
+  32% { filter: brightness(1.35) drop-shadow(0 0 7px #ffbc5f); }
+}
+@media (max-width: 360px) {
+  .bonus-marquee { min-height: 70px; margin-bottom: 8px; }
+  #bonus-status { margin-block: 12px 8px; font-size: 13px; }
+  #bonus-dialog .actions { gap: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bonus-reels > [data-reel] .bonus-symbol, #bonus-dialog[data-result="jackpot"] .bonus-lights { animation: none; }
+  .bonus-lever-arm, .bonus-lever-knob { transition: none; }
+  .bonus-lever.is-pulled :is(.bonus-lever-arm, .bonus-lever-knob) { animation: none; }
+}
+</style>
 </head>
 <body>
   <main class="cabinet" id="cabinet" aria-label="霜果特攻队街机">
@@ -563,11 +745,19 @@ kbd {
         <section class="settlement" id="settlement" aria-labelledby="settlement-title" hidden>
           <p id="settlement-stage"></p>
           <h2 id="settlement-title">关卡结算</h2>
-          <dl>
+          <dl id="settlement-solo">
             <div><dt>击倒积分</dt><dd id="settlement-combat">0</dd></div>
             <div><dt>拾取积分</dt><dd id="settlement-pickups">0</dd></div>
             <div><dt>过关奖励</dt><dd id="settlement-clear">0</dd></div>
+            <div data-settlement-bonus hidden><dt>果台奖励</dt><dd id="settlement-bonus">0</dd></div>
           </dl>
+          <table id="settlement-duo" class="settlement-duo" aria-label="双人关卡得分" hidden>
+            <thead><tr><th scope="col">玩家</th><th scope="col">击倒</th><th scope="col">拾取</th><th scope="col">过关</th><th scope="col" data-settlement-bonus hidden>果台</th></tr></thead>
+            <tbody>
+              <tr class="coral"><th scope="row">1P</th><td id="settlement-first-combat">0</td><td id="settlement-first-pickups">0</td><td id="settlement-first-clear">0</td><td id="settlement-first-bonus" data-settlement-bonus hidden>0</td></tr>
+              <tr class="mint"><th scope="row">2P</th><td id="settlement-second-combat">0</td><td id="settlement-second-pickups">0</td><td id="settlement-second-clear">0</td><td id="settlement-second-bonus" data-settlement-bonus hidden>0</td></tr>
+            </tbody>
+          </table>
           <p class="settlement-combo" id="settlement-combo"></p>
         </section>
         <div class="veil" id="overlay">
@@ -597,9 +787,20 @@ kbd {
           </div>
         </div>
       </div>
-      <div class="scoreboard">
-        <div class="score"><span>分数</span><strong id="score">000000</strong></div>
+      <div class="scoreboard" id="scoreboard">
+        <div class="score" id="solo-score"><span>分数</span><strong id="score">000000</strong></div>
+        <div class="duo-scores" id="duo-scores" hidden>
+          <div class="coral">
+            <div class="score"><span>1P 分数</span><strong id="score-first">000000</strong></div>
+            <small>下次加命 <b id="next-life-first">5,000</b> 分</small>
+          </div>
+          <div class="mint">
+            <div class="score"><span>2P 分数</span><strong id="score-second">000000</strong></div>
+            <small>下次加命 <b id="next-life-second">5,000</b> 分</small>
+          </div>
+        </div>
         <div class="combo" id="combo" aria-live="off"><span>最高连击</span><strong id="max-combo">—</strong></div>
+        <button type="button" id="bonus-trigger" class="bonus-trigger" aria-haspopup="dialog" hidden><span aria-hidden="true">✦</span> 七星果台</button>
         <div class="score best"><span>最高分</span><strong id="best">000000</strong></div>
       </div>
     </div>
@@ -608,8 +809,31 @@ kbd {
       <div class="control-group coral"><span class="device">1P</span><span><kbd data-key="0-left">A</kbd><kbd data-key="0-right">D</kbd> 移动</span><span><kbd data-key="0-jump">W</kbd> 跳跃</span><span><kbd data-key="0-down">S</kbd> 下落</span><span><kbd data-key="0-attack">F</kbd> 发射／踢球</span></div>
       <div class="control-group mint"><span class="device">2P</span><span><kbd data-key="1-left">←</kbd><kbd data-key="1-right">→</kbd> 移动</span><span><kbd data-key="1-jump">↑</kbd> 跳跃</span><span><kbd data-key="1-down">↓</kbd> 下落</span><span><kbd data-key="1-attack">/</kbd> 发射／踢球</span></div>
     </footer>
-    <p class="keyboard-note"><button type="button" id="keyboard-button" aria-haspopup="dialog">测试键盘与改键</button> <kbd>Esc</kbd> 暂停，<kbd>M</kbd> 切换声音。下次加命 <strong id="next-life-score">5,000</strong> 分。</p>
+    <p class="keyboard-note"><button type="button" id="keyboard-button" aria-haspopup="dialog">测试键盘与改键</button> <kbd>Esc</kbd> 暂停，<kbd>M</kbd> 切换声音。<span id="solo-life-target">下次加命 <strong id="next-life-score">5,000</strong> 分。</span></p>
     <div id="game-details"></div>
+    <dialog id="bonus-dialog" aria-labelledby="bonus-title" aria-describedby="bonus-status">
+      <header class="bonus-marquee">
+        <span class="bonus-lights" aria-hidden="true"></span>
+        <h2 id="bonus-title">七星果台</h2>
+      </header>
+      <div class="bonus-console">
+        <div class="bonus-reels" aria-label="三格果轮">
+          <span data-reel role="img" aria-label="数字七"><span class="bonus-symbol" aria-hidden="true">7</span></span>
+          <span data-reel role="img" aria-label="霜晶"><span class="bonus-symbol" aria-hidden="true">◆</span></span>
+          <span data-reel role="img" aria-label="果露"><span class="bonus-symbol" aria-hidden="true">●</span></span>
+        </div>
+        <button type="button" id="bonus-lever" class="bonus-lever" aria-label="拉动摇杆启动果台">
+          <span class="bonus-lever-slot" aria-hidden="true"></span>
+          <span class="bonus-lever-arm" aria-hidden="true"></span>
+          <span class="bonus-lever-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p id="bonus-status" role="status"></p>
+      <div class="actions">
+        <button type="button" id="bonus-action" class="action primary">启动果台</button>
+        <button type="button" id="bonus-dismiss" class="action">跳过</button>
+      </div>
+    </dialog>
     <dialog class="achievements-dialog" id="achievements-dialog" aria-labelledby="achievements-title">
       <header>
         <div><h2 id="achievements-title">成就</h2><p id="achievements-progress"></p></div>
@@ -1395,7 +1619,9 @@ kbd {
   var PURSUIT_AT = 44;
   var FIRST_EXTRA_LIFE = 5e3;
   var EXTRA_LIFE_INTERVAL = 1e4;
-  var MAX_LIVES = 5;
+  var REWARD_LIFE_CAP = 5;
+  var BERRY_POINTS = 250;
+  var BONUS_PRIZES = [150, 300, 600];
   var kinds = {
     moss: { w: 34, h: 34, speed: 41, points: 100 },
     bat: { w: 38, h: 30, speed: 60, points: 160 },
@@ -1417,6 +1643,9 @@ kbd {
   var toward = (n, destination, max) => n + clamp3(destination - n, -max, max);
   var close = (a, ah, b, bh, width) => Math.abs(a.x - b.x) < width && a.y > b.y - bh && a.y - ah < b.y;
   var stationarySnowball = (enemy2) => enemy2.frozen > 0 && !enemy2.dead && !enemy2.frozenFall;
+  var scoreTotals = () => ({ combat: 0, pickups: 0, clear: 0, bonus: 0 });
+  var share = (points, index, count) => Math.floor(points / count) + Number(index < points % count);
+  var nextMilestone = (score2, threshold = FIRST_EXTRA_LIFE) => score2 < threshold ? threshold : threshold + (Math.floor((score2 - threshold) / EXTRA_LIFE_INTERVAL) + 1) * EXTRA_LIFE_INTERVAL;
   function surfaceAt(level, x, y) {
     return level.platforms.find((surface) => surface.y === y && x >= surface.x1 && x <= surface.x2) ?? level.platforms.find((surface) => surface.y === FLOOR2);
   }
@@ -1478,6 +1707,7 @@ kbd {
         flash: 0,
         stun: 0,
         windup: 0,
+        contributors: 0,
         maxChill: spawn.kind === "boss" ? 6 : 3,
         maxHp: type.hp,
         chargeIn,
@@ -1498,6 +1728,8 @@ kbd {
         lives: world.players[i]?.lives ?? 3,
         vx: 0,
         vy: 0,
+        score: world.players[i]?.score ?? 0,
+        nextLifeScore: world.players[i]?.nextLifeScore ?? FIRST_EXTRA_LIFE,
         face: i === 0 ? 1 : -1,
         grounded: true,
         onSnowball: false,
@@ -1540,7 +1772,7 @@ kbd {
         pursuer: null,
         bonusEntry: false,
         bonusClock: 0,
-        stageStats: { combat: 0, pickups: 0, clear: 0, combo: 0, sweep: false },
+        stageStats: { ...scoreTotals(), combo: 0, sweep: false, players: Array.from({ length: mode }, scoreTotals) },
         bossStage: world.level.spawns.some((spawn) => spawn.kind === "boss")
       });
       resetPlayerPositions();
@@ -1612,20 +1844,26 @@ kbd {
         rideGrace: 0
       });
     }
-    function awardLife(reason) {
-      const recipient = world.players.reduce((weakest, player2) => player2.lives < weakest.lives ? player2 : weakest);
-      if (recipient.lives >= MAX_LIVES) return;
+    function awardLife(reason, recipient) {
+      if (recipient.lives >= REWARD_LIFE_CAP) return;
       if (!recipient.lives) respawnPlayer(recipient);
       recipient.lives++;
       label(recipient.x, recipient.y - 54, reason + " +1 ♥", "#ffccc0");
       play("pickup");
     }
-    function addScore(points) {
+    function addScore(player2, points, category) {
+      player2.score += points;
       world.score += points;
-      while (world.score >= world.nextLifeScore) {
-        world.nextLifeScore += EXTRA_LIFE_INTERVAL;
-        awardLife("分数奖励");
+      world.stageStats[category] += points;
+      world.stageStats.players[player2.id - 1][category] += points;
+      world.nextLifeScore = nextMilestone(world.score, world.nextLifeScore);
+      while (player2.score >= player2.nextLifeScore) {
+        player2.nextLifeScore += EXTRA_LIFE_INTERVAL;
+        awardLife("分数奖励", player2);
       }
+    }
+    function shareScore(players, points, category) {
+      players.forEach((player2, index) => addScore(player2, share(points, index, players.length), category));
     }
     function recordHit(enemy2, ball) {
       if (ball.hits > 1) {
@@ -1638,17 +1876,22 @@ kbd {
       ball.stageHits = (ball.stageHits ?? 0) + 1;
       if (ball.stageHits === world.level.spawns.length) world.stageStats.sweep = true;
       const points = enemy2.points + (ball.hits - 1) * 100;
-      addScore(points);
-      world.stageStats.combat += points;
+      addScore(world.players[ball.owner - 1], points, "combat");
       label(enemy2.x, enemy2.y - enemy2.h - 10, "+" + points, playerColors[ball.owner - 1]);
     }
-    function rollPickup(enemy2, hits) {
+    function rollPickup(enemy2, ball) {
       if (enemy2.renewed) return;
       const roll = random();
-      let kind = hits === 3 && world.levelIndex >= 1 ? "heart" : "berry";
+      let kind = ball.hits === 3 && world.levelIndex >= 1 ? "heart" : "berry";
       if (roll < POTION_CHANCE) kind = commonPotions[Math.floor(random() * commonPotions.length)];
       else if (roll < POTION_CHANCE + GUARD_CHANCE) kind = "guard";
       else if (roll < POTION_CHANCE + GUARD_CHANCE + MARK_CHANCE) kind = "mark";
+      else if (mode === 2) {
+        const partner = world.players.find((player2) => player2.id !== ball.owner);
+        const contributions = ball.contributors | enemy2.contributors;
+        if (kind === "heart" && world.players.some((player2) => !player2.lives)) kind = "assist-heart";
+        else if (kind === "berry" && contributions & 1 << partner.id) kind = "coop-crystal";
+      }
       world.pickups.push({
         x: enemy2.x,
         y: enemy2.y - 12,
@@ -1671,7 +1914,8 @@ kbd {
         hits: 1,
         bounces: 0,
         catchDelay: 0.12,
-        struck: /* @__PURE__ */ new Set()
+        struck: /* @__PURE__ */ new Set(),
+        contributors: enemy2.contributors
       };
       world.balls.push(ball);
       world.rolled = true;
@@ -1748,6 +1992,7 @@ kbd {
         }
       }
       const shift = Math.max(0, Math.min(travel, PUSH_GAP + travel - distance, available));
+      if (shift > 0) snowball2.contributors |= 1 << player2.id;
       snowball2.x += direction * shift;
       snowball2.homeX = snowball2.x;
       if (snowball2.x < snowball2.surface.x1 || snowball2.x > snowball2.surface.x2) {
@@ -1877,6 +2122,7 @@ kbd {
       if (!enemy2.chillTimer && enemy2.chill) {
         enemy2.chill = enemy2.kind === "boss" ? 0 : enemy2.chill - 1;
         enemy2.chillTimer = enemy2.chill ? CHILL_LAYER_SECONDS : 0;
+        if (!enemy2.chill) enemy2.contributors = 0;
       }
       enemy2.stun = Math.max(0, enemy2.stun - dt);
       if (enemy2.stun) {
@@ -1958,15 +2204,16 @@ kbd {
           continue;
         }
         shot2.dead = true;
-        if (enemy2.frozen) {
-          enemy2.frozen = FROZEN_SECONDS;
-          burst(shot2.x, shot2.y, "#ecfbff", 4, 64);
-          continue;
-        }
-        if (enemy2.shield && shot2.vx * enemy2.face < 0) {
+        if (!enemy2.frozen && enemy2.shield && shot2.vx * enemy2.face < 0) {
           enemy2.shieldFlash = 0.15;
           burst(shot2.x, shot2.y, "#fbdfad", 5, 73);
           play("block");
+          continue;
+        }
+        enemy2.contributors |= 1 << shot2.owner;
+        if (enemy2.frozen) {
+          enemy2.frozen = FROZEN_SECONDS;
+          burst(shot2.x, shot2.y, "#ecfbff", 4, 64);
           continue;
         }
         enemy2.chill = Math.min(enemy2.maxChill, enemy2.chill + (shot2.power ?? 1));
@@ -2030,8 +2277,7 @@ kbd {
             if (damage === 2) label(enemy2.x, enemy2.y - enemy2.h, "破绽 ×2", "#9df3da");
             if (enemy2.hp === 0) {
               for (const target of world.enemies) target.dead = true;
-              addScore(enemy2.points);
-              world.stageStats.combat += enemy2.points;
+              addScore(world.players[ball.owner - 1], enemy2.points, "combat");
               burst(enemy2.x, enemy2.y - 48, "#d8f5ff", 40, 230);
             }
             burst(enemy2.x, enemy2.y - 34, "#bef5ff", 24, 180);
@@ -2043,7 +2289,7 @@ kbd {
           ball.r = Math.min(30, ball.r + 2);
           recordHit(enemy2, ball);
           world.shake = ball.hits > 2 ? 0.13 : 0.08;
-          rollPickup(enemy2, ball.hits);
+          rollPickup(enemy2, ball);
           burst(enemy2.x, enemy2.y - enemy2.h / 2, "#d1f8ff", 13, 150);
           play("hit", ball.hits);
         }
@@ -2148,15 +2394,26 @@ kbd {
           label(player2.x, player2.y - 49, "发现雪藏小径", "#a6f1dc");
         } else if (item.kind === "mark") {
           world.marks = (world.marks + 1) % MARKS_FOR_LIFE;
-          if (world.marks === 0) awardLife("印记奖励");
-          else label(player2.x, player2.y - 49, "奖励印记 " + world.marks + "/" + MARKS_FOR_LIFE, "#ffdea0");
-        } else if (item.kind === "heart" && player2.lives < MAX_LIVES) {
+          if (world.marks === 0) {
+            const weakest = world.players.reduce((best2, candidate) => candidate.lives < best2.lives ? candidate : best2);
+            awardLife("印记奖励", weakest);
+          } else label(player2.x, player2.y - 49, "奖励印记 " + world.marks + "/" + MARKS_FOR_LIFE, "#ffdea0");
+        } else if (item.kind === "heart" || item.kind === "assist-heart") {
+          if (item.kind === "assist-heart") {
+            const partner = world.players.find((candidate) => candidate !== player2 && !candidate.lives);
+            if (partner) {
+              awardLife("援护爱心", partner);
+              continue;
+            }
+          }
           player2.lives++;
           label(player2.x, player2.y - 49, "+1 ♥", "#ffaeaa");
+        } else if (item.kind === "coop-crystal") {
+          shareScore(world.players, BERRY_POINTS, "pickups");
+          label(player2.x, player2.y - 49, "接力果晶 各+" + BERRY_POINTS / world.players.length, "#e2c6ff");
         } else {
-          const points = item.kind === "bonus" ? 650 : 250;
-          addScore(points);
-          world.stageStats.pickups += points;
+          const points = item.kind === "bonus" ? 650 : BERRY_POINTS;
+          addScore(player2, points, "pickups");
           label(player2.x, player2.y - 49, "+" + points, "#ffd394");
         }
         play("pickup");
@@ -2196,9 +2453,16 @@ kbd {
       play("clear");
     }
     function settleStage() {
-      world.stageStats.clear = world.bossStage ? 1e3 : 300;
-      addScore(world.stageStats.clear);
+      shareScore(world.players.filter((player2) => player2.lives), world.bossStage ? 1e3 : 300, "clear");
       Object.assign(world, { status: "settlement", statusTimer: SETTLEMENT_SECONDS });
+    }
+    function canClaimBonus() {
+      return (world.status === "clear" || world.status === "settlement") && (world.stageStats.sweep || world.bossStage) && !world.stageStats.bonus && world.players.some((player2) => player2.lives);
+    }
+    function claimBonus(points) {
+      if (!BONUS_PRIZES.includes(points) || !canClaimBonus()) return false;
+      shareScore(world.players.filter((player2) => player2.lives), points, "bonus");
+      return true;
     }
     function finishLevel() {
       const nextLevel = world.levelIndex + 1;
@@ -2211,6 +2475,8 @@ kbd {
           maxCombo: world.maxCombo,
           marks: world.marks,
           lives: world.players.map((player2) => player2.lives),
+          playerScores: world.players.map((player2) => player2.score),
+          playerNextLifeScores: world.players.map((player2) => player2.nextLifeScore),
           effects: world.players.map((player2) => ({ ...player2.effects }))
         };
         startLevel(nextLevel);
@@ -2296,10 +2562,12 @@ kbd {
       });
       world.players.forEach((player2, index) => {
         player2.lives = resume2.lives[index];
+        player2.score = resume2.playerScores?.[index] ?? share(resume2.score, index, mode);
+        player2.nextLifeScore = resume2.playerNextLifeScores?.[index] ?? (mode === 1 ? resume2.nextLifeScore : nextMilestone(player2.score));
         for (const kind of potionKeys) player2.effects[kind] = resume2.effects[index][kind] ?? 0;
       });
     }
-    return { world, step };
+    return { world, step, canClaimBonus, claimBonus };
   }
 
   // render.mjs
@@ -2736,6 +3004,66 @@ kbd {
         "..ossso...",
         "...ooo...."
       ]
+    }
+  };
+  var DUO_REWARDS = {
+    "coop-crystal": {
+      palette: {
+        o: INK,
+        l: "#aaf7d1",
+        m: "#57d1b4",
+        d: "#47969b",
+        a: "#fff1b1",
+        p: "#ffad76",
+        c: "#ffca93",
+        s: "#c57278",
+        t: "#d4a989",
+        f: "#fff6dc"
+      },
+      art: [
+        "...oo..........",
+        "..olmo....oo...",
+        ".ollmdo..oapo..",
+        ".olmmdo.oapcso.",
+        "olmmddoooappso.",
+        ".ommdotfopppso.",
+        ".oddotfooppsso.",
+        "..oootfo.opso..",
+        ".....oo..osso..",
+        "..........oo..."
+      ],
+      width: 30,
+      height: 20,
+      gleam: "#d9ffeb"
+    },
+    "assist-heart": {
+      palette: {
+        o: INK,
+        h: "#ff8aa0",
+        l: "#ffd4bc",
+        c: "#e46380",
+        s: "#b75079",
+        n: "#2e8888",
+        g: "#5ce4c7",
+        f: "#effff5"
+      },
+      art: [
+        "..........ooooo.",
+        "..ooo..ooongggno",
+        ".olhhoohhongfgno",
+        "ohllhhchhonfffno",
+        "ohhhhhcshongfgno",
+        "ohhhhcshhongggno",
+        ".ohhhcshhhooooo.",
+        "..ohhhhhsso.....",
+        "...ohhhcso......",
+        "....ohcso.......",
+        ".....ohso.......",
+        "......oo........"
+      ],
+      width: 32,
+      height: 24,
+      gleam: "#effff5"
     }
   };
   var sceneCache = /* @__PURE__ */ new WeakMap();
@@ -3607,6 +3935,15 @@ kbd {
       guardPickup(ctx, x, y, time);
       return;
     }
+    const reward = DUO_REWARDS[item.kind];
+    if (reward) {
+      ctx.save();
+      ctx.translate(x - reward.width / 2, y - reward.height);
+      sprite(ctx, reward.art, reward.palette, reward.width, reward.height);
+      ctx.restore();
+      if (Math.floor(time * 7 + x) % 4 < 2) glint(ctx, x + 14, y - reward.height, reward.gleam);
+      return;
+    }
     const potion = POTIONS[item.kind];
     if (potion) {
       ctx.save();
@@ -4096,7 +4433,7 @@ kbd {
       <dl class="details-facts">
         <div><dt>冒险规模</dt><dd>${chapters.length} 章 · ${levels.length} 层 · ${bosses} 场首领战</dd></div>
         <div><dt>游玩方式</dt><dd>单人闯关或本地双人同屏</dd></div>
-        <div><dt>双人规则</dt><dd>共享进度和分数，各有生命</dd></div>
+        <div><dt>双人规则</dt><dd>共享关卡进度，各算分数和生命</dd></div>
       </dl>
     </section>
     <section class="details-related" aria-labelledby="details-related-title">
@@ -4243,8 +4580,13 @@ kbd {
   var isMode = (mode) => mode === 1 || mode === 2;
   var isNatural = (value) => Number.isSafeInteger(value) && value >= 0;
   var isEffectSet = (value) => value && typeof value === "object" && !Array.isArray(value) && Object.values(value).every((seconds) => Number.isFinite(seconds) && seconds >= 0);
+  function hasValidPlayerScores(snapshot, mode) {
+    if (!Object.hasOwn(snapshot, "playerScores") && !Object.hasOwn(snapshot, "playerNextLifeScores")) return true;
+    const { playerScores: playerScores2, playerNextLifeScores } = snapshot;
+    return Array.isArray(playerScores2) && playerScores2.length === mode && Array.isArray(playerNextLifeScores) && playerNextLifeScores.length === mode && Array.from(playerScores2).every((score2, index) => isNatural(score2) && isNatural(playerNextLifeScores[index]) && playerNextLifeScores[index] > score2) && playerScores2.reduce((total, score2) => total + score2, 0) === snapshot.score;
+  }
   function isCheckpoint(snapshot, mode, nextLevel) {
-    return snapshot && isMode(mode) && snapshot.mode === mode && Number.isInteger(nextLevel) && nextLevel > 0 && nextLevel < levels.length && snapshot.nextLevel === nextLevel && isNatural(snapshot.score) && isNatural(snapshot.nextLifeScore) && snapshot.nextLifeScore > snapshot.score && isNatural(snapshot.maxCombo) && isNatural(snapshot.marks) && snapshot.marks <= 3 && Array.isArray(snapshot.lives) && snapshot.lives.length === mode && snapshot.lives.some(Boolean) && snapshot.lives.every((lives) => isNatural(lives) && lives <= 5) && Array.isArray(snapshot.effects) && snapshot.effects.length === mode && snapshot.effects.every(isEffectSet);
+    return snapshot && isMode(mode) && snapshot.mode === mode && Number.isInteger(nextLevel) && nextLevel > 0 && nextLevel < levels.length && snapshot.nextLevel === nextLevel && isNatural(snapshot.score) && isNatural(snapshot.nextLifeScore) && snapshot.nextLifeScore > snapshot.score && hasValidPlayerScores(snapshot, mode) && isNatural(snapshot.maxCombo) && isNatural(snapshot.marks) && snapshot.marks <= 3 && Array.isArray(snapshot.lives) && snapshot.lives.length === mode && snapshot.lives.some(Boolean) && snapshot.lives.every(isNatural) && Array.isArray(snapshot.effects) && snapshot.effects.length === mode && snapshot.effects.every(isEffectSet);
   }
   function isCampaignCheckpointKey(key) {
     return typeof key === "string" && key.startsWith(prefix);
@@ -4431,6 +4773,187 @@ kbd {
     return match;
   }
 
+  // bonus-machine.mjs
+  var symbols = [
+    { face: "7", name: "数字七" },
+    { face: "◆", name: "霜晶" },
+    { face: "●", name: "果露" }
+  ];
+  var reelSpeeds = [128, 159, 190];
+  var pullDistance = 24;
+  function bonusPoints(indices) {
+    if (indices.every((index) => index === 0)) return 600;
+    return new Set(indices).size < 3 ? 300 : 150;
+  }
+  function mountBonusMachine({ trigger, dialog, canOpen, roundKey, award, play, onOpen, onClose, reducedMotion: reducedMotion2 }) {
+    const reels = [...dialog.querySelectorAll("[data-reel]")];
+    const status = dialog.querySelector("#bonus-status");
+    const action = dialog.querySelector("#bonus-action");
+    const lever = dialog.querySelector("#bonus-lever");
+    const dismiss = dialog.querySelector("#bonus-dismiss");
+    let round;
+    let indices = [];
+    let locked = 0;
+    let phase = "ready";
+    let startedAt = 0;
+    let suspendedAt = 0;
+    let animation = 0;
+    let leverReturn = 0;
+    let animateReels = true;
+    let drag = null;
+    let suppressClick = false;
+    function paintReel(reel, index, state) {
+      const symbol = symbols[index];
+      reel.firstElementChild.textContent = symbol?.face ?? "?";
+      reel.dataset.symbol = symbol ? index : "";
+      reel.dataset.state = state;
+      reel.setAttribute("aria-label", symbol?.name ?? "尚未停下");
+    }
+    function rotate(now) {
+      if (!dialog.open) return;
+      const elapsed = now - startedAt;
+      for (let i = locked; i < reels.length; i++) {
+        const offset = Math.floor(elapsed / reelSpeeds[i]);
+        const next = (indices[i] + offset) % symbols.length;
+        if (String(next) !== reels[i].dataset.symbol) paintReel(reels[i], next, "rolling");
+      }
+      animation = requestAnimationFrame(rotate);
+    }
+    function setAction(label, leverLabel = label) {
+      action.textContent = label;
+      lever.setAttribute("aria-label", leverLabel);
+    }
+    function clearDrag() {
+      drag = null;
+      lever.style.removeProperty("--lever-pull");
+      lever.classList.remove("is-dragging");
+    }
+    function bounceLever() {
+      clearTimeout(leverReturn);
+      lever.classList.remove("is-pulled");
+      void lever.offsetWidth;
+      lever.classList.add("is-pulled");
+      leverReturn = setTimeout(() => lever.classList.remove("is-pulled"), 170);
+    }
+    trigger.addEventListener("click", () => {
+      if (dialog.open || !canOpen()) return;
+      if (round !== roundKey()) {
+        round = roundKey();
+        phase = "ready";
+        dialog.dataset.phase = phase;
+        delete dialog.dataset.result;
+        locked = 0;
+        reels.forEach((reel, index) => paintReel(reel, index, "ready"));
+        status.textContent = "拉杆启动，再依次停下三格。777 奖 600 分，有重复符号奖 300 分，其余奖 150 分。";
+        setAction("启动果台", "拉动摇杆启动果台");
+        dismiss.hidden = false;
+        lever.disabled = false;
+        lever.classList.remove("is-pulled");
+      }
+      dialog.showModal();
+      onOpen();
+      if (phase === "rolling" && animateReels) {
+        const now = performance.now();
+        startedAt += now - suspendedAt;
+        rotate(now);
+      }
+      action.focus();
+    });
+    function pullLever() {
+      bounceLever();
+      if (phase === "ready") {
+        phase = "rolling";
+        dialog.dataset.phase = phase;
+        startedAt = performance.now();
+        indices = reels.map(() => Math.floor(Math.random() * symbols.length));
+        animateReels = !reducedMotion2.matches;
+        reels.forEach((reel, index2) => paintReel(reel, animateReels ? indices[index2] : null, "rolling"));
+        if (animateReels) rotate(startedAt);
+        play("roll");
+        status.textContent = "果轮转动中。";
+        setAction("停下第 1 格", "拉动摇杆停下第 1 格");
+        return;
+      }
+      const index = animateReels ? Number(reels[locked].dataset.symbol) : indices[locked];
+      indices[locked] = index;
+      paintReel(reels[locked], index, "locked");
+      locked++;
+      if (locked < reels.length) {
+        play("block");
+        status.textContent = "停在" + symbols[index].name + "。";
+        setAction("停下第 " + (locked + 1) + " 格", "拉动摇杆停下第 " + (locked + 1) + " 格");
+        return;
+      }
+      cancelAnimationFrame(animation);
+      phase = "done";
+      dialog.dataset.phase = phase;
+      const points = bonusPoints(indices);
+      const credited = award(points);
+      if (credited) {
+        dialog.dataset.result = points === 600 ? "jackpot" : "prize";
+        play(points === 600 ? "clear" : "pickup");
+      }
+      status.textContent = credited ? (points === 600 ? "七星连线！" : "") + "获得 " + points + " 分。" : "本关奖励已结束。";
+      setAction("返回游戏");
+      dismiss.hidden = true;
+      lever.disabled = true;
+      trigger.hidden = true;
+      action.focus();
+    }
+    action.addEventListener("click", () => {
+      if (phase === "done") dialog.close();
+      else pullLever();
+    });
+    lever.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      suppressClick = false;
+      drag = { id: event.pointerId, start: event.clientY };
+      clearTimeout(leverReturn);
+      lever.classList.remove("is-pulled");
+      lever.classList.add("is-dragging");
+      lever.setPointerCapture(event.pointerId);
+    });
+    lever.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== drag?.id) return;
+      const travel = Math.min(1, Math.max(0, (event.clientY - drag.start) / pullDistance));
+      lever.style.setProperty("--lever-pull", travel);
+    });
+    lever.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== drag?.id) return;
+      const travel = event.clientY - drag.start;
+      clearDrag();
+      suppressClick = Math.abs(travel) >= 8;
+      if (travel >= pullDistance) pullLever();
+    });
+    lever.addEventListener("lostpointercapture", clearDrag);
+    lever.addEventListener("click", (event) => {
+      if (event.detail > 0 && suppressClick) {
+        suppressClick = false;
+        return;
+      }
+      if (phase !== "done") pullLever();
+    });
+    dismiss.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("keydown", (event) => {
+      if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      cancelAnimationFrame(animation);
+      clearTimeout(leverReturn);
+      lever.classList.remove("is-pulled");
+      suspendedAt = performance.now();
+      clearDrag();
+      onClose();
+    });
+    return { get open() {
+      return dialog.open;
+    } };
+  }
+
   // app.mjs
   var byId = (id) => document.getElementById(id);
   var cabinet = byId("cabinet");
@@ -4447,6 +4970,14 @@ kbd {
   var [announcement, bossMeter, bossHealth] = ["announcement", "boss-meter", "boss-health"].map(byId);
   var [stageHint, lootStatus, settlement] = ["stage-hint", "loot-status", "settlement"].map(byId);
   var [firstLives, secondLives, score, best, comboDisplay] = ["lives-first", "lives-second", "score", "best", "max-combo"].map(byId);
+  var [scoreboard, soloScore, duoScores, soloLifeTarget] = ["scoreboard", "solo-score", "duo-scores", "solo-life-target"].map(byId);
+  var playerScores = ["score-first", "score-second"].map(byId);
+  var playerLifeTargets = ["next-life-first", "next-life-second"].map(byId);
+  var settlementCategories = ["combat", "pickups", "clear", "bonus"];
+  var settlementBoards = ["settlement-solo", "settlement-duo"].map(byId);
+  var settlementScores = ["", "first-", "second-"].map((prefix2) => settlementCategories.map((kind) => byId("settlement-" + prefix2 + kind)));
+  var settlementBonusCells = settlement.querySelectorAll("[data-settlement-bonus]");
+  var bonusTrigger = byId("bonus-trigger");
   var playerEffects = ["effects-first", "effects-second"].map(byId);
   var potionEntries = Object.entries(potions);
   var [soundButton, pauseButton, fullscreenButton] = ["sound", "pause", "fullscreen"].map(byId);
@@ -4456,6 +4987,7 @@ kbd {
   var nextLifeScore = byId("next-life-score");
   var bonusMarks = byId("bonus-marks");
   var numberFormat = new Intl.NumberFormat("zh-CN");
+  var compactLifeFormat = new Intl.NumberFormat("zh-CN", { notation: "compact" });
   var continueButton = byId("continue");
   var campaignActions = byId("campaign-continue");
   var campaignButtons = [[2, byId("campaign-duo")], [1, byId("campaign-solo")]];
@@ -4496,10 +5028,28 @@ kbd {
   var attemptedCheckpoint = null;
   var titleScene = { ...game.world, players: [], enemies: [] };
   var achievements2 = mountAchievements({ onOpen: pause });
+  var bonusMachine = mountBonusMachine({
+    trigger: bonusTrigger,
+    dialog: byId("bonus-dialog"),
+    canOpen: () => panel === "game" && game.canClaimBonus(),
+    roundKey: () => game.world.stageStats,
+    award: (points) => game.claimBonus(points),
+    play: audio.play,
+    onOpen: () => {
+      clearInputs();
+      accumulator = 0;
+    },
+    onClose: () => {
+      clearInputs();
+      if (bonusTrigger.hidden) screen.focus({ preventScroll: true });
+    },
+    reducedMotion
+  });
   var floorsPerChapter = levels.length / chapters.length;
   var chapterFloor = (world) => world.levelIndex % floorsPerChapter;
   var stageCode = (world) => world.level.chapter + 1 + "-" + (chapterFloor(world) + 1);
   var stageTitle = (world) => stageCode(world) + " " + world.level.name;
+  var resultScore = (world, label) => world.mode === 2 ? world.players.map((player2, index) => index + 1 + "P " + label + " " + scoreText(player2.score)).join("　｜　") : label + " " + scoreText(world.score);
   for (let i = 0; i < floorsPerChapter; i++) {
     const mark = document.createElement("i");
     if (i === floorsPerChapter - 1) mark.className = "boss-stop";
@@ -4557,8 +5107,8 @@ kbd {
     }
     const content = {
       paused: ["PAUSED", "游戏暂停", "准备好后按 Esc 或继续游戏。", "继续游戏"],
-      won: ["ALL STAGES CLEAR", "五章全部通关", "通关分数 " + scoreText(game.world.score) + "　｜　最高连击 ×" + game.world.maxCombo, "再玩一次"],
-      lost: ["GAME OVER", "冒险结束", stageTitle(game.world) + "　｜　本局分数 " + scoreText(game.world.score), "再玩一次"]
+      won: ["ALL STAGES CLEAR", "五章全部通关", resultScore(game.world, "通关分数") + "　｜　最高连击 ×" + game.world.maxCombo, "再玩一次"],
+      lost: ["GAME OVER", "冒险结束", stageTitle(game.world) + "　｜　" + resultScore(game.world, "本局分数"), "再玩一次"]
     }[next];
     ["result-kicker", "result-title", "result-text", "retry"].forEach((id, i) => {
       byId(id).textContent = content[i];
@@ -4589,11 +5139,13 @@ kbd {
       maxCombo,
       marks,
       lives: players.map(() => 3),
-      effects: players.map((player2) => ({ ...player2.effects }))
+      effects: players.map((player2) => ({ ...player2.effects })),
+      playerScores: players.map((player2) => player2.score),
+      playerNextLifeScores: players.map((player2) => player2.nextLifeScore)
     } });
   }
   function pause() {
-    if (panel !== "game") return;
+    if (panel !== "game" || bonusMachine.open) return;
     clearInputs();
     accumulator = 0;
     paused = true;
@@ -4620,21 +5172,14 @@ kbd {
     const value = remaining ?? "off";
     if (element.dataset.value === String(value)) return;
     element.dataset.value = value;
-    element.replaceChildren();
+    element.setAttribute("role", "img");
     if (!player2) {
       element.textContent = "—";
       element.setAttribute("aria-label", "玩家 " + number + " 未加入");
       return;
     }
-    const count = Math.max(3, remaining);
     element.setAttribute("aria-label", "玩家 " + number + "，" + remaining + " 条生命");
-    for (let i = 0; i < count; i++) {
-      const heart = document.createElement("span");
-      heart.textContent = i < remaining ? "♥" : "♡";
-      heart.className = i < remaining ? "" : "empty";
-      heart.setAttribute("aria-hidden", "true");
-      element.append(heart);
-    }
+    element.textContent = remaining === 0 || remaining > 5 ? "♥ ×" + compactLifeFormat.format(remaining) : "♥".repeat(remaining);
   }
   function setText(element, value) {
     if (element.textContent !== value) element.textContent = value;
@@ -4675,6 +5220,7 @@ kbd {
   function updateHud(world) {
     const bonus = world.status === "bonus";
     const players = world.players.length ? world.players : [{ lives: 3 }, { lives: 3 }];
+    const duo = world.players.length === 2;
     healthText(firstLives, players[0], 1);
     healthText(secondLives, players[1], 2);
     playerEffects.forEach((element, index) => updateEffects(element, players[index]));
@@ -4685,17 +5231,33 @@ kbd {
       mark.classList.toggle("active", !bonus && index === floorInChapter && world.status !== "won");
       mark.classList.toggle("complete", index < floorInChapter || world.status === "won");
     }
-    if (world.score > bestScore) {
+    if (!duo && world.score > bestScore) {
       bestScore = world.score;
       persistBestScore();
     }
-    setText(score, scoreText(world.score));
+    scoreboard.classList.toggle("duo", duo);
+    soloScore.hidden = duo;
+    duoScores.hidden = !duo;
+    soloLifeTarget.hidden = duo;
+    if (duo) {
+      world.players.forEach((player2, index) => {
+        setText(playerScores[index], scoreText(player2.score));
+        setText(playerLifeTargets[index], numberFormat.format(player2.nextLifeScore));
+      });
+    } else {
+      setText(score, scoreText(world.score));
+      setText(nextLifeScore, numberFormat.format(world.nextLifeScore));
+    }
+    best.parentElement.hidden = duo;
     setText(best, scoreText(bestScore));
-    setText(nextLifeScore, numberFormat.format(world.nextLifeScore));
     setText(bonusMarks, (world.marks ?? 0) + "/4");
     const hot = world.comboTime > 0 && world.combo > 1;
-    byId("combo").classList.toggle("hot", hot);
-    setText(byId("combo").querySelector("span"), hot ? "雪球连击" : "最高连击");
+    const combo = comboDisplay.parentElement;
+    const offerBonus = panel === "game" && game.canClaimBonus();
+    bonusTrigger.hidden = !offerBonus;
+    combo.hidden = offerBonus;
+    combo.classList.toggle("hot", hot);
+    setText(combo.querySelector("span"), hot ? "雪球连击" : "最高连击");
     setText(comboDisplay, hot ? "×" + world.combo : world.maxCombo ? "×" + world.maxCombo : "—");
     const boss = world.enemies.find((enemy2) => enemy2.kind === "boss");
     bossMeter.hidden = !boss || panel !== "game";
@@ -4742,10 +5304,20 @@ kbd {
     settlement.hidden = panel !== "game" || world.status !== "settlement";
     if (!settlement.hidden) {
       const stats = world.stageStats;
+      settlementBoards[0].classList.toggle("with-bonus", stats.bonus > 0);
+      settlementBonusCells.forEach((cell) => {
+        cell.hidden = stats.bonus === 0;
+      });
       setText(byId("settlement-stage"), stageTitle(world));
-      setText(byId("settlement-combat"), "+" + stats.combat);
-      setText(byId("settlement-pickups"), "+" + stats.pickups);
-      setText(byId("settlement-clear"), "+" + stats.clear);
+      settlementBoards[0].hidden = duo;
+      settlementBoards[1].hidden = !duo;
+      if (duo) {
+        stats.players.forEach((player2, index) => {
+          settlementCategories.forEach((kind, column) => setText(settlementScores[index + 1][column], "+" + player2[kind]));
+        });
+      } else {
+        settlementCategories.forEach((kind, column) => setText(settlementScores[0][column], "+" + stats[kind]));
+      }
       setText(byId("settlement-combo"), stats.sweep ? "一球全清　连击 ×" + stats.combo : stats.combo ? "本关最高连击 ×" + stats.combo : "即将进入下一关");
     }
     achievements2.observe(world);
@@ -4775,9 +5347,9 @@ kbd {
   function frame(now) {
     const elapsed = previousTime ? Math.min((now - previousTime) / 1e3, 0.05) : 0;
     previousTime = now;
-    if (panel === "title" || !paused) sceneTime += elapsed;
+    if (!paused && !bonusMachine.open) sceneTime += elapsed;
     if (panel === "game") {
-      accumulator += elapsed;
+      if (!bonusMachine.open) accumulator += elapsed;
       while (accumulator >= STEP) {
         game.step(readInputs());
         accumulator -= STEP;
@@ -4815,6 +5387,7 @@ kbd {
       event.preventDefault();
       toggleMuted();
     }
+    if (bonusMachine.open) return;
     if (event.code === "Escape" && !event.repeat) {
       if (panel === "game") pause();
       else if (panel === "paused") resume();
