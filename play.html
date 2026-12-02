@@ -1621,7 +1621,8 @@ kbd {
   var EXTRA_LIFE_INTERVAL = 1e4;
   var REWARD_LIFE_CAP = 5;
   var BERRY_POINTS = 250;
-  var BONUS_PRIZES = [150, 300, 600];
+  var BONUS_JACKPOT = 600;
+  var BONUS_PRIZES = [150, 300, BONUS_JACKPOT];
   var kinds = {
     moss: { w: 34, h: 34, speed: 41, points: 100 },
     bat: { w: 38, h: 30, speed: 60, points: 160 },
@@ -1844,8 +1845,11 @@ kbd {
         rideGrace: 0
       });
     }
-    function awardLife(reason, recipient) {
-      if (recipient.lives >= REWARD_LIFE_CAP) return;
+    function fewestLivesPlayer() {
+      return world.players.reduce((fewest, player2) => player2.lives < fewest.lives ? player2 : fewest);
+    }
+    function awardLife(reason, recipient, limit = REWARD_LIFE_CAP) {
+      if (recipient.lives >= limit) return;
       if (!recipient.lives) respawnPlayer(recipient);
       recipient.lives++;
       label(recipient.x, recipient.y - 54, reason + " +1 ♥", "#ffccc0");
@@ -2394,10 +2398,8 @@ kbd {
           label(player2.x, player2.y - 49, "发现雪藏小径", "#a6f1dc");
         } else if (item.kind === "mark") {
           world.marks = (world.marks + 1) % MARKS_FOR_LIFE;
-          if (world.marks === 0) {
-            const weakest = world.players.reduce((best2, candidate) => candidate.lives < best2.lives ? candidate : best2);
-            awardLife("印记奖励", weakest);
-          } else label(player2.x, player2.y - 49, "奖励印记 " + world.marks + "/" + MARKS_FOR_LIFE, "#ffdea0");
+          if (world.marks === 0) awardLife("印记奖励", fewestLivesPlayer());
+          else label(player2.x, player2.y - 49, "奖励印记 " + world.marks + "/" + MARKS_FOR_LIFE, "#ffdea0");
         } else if (item.kind === "heart" || item.kind === "assist-heart") {
           if (item.kind === "assist-heart") {
             const partner = world.players.find((candidate) => candidate !== player2 && !candidate.lives);
@@ -2461,7 +2463,12 @@ kbd {
     }
     function claimBonus(points) {
       if (!BONUS_PRIZES.includes(points) || !canClaimBonus()) return false;
+      const lifeRecipient = points === BONUS_JACKPOT ? fewestLivesPlayer() : null;
       shareScore(world.players.filter((player2) => player2.lives), points, "bonus");
+      if (lifeRecipient) {
+        awardLife("七星果台", lifeRecipient, Infinity);
+        world.stageStats.jackpotLifePlayer = lifeRecipient.id;
+      }
       return true;
     }
     function finishLevel() {
@@ -4844,7 +4851,7 @@ kbd {
         delete dialog.dataset.result;
         locked = 0;
         reels.forEach((reel, index) => paintReel(reel, index, "ready"));
-        status.textContent = "拉杆启动，再依次停下三格。777 奖 600 分，有重复符号奖 300 分，其余奖 150 分。";
+        status.textContent = "拉杆启动，再依次停下三格。777 奖 600 分和 1 条备命，有重复符号奖 300 分，其余奖 150 分。";
         setAction("启动果台", "拉动摇杆启动果台");
         dismiss.hidden = false;
         lever.disabled = false;
@@ -4892,8 +4899,11 @@ kbd {
       if (credited) {
         dialog.dataset.result = points === 600 ? "jackpot" : "prize";
         play(points === 600 ? "clear" : "pickup");
+        const extraLife = credited.lifePlayer ? "，" + credited.lifePlayer + "P 备命 +1" : "";
+        status.textContent = (points === 600 ? "七星连线！" : "") + "获得 " + points + " 分" + extraLife + "。";
+      } else {
+        status.textContent = "本关奖励已结束。";
       }
-      status.textContent = credited ? (points === 600 ? "七星连线！" : "") + "获得 " + points + " 分。" : "本关奖励已结束。";
       setAction("返回游戏");
       dismiss.hidden = true;
       lever.disabled = true;
@@ -5033,7 +5043,7 @@ kbd {
     dialog: byId("bonus-dialog"),
     canOpen: () => panel === "game" && game.canClaimBonus(),
     roundKey: () => game.world.stageStats,
-    award: (points) => game.claimBonus(points),
+    award: (points) => game.claimBonus(points) ? { lifePlayer: game.world.stageStats.jackpotLifePlayer ?? null } : null,
     play: audio.play,
     onOpen: () => {
       clearInputs();
